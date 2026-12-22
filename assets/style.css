@@ -1,0 +1,144 @@
+/* 作業研究自學講義：簡約、留白、手機與 iPad 友善、支援深色模式 */
+:root {
+  --bg: #fdfdfc;
+  --fg: #1f2328;
+  --muted: #5f6670;
+  --line: #e2e4e8;
+  --soft: #f4f6f8;
+  --accent: #2463a8;
+  --accent-soft: #e8f0fa;
+  --warn: #9a4a00;
+  --warn-soft: #fdf3e7;
+  --ok: #1e7a46;
+  --ok-soft: #eaf6ef;
+  --think: #6b4fa0;
+  --think-soft: #f2eefa;
+  --blank: #fff7d6;
+  --radius: 8px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15171a;
+    --fg: #e6e8eb;
+    --muted: #a0a7b0;
+    --line: #2c3036;
+    --soft: #1d2024;
+    --accent: #7db3ee;
+    --accent-soft: #1b2a3b;
+    --warn: #f0b070;
+    --warn-soft: #2e2418;
+    --ok: #7fd3a1;
+    --ok-soft: #17291f;
+    --think: #c3a9f0;
+    --think-soft: #251f33;
+    --blank: #3a3317;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font-size: 17px;
+  line-height: 1.8;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1.1rem 5rem; }
+@media (min-width: 768px) { main { padding: 2.5rem 2rem 6rem; } body { font-size: 18px; } }
+
+h1 { font-size: 1.6rem; line-height: 1.35; margin: 0.4rem 0 0.2rem; }
+h2 { font-size: 1.25rem; margin: 3rem 0 0.8rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+h3 { font-size: 1.08rem; margin: 2rem 0 0.5rem; }
+h4 { font-size: 1rem; margin: 1.4rem 0 0.4rem; color: var(--muted); }
+p, li { margin: 0.5rem 0; }
+ul, ol { padding-left: 1.4rem; }
+a { color: var(--accent); }
+.sub { color: var(--muted); margin: 0 0 1.5rem; }
+.muted { color: var(--muted); }
+small, .small { font-size: 0.88em; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+/* 頂部導覽 */
+.topnav { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; color: var(--muted); }
+.topnav a { text-decoration: none; }
+
+/* 本節目標、達成判準 */
+.goals { background: var(--accent-soft); border-radius: var(--radius); padding: 0.8rem 1.1rem; }
+.goals ol { margin: 0.2rem 0; }
+.criterion { background: var(--ok-soft); border-left: 4px solid var(--ok); border-radius: var(--radius); padding: 0.8rem 1.1rem; }
+
+/* 題目 */
+.q { margin: 1.2rem 0; padding: 0.2rem 0 0.2rem 0.9rem; border-left: 3px solid var(--line); }
+.q > .qh { font-weight: 600; }
+.tag { display: inline-block; font-size: 0.78rem; line-height: 1.5; padding: 0 0.5em; border-radius: 99px; background: var(--soft); color: var(--muted); margin-left: 0.4em; vertical-align: 0.1em; font-weight: 400; }
+.tag.exam { background: var(--warn-soft); color: var(--warn); }
+.tag.home { background: var(--soft); }
+.inclass-end { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 1.6rem 0; }
+.inclass-end::before, .inclass-end::after { content: " ── "; }
+
+/* 折疊答案 */
+details { margin: 0.6rem 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+details > summary { cursor: pointer; padding: 0.45rem 0.9rem; color: var(--accent); font-size: 0.95rem; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸ "; }
+details[open] > summary::before { content: "▾ "; }
+details > .body { padding: 0.1rem 1rem 0.7rem; }
+
+/* 自我解釋提示 */
+.think { background: var(--think-soft); border-radius: var(--radius); padding: 0.6rem 1rem; margin: 1rem 0; }
+.think > .label { color: var(--think); font-weight: 600; }
+.think details { background: transparent; border-color: transparent; margin: 0.2rem 0 0; }
+.think details > summary { padding-left: 0; color: var(--think); }
+.think details > .body { padding-left: 0; }
+
+/* 步驟說明（為什麼／何時可用） */
+.step { margin: 1rem 0; }
+.step > .sh { font-weight: 600; }
+.why, .when { font-size: 0.94rem; margin: 0.25rem 0 0.25rem 0.2rem; padding-left: 0.7rem; border-left: 2px solid var(--line); }
+.why::before { content: "為什麼："; font-weight: 600; color: var(--accent); }
+.when::before { content: "適用／失效："; font-weight: 600; color: var(--warn); }
+
+/* 常見錯誤 */
+.mistake { background: var(--warn-soft); border-radius: var(--radius); padding: 0.6rem 1rem; margin: 1rem 0; }
+.mistake > .label { color: var(--warn); font-weight: 600; }
+
+/* 半完成例題的空格 */
+.blank { display: inline-block; min-width: 4.5em; border-bottom: 2px dashed var(--muted); background: var(--blank); border-radius: 3px; padding: 0 0.3em; text-align: center; color: var(--muted); }
+.blankline { display: block; min-height: 2.2em; border-bottom: 2px dashed var(--muted); background: var(--blank); border-radius: 3px; margin: 0.35rem 0; padding: 0.2rem 0.5rem; color: var(--muted); font-size: 0.9rem; }
+
+/* 表格 */
+.tw td:first-child, .tw th:first-child { min-width: 3.2em; }
+.tw { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0.8rem 0; }
+table { border-collapse: collapse; font-size: 0.95rem; min-width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: 0.35rem 0.6rem; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hl td { background: var(--accent-soft); font-weight: 600; }
+
+/* 數學 */
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
+.model { background: var(--soft); border-radius: var(--radius); padding: 0.3rem 1rem; margin: 0.8rem 0; overflow-x: auto; }
+
+/* 圖 */
+figure { margin: 1.2rem 0; text-align: center; }
+figure img { max-width: 100%; width: 24rem; height: auto; }
+figure.small img { width: 17rem; }
+figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.3rem; }
+.figrow { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.figrow figure { flex: 1 1 15rem; max-width: 19rem; margin: 0.6rem 0; }
+
+/* 目錄頁 */
+.week { margin: 1.4rem 0; }
+.week h3 { margin: 0 0 0.3rem; }
+.lesson { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.lesson input { margin-top: 0.45rem; width: 1.1rem; height: 1.1rem; flex: none; }
+.lesson .t { flex: 1; }
+.lesson .t .d { color: var(--muted); font-size: 0.9rem; display: block; }
+.lesson.todo .t { color: var(--muted); }
+.progress { color: var(--muted); font-size: 0.95rem; }
+.partlabel { margin-top: 2.5rem; font-size: 0.85rem; letter-spacing: 0.08em; color: var(--muted); }
+
+@media print { details { border: none; } details > .body { display: block; } }

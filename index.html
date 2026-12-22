@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>作業研究自學講義</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+<h1>作業研究自學講義</h1>
+<p class="sub">16 週 × 每週 2 節（50 分鐘）。範圍以臺大工工所「作業研究」為主，LP 主線兩校共通。<br>
+打勾是你自己確認「本週達成判準」做到了才勾。勾選狀態只存在這台裝置的瀏覽器裡。</p>
+<p class="progress" id="progress"></p>
+
+<div id="weeks"></div>
+
+<hr>
+<p class="small muted">研究與設計依據：<code>research/</code>（範圍與順序、考古題分析、教材設計依據、整體大綱）。數值驗證程式：<code>verify/</code>。</p>
+</main>
+
+<script>
+// 週次表：file 為 null 表示尚未完成
+const PARTS = [
+  { label: "第一部分　LP 主線（兩校共通）", weeks: [
+    ["W0", "建模與幾何", [["w0-1", "作研是什麼、建模四步驟、5 個經典模型、索引寫法"], ["w0-2", "圖解法、凸集、角點定理、特殊情況"]]],
+    ["W1", "單形法", [["w1-1", "標準型、單形表、樞軸運算"], ["w1-2", "大 M 法、兩階段法、退化"]]],
+    ["W2", "矩陣形式（iPad 週）", [["w2-1", "B⁻¹、手算反矩陣、基本可行解與角點"], ["w2-2", "修正單形法；由單形表反推模型"]]],
+    ["W3", "對偶", [["w3-1", "對偶的寫法、弱對偶與強對偶"], ["w3-2", "互補鬆弛、影子價格、DEA"]]],
+    ["W4", "敏感度與對偶單形法", [["w4-1", "目標係數與右手邊的範圍"], ["w4-2", "對偶單形法、新增限制式與變數、參數分析"]]],
+    ["W5", "運輸、指派、目標規劃", [["w5-1", "運輸問題"], ["w5-2", "指派、轉運、目標規劃"]]],
+    ["W6", "整數規劃", [["w6-1", "整數規劃建模"], ["w6-2", "分支界限法"]]],
+    ["W7", "LP 總整", [["w7-1", "建模加強與證明題"], ["w7-2", "LP 主線階段測驗"]]],
+  ]},
+  { label: "第二部分　臺大獨有單元", weeks: [
+    ["W8", "非線性規劃", [["w8-1", "凸性、Hessian、無限制最佳化"], ["w8-2", "Lagrange 乘數與 KKT 條件"]]],
+    ["W9", "KKT 與馬可夫鏈", [["w9-1", "KKT 分情況求解、LICQ"], ["w9-2", "離散時間馬可夫鏈"]]],
+    ["W10", "穩態與吸收", [["w10-1", "穩態分配、長期平均成本"], ["w10-2", "吸收型馬可夫鏈"]]],
+    ["W11", "CTMC 與等候（一）", [["w11-1", "連續時間馬可夫鏈與生死過程"], ["w11-2", "M/M/1 與 Little's law"]]],
+    ["W12", "等候（二）、（三）", [["w12-1", "M/M/s、M/M/1/K、M/M/∞、成本模型"], ["w12-2", "非標準等候系統建模"]]],
+    ["W13", "動態規劃", [["w13-1", "確定性動態規劃"], ["w13-2", "隨機動態規劃"]]],
+    ["W14", "馬可夫決策過程", [["w14-1", "策略與長期平均成本"], ["w14-2", "存貨型 MDP、策略改善、寫成 LP"]]],
+    ["W15", "總整", [["w15-1", "全範圍交錯總複習"], ["w15-2", "臺大式期末模擬考"]]],
+  ]},
+];
+const READY = new Set(["w0-1", "w0-2", "w1-1", "w1-2"]);   // 已完成並通過品質檢查的節
+
+const root = document.getElementById("weeks");
+let total = 0, done = 0;
+for (const part of PARTS) {
+  const pl = document.createElement("p");
+  pl.className = "partlabel"; pl.textContent = part.label;
+  root.appendChild(pl);
+  for (const [wk, title, lessons] of part.weeks) {
+    const sec = document.createElement("section");
+    sec.className = "week";
+    sec.innerHTML = `<h3>${wk}　${title}</h3>`;
+    lessons.forEach(([id, desc], k) => {
+      total++;
+      const ready = READY.has(id);
+      const key = "or-done-" + id;
+      const checked = localStorage.getItem(key) === "1";
+      if (checked) done++;
+      const row = document.createElement("div");
+      row.className = "lesson" + (ready ? "" : " todo");
+      const name = `${wk}-${k + 1}`;
+      row.innerHTML =
+        `<input type="checkbox" aria-label="${name} 完成" ${checked ? "checked" : ""} ${ready ? "" : "disabled"}>` +
+        `<span class="t">${ready ? `<a href="units/${id}.html">${name}</a>` : name}` +
+        `<span class="d">${desc}${ready ? "" : "（尚未完成）"}</span></span>`;
+      row.querySelector("input").addEventListener("change", e => {
+        localStorage.setItem(key, e.target.checked ? "1" : "0");
+        updateProgress();
+      });
+      sec.appendChild(row);
+    });
+    root.appendChild(sec);
+  }
+}
+function updateProgress() {
+  let d = 0;
+  for (const part of PARTS) for (const w of part.weeks) for (const [id] of w[2])
+    if (localStorage.getItem("or-done-" + id) === "1") d++;
+  document.getElementById("progress").textContent = `進度：${d} / ${total} 節`;
+}
+updateProgress();
+</script>
+</body>
+</html>

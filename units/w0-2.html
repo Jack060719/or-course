@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W0-2 圖解法、凸集、角點定理、特殊情況</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w0-2">
+<nav class="topnav"><a href="w0-1.html">← W0-1</a><a href="../index.html">目錄</a><a href="w1-1.html">下一節 W1-1 →</a></nav>
+<h1>W0-2　圖解法、凸集、角點定理、特殊情況</h1>
+<p class="sub">第一部分 LP 主線．第 0 週第 2 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘獨立練習、自測和本週混合題當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a><a href="#mix">混合</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能用<strong>圖解法</strong>（graphical method）求出二變數 LP 的最佳解，並用解聯立方程式確認角點座標。</li>
+<li>能判斷 LP 屬於哪一種情況：<strong>唯一最佳解、多重最適解、無界、無可行解</strong>，並說出判斷依據。</li>
+<li>能用<strong>凸集的定義</strong>證明 LP 的可行域是凸集，並說明<strong>角點定理</strong>的內容與用途。</li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>考的是 W0-1。先寫，再打開答案。</p>
+
+<div class="q" id="pre1"><p class="qh">回顧 1</p>
+<p>三種原料的蛋白質含量分別是 10%、30%、45%，用量分別是 \(x_1, x_2, x_3\)（公斤）。寫出「混合後的平均蛋白質含量至少 20%」的<strong>線性</strong>限制式。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\sum_j (v_j - V)\,x_j \ge 0\)，也就是 \((0.10 - 0.20)x_1 + (0.30 - 0.20)x_2 + (0.45 - 0.20)x_3 \ge 0\)，整理成 \(-0.1x_1 + 0.1x_2 + 0.25x_3 \ge 0\)。不能停在分式的形式。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2</p>
+<p>「同一種原料買得越多，單價越便宜」違反了 LP 的哪一個假設？</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>比例性</strong>：總成本不再和購買量成正比。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3</p>
+<p>在 W0-1 的 6 時段循環排班中（每人上 2 個時段，\(x_j\) 是從時段 \(j\) 開始上班的人數），寫出時段 4 的人力限制式。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(x_3 + x_4 \ge d_4\)。時段 4 正在上班的人，是從時段 3 和時段 4 開始上班的人。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：工坊的生產組合</h2>
+<div class="intro"><p><strong>圖解法</strong>（graphical method）只有四步：畫限制線 → 標角點 → 推等值線 → 算座標和 z。左邊的圖會跟著你做的步驟長出來。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-q" aria-label="開始　每個決策是平面上的一個點">試</a><a href="#ex-s1" aria-label="步驟 1 之一　畫第一條限制線">1a</a><a href="#ex-s1b" aria-label="步驟 1 之二　剩下兩條換你">1b</a><a href="#ex-s2" aria-label="步驟 2　標出所有角點">2</a><a href="#ex-s3" aria-label="步驟 3　推等利潤線">3</a><a href="#ex-s4" aria-label="步驟 4　算每個角點的 z 來確認">4</a></nav>
+<h3>題目：工坊的生產組合</h3><p>生產書架（\(x_1\) 個）與小桌（\(x_2\) 個），每個利潤 4 千元、3 千元。書架和小桌每個各用木材 1 單位；工時書架每個 2 小時、小桌每個 1 小時。求最大利潤。</p><div class="mdl"><div class="mr" data-keep data-s="s3"><span>利潤（千元）</span><span class="m">\(\max\ z = 4x_1 + 3x_2\)</span></div><div class="mr" data-keep data-s="s1"><span><i class=sw style=border-color:var(--l1)></i>木材至多 8</span><span class="m">\(x_1 + x_2 \le 8\)</span></div><div class="mr" data-keep data-s="s1b"><span><i class=sw style=border-color:var(--l2)></i>工時至多 12</span><span class="m">\(2x_1 + x_2 \le 12\)</span></div><div class="mr" data-keep data-s="s1b"><span><i class=sw style=border-color:var(--l3)></i>小桌至多 6 個</span><span class="m">\(x_2 \le 6\)</span></div><div class="mr" data-keep data-s=""><span>非負</span><span class="m">\(x_1,\ x_2 \ge 0\)</span></div></div><div class="graph" data-alt="工坊例題：可行域是角點 (0,0)、(6,0)、(4,4)、(2,6)、(0,6) 圍成的五邊形，最佳角點 (4,4)" data-graph='{"x": [0, 9], "y": [0, 9], "c": [4, 3], "dir": "max", "cons": [[1, 1, 8, "<=", "s1"], [2, 1, 12, "<=", "s1b"], [0, 1, 6, "<=", "s1b"]], "names": ["木材", "工時", "小桌需求"], "corners": [[0, 0], [6, 0], [4, 4], [2, 6], [0, 6]], "corner": "s2", "iso": "s3", "z": [4, 34, 12, 1]}'></div><div class="isoc" hidden><label>推等利潤線：z = <output></output><input type="range" aria-label="等利潤線的 z 值"></label><p aria-live="polite"></p></div></aside>
+<div class="flow">
+<section class="st" id="ex-q" data-s="q">
+<h3><span class="bd">開始</span>每個決策是平面上的一個點</h3>
+<p>只有兩個決策變數時，每一組決策 \((x_1, x_2)\) 就是平面上的一個點。</p><div class="mix-try tryp task-look"><p class="mixh">先動手：在左邊的圖上點一下，或拉拉桿，找利潤最高的可行點。</p>
+<div class="sl"><label>書架 x₁ = <output class="o1"></output><input type="range" class="t1" min="0" max="9" step="0.5" value="3" aria-label="x1"></label><label>小桌 x₂ = <output class="o2"></output><input type="range" class="t2" min="0" max="9" step="0.5" value="2" aria-label="x2"></label></div>
+<ul class="res"></ul><p class="verdict" aria-live="polite"></p><p class="small muted">試過的點會留在圖上：綠點可行，空心圈不可行。多試幾個，可行的點會圍出一塊區域。</p><button class="clr">清掉試過的點</button></div>
+</section>
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">步驟 1 之一</span>畫第一條限制線</h3><p class="lead">令一個變數為 0，算兩個截距；再用原點判斷留哪一側。</p>
+<p class="demo">這條先看我做。</p><div class="work"><h4>\(x_1 + x_2 = 8\)</h4><p>截距 \((8, 0)\)、\((0, 8)\)。原點代入 \(0 \le 8\) 成立，保留原點那一側。</p></div><p><strong>半平面</strong>（half-plane）：\(a_1x_1 + a_2x_2 \le b\) 是直線 \(a_1x_1 + a_2x_2 = b\) 的其中一側。判斷是哪一側：拿一個不在線上的點（通常用原點）代進去。成立，就是原點那一側；不成立，就是另一側。</p>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">每條限制式是一個半平面，可行域是它們的交集（4.2 節的推論）。找直線最快的方法是算兩個截距：令 \(x_1 = 0\) 求 \(x_2\)，再令 \(x_2 = 0\) 求 \(x_1\)。</p><p class="when">限制線剛好通過原點時，原點不能拿來判斷，要改用另一個點，例如 \((1, 0)\)。</p></div></details>
+</section>
+<section class="st" id="ex-s1b" data-s="s1b">
+<h3><span class="bd">步驟 1 之二</span>剩下兩條換你</h3>
+<div class="task"><p class="tl">換你做</p><p>\(2x_1 + x_2 = 12\) 的兩個截距：</p><p class="eq">( <input class="in" inputmode="decimal" autocomplete="off" data-a="6" data-h="令 x₂ = 0，2x₁ = 12。" style="width:4ch" aria-label="填入數字"> , 0 )　( 0 , <input class="in" inputmode="decimal" autocomplete="off" data-a="12" data-h="令 x₁ = 0，x₂ 等於多少？" style="width:4ch" aria-label="填入數字"> )</p><p>保留哪一側？</p><p class="eq"><select class="in" data-a="原點那一側" data-h="原點代入：0 ≤ 12 成立嗎？" aria-label="選擇"><option value="">?</option><option>原點那一側</option><option>另一側</option></select></p><p>\(x_2 = 6\) 是水平線，保留：</p><p class="eq"><select class="in" data-a="下方" data-h="x₂ ≤ 6，是比 6 大還是小？" aria-label="選擇"><option value="">?</option><option>上方</option><option>下方</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><ul><li>\(2x_1 + x_2 = 12\)：截距 \((6, 0)\)、\((0, 12)\)（後者在圖外）。原點那一側。</li><li>\(x_2 = 6\)：水平線。保留下方。</li></ul><p>三條都畫完，左圖塗色的部分就是<strong>可行域</strong>（feasible region）：所有限制式都滿足的點。</p></div>
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">步驟 2</span>標出所有角點</h3><p class="lead">角點座標不用目測，解聯立方程式。</p>
+<p>可行域是五邊形，角點有 \((0, 0)\)、\((6, 0)\)、\((4, 4)\)、\((2, 6)\)、\((0, 6)\)。</p><div class="work"><h4>(4, 4) 怎麼來的</h4><p>它是 \(x_1 + x_2 = 8\) 和 \(2x_1 + x_2 = 12\) 的交點：兩式相減得 \(x_1 = 4\)，代回得 \(x_2 = 4\)。</p></div><div class="task"><p class="tl">換你做</p><p>\((2, 6)\) 是哪條線和 \(x_2 = 6\) 的交點？</p><p class="eq"><select class="in" data-a="木材" data-h="把 (2, 6) 代入兩條線，看哪條等號成立。" aria-label="選擇"><option value="">?</option><option>木材</option><option>工時</option></select>線：2 + 6 = <input class="in" inputmode="decimal" autocomplete="off" data-a="8" data-h="把左邊加起來。" style="width:4ch" aria-label="填入數字"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\((2, 6)\) 是 \(x_1 + x_2 = 8\) 和 \(x_2 = 6\) 的交點。</p></div><details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">由角點定理（4.2 節），最佳解（如果存在）一定可以在角點中找到。圖只能告訴你「是哪兩條線的交點」，座標要靠代數算。考卷上一定要寫出聯立過程。</p><p class="when">若可行域是空的，就是<strong>無可行解</strong>（infeasible），到此結束。</p></div></details>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">步驟 3</span>推等利潤線</h3><p class="lead">往改善方向推，直到再推就完全離開可行域。</p>
+<p>目標函數 \(z = 4x_1 + 3x_2\) 固定某個值時是一條直線，稱為<strong>等值線</strong>（iso-line）；目標是利潤時也叫等利潤線。改變 \(z\)，就得到一族互相平行的直線。</p><div class="task pick"><p class="tl">換你做</p><p>要讓 z 變大，等利潤線往哪個方向推最快？</p><div class="opts"><button class="op" data-ok="1" data-h="對。方向就是目標函數的係數。">(4, 3)</button><button class="op" data-ok="0" data-h="順序反了。x₁ 每增加 1，z 增加 4。">(3, 4)</button><button class="op" data-ok="0" data-h="這個方向會讓 z 變小，min 問題才往這邊推。">(−4, −3)</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>先從 \(4x_1 + 3x_2 = 12\) 開始，用左圖下方的紅色拉桿，把 \(z\) 往上推。推到 \(z = 28\) 時，等利潤線只碰到 \((4, 4)\)；再推就完全離開可行域。</p><p><strong>改善方向</strong>：等值線 \(c_1x_1 + c_2x_2 = z\) 的法向量是 \((c_1, c_2)\)。沿著 \((c_1, c_2)\) 移動，\(z\) 增加得最快，所以 max 問題往 \((c_1, c_2)\) 推，min 問題往 \(-(c_1, c_2)\) 推。</p>
+<details class="fold th"><summary>先想一下：為什麼往 (4, 3) 推，而不是往右或往上？</summary><div class="body"><p>\(z = 4x_1 + 3x_2\) 的梯度是 \((4, 3)\)，沿這個方向 \(z\) 增加得最快，而且它垂直於等利潤線，所以「往 \((4, 3)\) 推」就是讓等利潤線平行移動、\(z\) 變大。往右或往上推 \(z\) 也會變大（和 \((4, 3)\) 的內積是正的），但等值線的平移方向本質上就是它的法向量，用 \((4, 3)\) 判斷最不容易出錯。</p></div></details></div><details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">max 問題沿 \((c_1, c_2)\) 推，min 問題沿 \(-(c_1, c_2)\) 推。最後離開可行域的點就是最佳解。</p><p class="when">如果可以一直推、永遠不會離開可行域，就是<strong>無界</strong>（unbounded）。如果最後碰到的是一整條邊（等值線和那條邊平行），就是<strong>多重最適解</strong>（multiple optimal solutions）。</p></div></details>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">步驟 4</span>算每個角點的 z 來確認</h3><p class="lead">圖可能畫不準，用數字確認。</p>
+<div class="task"><p class="tl">換你做</p><p>代入 z = 4x₁ + 3x₂：</p><table class="data"><thead><tr><th>角點</th><th>z</th></tr></thead><tbody><tr><th>(0, 0)</th><td>0</td></tr><tr><th>(6, 0)</th><td><input class="in" inputmode="decimal" autocomplete="off" data-a="24" data-h="4 × 6 + 3 × 0" style="width:4ch" aria-label="填入數字"></td></tr><tr><th>(4, 4)</th><td><input class="in" inputmode="decimal" autocomplete="off" data-a="28" data-h="4 × 4 + 3 × 4" style="width:4ch" aria-label="填入數字"></td></tr><tr><th>(2, 6)</th><td><input class="in" inputmode="decimal" autocomplete="off" data-a="26" data-h="4 × 2 + 3 × 6" style="width:4ch" aria-label="填入數字"></td></tr><tr><th>(0, 6)</th><td><input class="in" inputmode="decimal" autocomplete="off" data-a="18" data-h="4 × 0 + 3 × 6" style="width:4ch" aria-label="填入數字"></td></tr></tbody></table><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\((4, 4)\) 嚴格最大。最佳解 \((x_1, x_2) = (4, 4)\)，最大利潤 \(z = 28\) 千元，最佳解唯一。</p><p>在最佳解，木材（\(4 + 4 = 8\)）和工時（\(8 + 4 = 12\)）都剛好用完，稱為<strong>綁緊</strong>（binding）；小桌需求（\(4 &lt; 6\)）沒有綁緊。</p><details class="fold th"><summary>先想一下：不算 z，只看斜率能確定嗎？</summary><div class="body"><p>可以。等利潤線的斜率是 \(-4/3 \approx -1.33\)，夾在兩條綁緊限制線的斜率 \(-1\)（\(x_1 + x_2 = 8\)）和 \(-2\)（\(2x_1 + x_2 = 12\)）之間，所以等利潤線會「卡」在兩條線的交點上。這個斜率比較法，W4 的敏感度分析會用到。</p></div></details><details class="fold th"><summary>先想一下：把「小桌至多 6 個」拿掉，最佳解會改變嗎？</summary><div class="body"><p>不會。拿掉 \(x_2 \le 6\) 之後，可行域多出角點 \((0, 8)\)，但它的 \(z = 24 &lt; 28\)，最佳解仍是 \((4, 4)\)。在最佳解沒綁緊的限制，拿掉不影響最佳解。這是 W3「互補鬆弛」的直覺來源：沒綁緊的限制，它的影子價格是 0。</p></div></details></div><p class="small muted">驗證：<code>verify/w0_2.py</code>（角點、各角點的 \(z\)、最佳解唯一、拿掉 \(x_2 \le 6\) 後的結果）。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<h3>4.1 四種情況</h3>
+<p>等值線推到最後，只會出現四種情況：</p>
+<div class="figrow">
+<figure><img src="../assets/fig/w0-2-unique.svg" alt="唯一最佳解的圖"><figcaption>唯一最佳解：最後只碰到一個角點</figcaption></figure>
+<figure><img src="../assets/fig/w0-2-multi.svg" alt="多重最適解的圖"><figcaption>多重最適解：等值線與一條邊平行，整段邊都最佳</figcaption></figure>
+<figure><img src="../assets/fig/w0-2-unbounded.svg" alt="無界的圖"><figcaption>無界：可以一直推下去，\(z\) 沒有上限</figcaption></figure>
+<figure><img src="../assets/fig/w0-2-infeasible.svg" alt="無可行解的圖"><figcaption>無可行解：限制式之間沒有交集</figcaption></figure>
+</div>
+
+
+<p><strong>四種情況的判斷依據（考試要寫出理由）</strong></p>
+<div class="tw"><table>
+<tr><th>情況</th><th>圖上的樣子</th><th>代數上的依據</th></tr>
+<tr><td>唯一最佳解</td><td>等值線最後只碰到一個角點</td><td>該角點的 \(z\) 嚴格優於所有相鄰角點</td></tr>
+<tr><td>多重最適解</td><td>等值線與一條邊重合</td><td>兩個相鄰角點的 \(z\) 相同，而且都是最佳；目標係數和那條邊的限制式係數成比例</td></tr>
+<tr><td>無界</td><td>可以一直推下去</td><td>可行域內存在一個方向，沿著它走 \(z\) 一直改善</td></tr>
+<tr><td>無可行解</td><td>沒有可行域</td><td>限制式互相矛盾</td></tr>
+</table></div>
+<p><strong>注意</strong>：「可行域無界」和「LP 無界」不是同一件事。可行域往某個方向無限延伸，但如果那個方向會讓 \(z\) 變差，最佳解仍然存在。半完成例題就是這種情況。</p>
+
+
+<h3>4.2 凸集與角點定理</h3>
+<p>圖上看到的「可行域沒有凹進去的地方」「最佳解總是出現在角上」，可以嚴格證明，而且考研會考。</p>
+
+<p class="key-p"><strong>定義（凸集，convex set）</strong>：集合 \(S \subseteq \mathbb{R}^n\) 是凸集，若對任意 \(x, y \in S\) 與任意 \(\lambda \in [0, 1]\)，都有 \(\lambda x + (1 - \lambda)\,y \in S\)。白話說，就是任兩點的連線段都整條在 \(S\) 裡面。\(\lambda x + (1 - \lambda)\,y\) 稱為 \(x\) 與 \(y\) 的<strong>凸組合</strong>（convex combination）。</p>
+<div class="figrow">
+<figure class="small"><img src="../assets/fig/w0-2-convex.svg" alt="凸集示意圖"><figcaption>凸集</figcaption></figure>
+<figure class="small"><img src="../assets/fig/w0-2-nonconvex.svg" alt="非凸集示意圖"><figcaption>非凸集</figcaption></figure>
+</div>
+
+<p class="key-p"><strong>定理 1</strong>：半空間 \(H = \{x : a^{\mathsf T}x \le b\}\) 是凸集。</p>
+<p><em>證明</em>：取 \(x, y \in H\)、\(\lambda \in [0, 1]\)，令 \(w = \lambda x + (1 - \lambda)\,y\)。</p>
+$$a^{\mathsf T}w = \lambda\,(a^{\mathsf T}x) + (1 - \lambda)\,(a^{\mathsf T}y) \le \lambda b + (1 - \lambda)\,b = b$$
+<p>不等號成立，是因為 \(\lambda \ge 0\)、\(1 - \lambda \ge 0\)，乘上去不改變方向。所以 \(w \in H\)。∎</p>
+
+<p class="key-p"><strong>定理 2</strong>：任意多個凸集的交集是凸集。</p>
+<p><em>證明</em>：若 \(x, y\) 在交集裡，它們就在每一個凸集裡；每一個凸集都包含 \(w\)，所以 \(w\) 在交集裡。∎</p>
+
+<p class="key-p"><strong>推論</strong>：LP 的可行域是凸集。每條 \(\le\) 或 \(\ge\) 限制式是一個半空間，\(=\) 限制式是兩個半空間的交集，\(x_j \ge 0\) 也是半空間。可行域是它們的交集，由定理 1、2 得證。</p>
+
+<p class="key-p"><strong>定義（角點，corner point／extreme point）</strong>：可行域中的點 \(x\)，如果<strong>不能</strong>寫成另外兩個不同可行點的凸組合 \(\lambda y + (1 - \lambda)\,z\)（\(0 &lt; \lambda &lt; 1\)），\(x\) 就是角點。二維的情形，角點就是可行域多邊形的頂點。</p>
+
+<p class="key-p"><strong>角點定理</strong>（corner-point theorem）：若 LP 有最佳解，而且可行域至少有一個角點，則至少有一個角點是最佳解。加上非負限制的 LP，可行域只要不是空集合就一定有角點。</p>
+<p><em>證明概要</em>（可行域有界的情形）：有界的凸多邊形（或多面體）中，每一點都可以寫成角點的凸組合 \(x = \sum_k \lambda_k v^k\)，其中 \(\lambda_k \ge 0\)、\(\sum_k \lambda_k = 1\)。這是凸分析的結果，這裡直接引用。目標是線性的，所以</p>
+$$c^{\mathsf T}x = \sum_k \lambda_k\,c^{\mathsf T}v^k \le \Bigl(\max_k c^{\mathsf T}v^k\Bigr)\sum_k \lambda_k = \max_k c^{\mathsf T}v^k$$
+<p>任何可行點的目標值都不超過「最好的角點」的目標值，所以那個角點就是最佳解。∎</p>
+<p>這個定理是單形法（W1）的基礎：只要在角點之間找，不必管可行域內部的無限多個點。</p>
+
+
+<h3>4.3 角點列舉法</h3>
+<p><strong>角點列舉法</strong>：不畫等值線，而是把所有限制線（含 \(x_1 = 0\)、\(x_2 = 0\)）兩兩聯立求交點，留下可行的交點，逐一算 \(z\)，取最好的。</p>
+<ul>
+<li><strong>為什麼可以這樣做</strong>：這是角點定理的直接應用。</li>
+<li><strong>什麼時候會出錯</strong>：可行域無界時，列舉法看不出 LP 是否無界，因為它只比較了角點。這時還要檢查「沿著無界的方向走，\(z\) 會不會一直改善」。</li>
+<li><strong>為什麼不能一直這樣做</strong>：\(n\) 個變數、\(m\) 條限制時，交點的候選數高達 \(\binom{m+n}{n}\)，變數一多就爆炸。這正是 W1 單形法要解決的問題：只沿著「會改善」的方向，從一個角點走到相鄰的角點。</li>
+</ul>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：可行域無界的 min 問題</h2>
+<div class="intro"><p>步驟和上一題相同，這次是 min，而且限制式是 ≥。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="步驟 1（已完成）　畫限制線">1</a><a href="#se-s2" aria-label="步驟 2　三個角點">2</a><a href="#se-s3" aria-label="步驟 3　為什麼不是無界？">3</a><a href="#se-s4" aria-label="步驟 4　下結論">4</a></nav>
+<h3>題目</h3><div class="mdl"><div class="mr" data-keep data-s="s3"><span>目標</span><span class="m">\(\min\ z = 2x_1 + 3x_2\)</span></div><div class="mr" data-keep data-s="s1"><span><i class=sw style=border-color:var(--l1)></i>限制 1</span><span class="m">\(x_1 + x_2 \ge 4\)</span></div><div class="mr" data-keep data-s="s1"><span><i class=sw style=border-color:var(--l2)></i>限制 2</span><span class="m">\(x_1 + 3x_2 \ge 6\)</span></div><div class="mr" data-keep data-s="s1"><span><i class=sw style=border-color:var(--l3)></i>限制 3</span><span class="m">\(x_1 \le 5\)</span></div><div class="mr" data-keep data-s=""><span>非負</span><span class="m">\(x_1,\ x_2 \ge 0\)</span></div></div><div class="graph" data-alt="半完成例題：可行域往上無限延伸，角點是 (0,4)、(3,1)、(5,1/3)" data-graph='{"x": [0, 8], "y": [0, 7], "c": [2, 3], "dir": "min", "cons": [[1, 1, 4, ">=", "s1"], [1, 3, 6, ">=", "s1"], [1, 0, 5, "<=", "s1"]], "names": ["", "", ""], "corners": [[0, 4], [3, 1], [5, 0.3333333333333333]], "corner": "s3", "iso": "s3", "z": [4, 20, 18, 1]}'></div><div class="isoc" hidden><label>推等值線：z = <output></output><input type="range" aria-label="等值線的 z 值"></label><p aria-live="polite"></p></div></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">步驟 1（已完成）</span>畫限制線</h3>
+<div class="work"><p>兩條 \(\ge\) 限制式，原點代入都不成立，所以保留<strong>遠離</strong>原點的那一側；\(x_1 \le 5\) 保留左側。可行域往上無限延伸。</p></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">步驟 2</span>三個角點</h3><p class="lead">第一個做給你看，後兩個換你解聯立。</p>
+<div class="work"><p>\((0, 4)\)：\(x_1 + x_2 = 4\) 與 \(x_1 = 0\) 的交點，\(z = 12\)。（另一條 \(x_1 + 3x_2 \ge 6\) 代入得 \(12 \ge 6\)，可行。）</p></div><div class="task"><p class="tl">換你做</p><p>\(x_1 + x_2 = 4\) 與 \(x_1 + 3x_2 = 6\) 的交點：</p><p class="eq">( <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="先求出 x₂，再代回 x₁ + x₂ = 4。" style="width:4ch" aria-label="填入數字"> , <input class="in" inputmode="decimal" autocomplete="off" data-a="1" data-h="兩式相減，消去 x₁。" style="width:4ch" aria-label="填入數字"> )，z = <input class="in" inputmode="decimal" autocomplete="off" data-a="9" data-h="代入 2x₁ + 3x₂。" style="width:4ch" aria-label="填入數字"></p><p>\(x_1 + 3x_2 = 6\) 與 \(x_1 = 5\) 的交點（分數可以寫成 1/3）：</p><p class="eq">( <input class="in" inputmode="decimal" autocomplete="off" data-a="5" data-h="這個交點在 x₁ = 5 上。" style="width:4ch" aria-label="填入數字"> , <input class="in" inputmode="decimal" autocomplete="off" data-a="1/3" data-h="把 x₁ = 5 代入 x₁ + 3x₂ = 6。" style="width:5ch" aria-label="填入數字"> )，z = <input class="in" inputmode="decimal" autocomplete="off" data-a="11" data-h="代入 2x₁ + 3x₂。" style="width:4ch" aria-label="填入數字"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>兩式相減得 \(2x_2 = 2\)，所以 \(x_2 = 1\)、\(x_1 = 3\)，交點 \((3, 1)\)，\(z = 6 + 3 = 9\)。第三個交點：\(x_1 = 5\) 代入得 \(3x_2 = 1\)，\(x_2 = 1/3\)，交點 \((5, 1/3)\)，\(z = 10 + 1 = 11\)。（檢查可行：\(5 + 1/3 \ge 4\)，成立。）</p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">步驟 3</span>為什麼不是無界？</h3>
+<div class="q" id="semi-why"><p class="qh">步驟 3：說明理由</p><p>可行域無界，所以要說明這個 min 問題<strong>不是</strong>無界的。用左圖的紅色拉桿把 z 往下推，看看發生什麼事，再把理由寫在紙上。</p><details><summary>答案</summary><div class="body"><p>目標係數 2、3 都是正的，而且 \(x_1, x_2 \ge 0\)，所以 \(z \ge 0\)，有下界。可行域往上（\(x_2\) 變大）無限延伸，但那個方向會讓 \(z\) 變大，對 min 問題是變差，不會無止境地改善。</p></div></details></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">步驟 4</span>下結論</h3>
+<div class="task"><p class="tl">換你做</p><p class="eq">最佳解 ( <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="比較三個角點的 z：12、9、11。" style="width:4ch" aria-label="填入數字"> , <input class="in" inputmode="decimal" autocomplete="off" data-a="1" data-h="比較三個角點的 z：12、9、11。" style="width:4ch" aria-label="填入數字"> )，最小值 <input class="in" inputmode="decimal" autocomplete="off" data-a="9" data-h="三個 z 裡最小的。" style="width:4ch" aria-label="填入數字">，<select class="in" data-a="唯一" data-h="有沒有別的角點 z 也一樣小？" aria-label="選擇"><option value="">?</option><option>唯一</option><option>不唯一</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>最佳解 \((3, 1)\)，最小值 \(z = 9\)，最佳解唯一。三個角點的 \(z\) 是 12、9、11，\((3, 1)\) 嚴格最小。等值線往 \(-(2, 3)\) 方向（左下）推，最後碰到的就是 \((3, 1)\)。</p></div><p class="small muted">驗證：<code>verify/w0_2.py</code>（同時確認了這個可行域上的 max 版本是無界的）。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做。每題都要畫圖、列出所有角點、寫出聯立過程。</p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+$$\begin{aligned}\max\ \ & z = 5x_1 + 4x_2 \\ \text{s.t.}\ \ & x_1 + 2x_2 \le 14 \\ & 3x_1 + 2x_2 \le 18 \\ & x_1 \le 5 \\ & x_1, x_2 \ge 0\end{aligned}$$
+<details><summary>答案</summary><div class="body">
+<p>角點：\((0, 0)\) 的 \(z = 0\)；\((5, 0)\) 是 25；\((5, 1.5)\) 是 31；\((2, 6)\) 是 34；\((0, 7)\) 是 28。</p>
+<p>\((2, 6)\) 由 \(x_1 + 2x_2 = 14\) 與 \(3x_1 + 2x_2 = 18\) 相減得 \(2x_1 = 4\)。\((5, 1.5)\) 由 \(x_1 = 5\) 代入 \(3x_1 + 2x_2 = 18\)。</p>
+<p>最佳解 \((2, 6)\)，\(z = 34\)，唯一。</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">易</span></p>
+$$\begin{aligned}\min\ \ & z = 3x_1 + 2x_2 \\ \text{s.t.}\ \ & 2x_1 + x_2 \ge 8 \\ & x_1 + 3x_2 \ge 9 \\ & x_1, x_2 \ge 0\end{aligned}$$
+<details><summary>答案</summary><div class="body">
+<p>角點：\((0, 8)\) 的 \(z = 16\)；\((3, 2)\) 是 13；\((9, 0)\) 是 27。\((3, 2)\) 由 \(x_2 = 8 - 2x_1\) 代入 \(x_1 + 3x_2 = 9\)，得 \(x_1 = 3\)。</p>
+<p>最佳解 \((3, 2)\)，\(z = 13\)，唯一。可行域無界，但目標係數為正、變數非負，所以 \(z\) 有下界。</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+$$\begin{aligned}\max\ \ & z = 3x_1 + 6x_2 \\ \text{s.t.}\ \ & x_1 + 2x_2 \le 12 \\ & 3x_1 + 2x_2 \le 18 \\ & x_1, x_2 \ge 0\end{aligned}$$
+<p>求出<strong>所有</strong>最佳解，並說明為什麼有不只一個。</p>
+<details><summary>答案</summary><div class="body">
+<p>角點：\((0, 0)\) 的 \(z = 0\)；\((6, 0)\) 是 18；\((3, 4.5)\) 是 36；\((0, 6)\) 是 36。</p>
+<p>目標 \(3x_1 + 6x_2 = 3(x_1 + 2x_2)\)，和限制式 \(x_1 + 2x_2 \le 12\) 的係數成比例，所以等值線和這條邊平行，最後整條邊同時碰到。</p>
+<p>所有最佳解是 \((0, 6)\) 與 \((3, 4.5)\) 連線段上的每一點：\(\lambda(0, 6) + (1 - \lambda)(3, 4.5)\)，\(\lambda \in [0, 1]\)，最大值 \(z = 36\)。只寫「\((0, 6)\) 和 \((3, 4.5)\)」是不完整的。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+
+<div class="q" id="p4"><p class="qh">練習 4　判斷狀態<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>判斷每個 LP 是唯一最佳解、多重最適解、無界，還是無可行解，並寫出理由。（所有變數 \(\ge 0\)。）</p>
+<p>(a) \(\max\ x_1 + 2x_2\)　s.t.　\(-x_1 + x_2 \le 2,\ \ x_1 - 2x_2 \le 2\)<br>
+(b) \(\min\ x_1 + 2x_2\)　s.t.　限制式同 (a)<br>
+(c) \(\max\ x_1 + x_2\)　s.t.　\(x_1 + x_2 \ge 6,\ \ x_1 \le 2,\ \ x_2 \le 3\)</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>無界</strong>。沿方向 \((1, 1)\) 走：\(-x_1 + x_2\) 不變，\(x_1 - 2x_2\) 變小，兩條限制都一直滿足，但 \(z\) 每步增加 3，沒有上限。例如 \((t, t)\) 對所有 \(t \ge 0\) 都可行，\(z = 3t\)。</p>
+<p>(b) <strong>唯一最佳解</strong> \((0, 0)\)，\(z = 0\)。可行域和 (a) 一樣無界，但目標係數為正、變數非負，所以 \(z \ge 0\)；而 \((0, 0)\) 可行，又只有它能讓 \(z = 0\)。這題就是「可行域無界 ≠ LP 無界」。</p>
+<p>(c) <strong>無可行解</strong>。\(x_1 \le 2\)、\(x_2 \le 3\) 推得 \(x_1 + x_2 \le 5\)，和 \(x_1 + x_2 \ge 6\) 矛盾。</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　證明題<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+<p>令 \(F = \{x \in \mathbb{R}^n : Ax \le b,\ x \ge 0\}\)，考慮 LP：\(\max\ c^{\mathsf T}x,\ x \in F\)。</p>
+<p>(a) 用凸集的定義證明 \(F\) 是凸集（一般情形，不可只舉例）。<br>
+(b) 若 \(x^*\)、\(y^*\) 都是這個 LP 的最佳解，證明它們的任意凸組合也是最佳解。由此說明：LP 的最佳解個數只可能是 0 個、1 個或無限多個。<br>
+(c) 證明 \(S = \{(x_1, x_2) : |x_1| \ge 1\}\) 不是凸集，並說明這和 LP 能不能表達「\(x_1 \le -1\) 或 \(x_1 \ge 1\)」這種條件有什麼關係。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 取任意 \(x, y \in F\)、\(\lambda \in [0, 1]\)，令 \(w = \lambda x + (1 - \lambda)\,y\)。</p>
+$$Aw = \lambda Ax + (1 - \lambda)Ay \le \lambda b + (1 - \lambda)\,b = b$$
+<p>第二步用了 \(Ax \le b\)、\(Ay \le b\)，以及 \(\lambda \ge 0\)、\(1 - \lambda \ge 0\)（非負數乘不等式不改變方向）。同理 \(w = \lambda x + (1 - \lambda)\,y \ge 0\)。所以 \(w \in F\)。∎</p>
+<p>評分重點：(1) \(x, y, \lambda\) 必須是「任意」的；(2) 要明確指出 \(\lambda \ge 0\)、\(1 - \lambda \ge 0\) 這個條件用在哪一步；(3) 非負限制也要檢查。</p>
+
+<p>(b) 設最佳值為 \(z^*\)，則 \(c^{\mathsf T}x^* = c^{\mathsf T}y^* = z^*\)。由 (a)，\(w = \lambda x^* + (1 - \lambda)\,y^* \in F\)，而且</p>
+$$c^{\mathsf T}w = \lambda z^* + (1 - \lambda)\,z^* = z^*$$
+<p>因為沒有任何可行解的目標值超過 \(z^*\)，所以 \(w\) 也是最佳解。∎</p>
+<p>所以，只要有兩個不同的最佳解，連線段上無限多個點都是最佳解。最佳解個數只可能是 0（無可行解或無界）、1，或無限多。不可能「剛好 2 個」或「剛好 3 個」。</p>
+
+<p>(c) 取 \((-1, 0)\)、\((1, 0)\)，兩者都在 \(S\) 裡（\(|x_1| = 1 \ge 1\)），但它們的中點 \((0, 0)\)（\(\lambda = 1/2\)）不在 \(S\) 裡。所以 \(S\) 不是凸集。∎</p>
+<p>證明「是凸集」要寫一般情形；證明「不是凸集」只要舉一個反例。</p>
+<p>關係：LP 的可行域一定是凸集，(a) 已經證明了。「\(x_1 \le -1\) 或 \(x_1 \ge 1\)」這種「或」（either-or）條件產生的集合不是凸集，所以任何一組線性限制式都表達不出來。W6 會用二元變數來處理這種條件。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：\(\ge\) 限制式保留錯的那一側</span>
+<p>畫 \(x_1 + 3x_2 \ge 6\) 時，「習慣性」地塗了原點那一側。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>原點代入是 \(0 \ge 6\)，不成立，所以應該保留<strong>不含</strong>原點的那一側。每條線都用原點代入檢查一次，不要靠習慣。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：把「可行域無界」當成「LP 無界」</span>
+<p>看到可行域往上無限延伸，就直接寫「此 LP 無界」。</p>
+<details><summary>錯在哪？</summary><div class="body">
+<p>LP 無界的意思是<strong>目標值</strong>可以無限改善。可行域無界，只說明有一個方向可以無限走；要判斷 LP 無界，還要確認沿著那個方向，\(z\) 會一直改善。半完成例題和練習 4(b) 都是「可行域無界，但有唯一最佳解」的例子。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：從圖上「目測」角點座標</span>
+<p>「從圖上看最佳解約在 \((3.5, 4.2)\)。」</p>
+<details><summary>錯在哪？</summary><div class="body">
+<p>圖只用來判斷「是哪兩條線的交點」，座標要解聯立方程式求出確切值。目測的座標通常不精確，代入後可能還不可行。考卷上沒有聯立過程會被扣分。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1</p>
+$$\begin{aligned}\max\ \ & z = 2x_1 + x_2 \\ \text{s.t.}\ \ & x_1 + x_2 \le 6 \\ & x_1 - x_2 \le 2 \\ & x_1, x_2 \ge 0\end{aligned}$$
+<details><summary>答案與詳解</summary><div class="body">
+<p>角點：\((0, 0)\) 的 \(z = 0\)；\((2, 0)\) 是 4；\((4, 2)\) 是 10；\((0, 6)\) 是 6。\((4, 2)\) 由兩式相加得 \(2x_1 = 8\)。最佳解 \((4, 2)\)，\(z = 10\)，唯一。</p>
+<p>常見錯法：\(x_1 - x_2 \le 2\) 和 \(x_1\) 軸的交點是 \((2, 0)\)，不是 \((0, -2)\)；後者違反非負，不是角點。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>回到完整例題的可行域（\(x_1 + x_2 \le 8\)、\(2x_1 + x_2 \le 12\)、\(x_2 \le 6\)），把目標改成 \(\max\ c_1x_1 + 3x_2\)。\(c_1\) 在什麼範圍內，\((4, 4)\) 仍然是最佳解？</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>\((4, 4)\) 是 \(x_1 + x_2 = 8\)（斜率 \(-1\)）和 \(2x_1 + x_2 = 12\)（斜率 \(-2\)）的交點。等值線 \(c_1x_1 + 3x_2 = z\) 的斜率是 \(-c_1/3\)。\((4, 4)\) 是最佳解的條件是等值線斜率夾在兩者之間：</p>
+$$-2 \le -\frac{c_1}{3} \le -1 \iff 3 \le c_1 \le 6$$
+<p>在端點 \(c_1 = 3\) 時，等值線與 \(x_1 + x_2 = 8\) 平行，\((4, 4)\) 到 \((2, 6)\) 整段都是最佳解；在 \(c_1 = 6\) 時，則是 \((4, 4)\) 到 \((6, 0)\) 整段。這就是 W4「目標係數的允許範圍」的二維版本。</p>
+<p class="small muted">驗證：<code>verify/w0_2.py</code> 對 \(c_1 \in [0, 10]\) 每隔 0.01 求解一次，確認 \((4, 4)\) 為最佳 ⇔ \(3 \le c_1 \le 6\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3</p>
+<p>判斷對錯，錯的要舉反例或說明。</p>
+<p>(a) 可行域無界的 LP 一定無界。<br>
+(b) 若 LP 有兩個不同的最佳解，則它有無限多個最佳解。<br>
+(c) LP 的最佳解一定在角點上。<br>
+(d) 兩個凸集的聯集是凸集。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>(a) <strong>錯</strong>。反例：半完成例題，可行域無界，但有唯一最佳解。</p>
+<p>(b) <strong>對</strong>。練習 5(b)：兩個最佳解的連線段上，每一點都是最佳解。</p>
+<p>(c) <strong>錯</strong>。正確的說法是「若有最佳解，則<strong>至少有一個</strong>角點是最佳解」。多重最適解時，邊上的非角點也是最佳解，例如練習 3 的 \((1.5, 5.25)\)。</p>
+<p>(d) <strong>錯</strong>。反例：\(\{x_1 \le -1\} \cup \{x_1 \ge 1\}\)，就是練習 5(c) 的 \(S\)。要記住的是：交集保持凸性，聯集不保持。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="mix">
+<h2>本週混合題（課後）</h2>
+<p>W0 兩節的內容混在一起。每題的<strong>第一問一律是：這題是哪一類問題？該用什麼方法？</strong>先回答這一問，再動手。</p>
+
+<div class="q" id="m1"><p class="qh">混合 1</p>
+<p>烘焙坊做麵包（\(b\) 個）和蛋糕（\(c\) 個），每個利潤 30 元、50 元。麵粉至多 50 單位，麵包每個用 2 單位、蛋糕 1 單位；烤箱時間至多 40 單位，麵包每個 1 單位、蛋糕 2 單位；蛋糕至多做 15 個。求最大利潤。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：生產組合模型，2 個變數，用圖解法。</p>
+<p>\(\max\ 30b + 50c\)，s.t. \(2b + c \le 50\)、\(b + 2c \le 40\)、\(c \le 15\)、\(b, c \ge 0\)。</p>
+<p>角點：\((0, 0)\) 的 \(z = 0\)；\((25, 0)\) 是 750；\((20, 10)\) 是 1100；\((10, 15)\) 是 1050；\((0, 15)\) 是 750。最佳解 \((20, 10)\)，最大利潤 1100 元，唯一。</p>
+</div></details>
+</div>
+
+<div class="q" id="m2"><p class="qh">混合 2</p>
+<p>\(\max\ x_1 - x_2\)　s.t.　\(x_1 - x_2 \le 4\)、\(x_1 + x_2 \ge 2\)、\(x_1, x_2 \ge 0\)。判斷狀態，並說明理由。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：判斷狀態，從目標與限制式的關係下手。</p>
+<p>目標 \(x_1 - x_2\) 正好是第一條限制式的左邊，所以 \(z \le 4\)，有上界。\((4, 0)\) 可行，而且 \(z = 4\)，所以最佳值是 4。</p>
+<p>但 \((5, 1)\)、\((6, 2)\)、\(\dots\) 沿著直線 \(x_1 - x_2 = 4\) 往右上的點也都可行，\(z\) 都是 4。所以這題是<strong>多重最適解，而且最佳解所在的邊是一條無限長的射線</strong>：可行域無界、最佳值有限、最佳解有無限多個。</p>
+</div></details>
+</div>
+
+<div class="q" id="m3"><p class="qh">混合 3</p>
+<p>鋼廠用三種廢鋼熔成合金，廢鋼 \(j\) 的含碳率是 \(c_j\)（%），用量是 \(x_j\)（噸）。合金的平均含碳率必須介於 0.2% 和 0.5% 之間。寫出這個要求的線性限制式。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：混合模型的「平均品質」限制，上下界各一條。</p>
+$$\sum_{j=1}^{3} (c_j - 0.2)\,x_j \ge 0, \qquad \sum_{j=1}^{3} (c_j - 0.5)\,x_j \le 0$$
+<p>一個「介於」要拆成兩條限制式。</p>
+</div></details>
+</div>
+
+<div class="q" id="m4"><p class="qh">混合 4</p>
+<p>物流公司考慮租用倉庫：倉庫只要啟用，每月就要付固定租金；另外每存放 1 噸貨物，再付變動費用。這個成本結構違反了 LP 的哪一個假設？你預期要用什麼工具處理？</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>比例性</strong>：存放 0 噸成本是 0，存放 1 噸卻要付整筆固定租金，不成正比。要用二元變數 \(y \in \{0, 1\}\) 表示「是否啟用」，成本寫成 \(Fy + vx\)，再加上 \(x \le My\)。這是 W6 的固定成本模型。</p>
+</div></details>
+</div>
+
+<div class="q" id="m5"><p class="qh">混合 5<span class="tag exam">考研難度</span></p>
+<p>令 \(S = \{(x_1, x_2) : x_1, x_2 \ge 0,\ \text{且}\ (x_1 \le 1\ \text{或}\ x_2 \le 1)\}\)。\(S\) 是凸集嗎？證明你的答案。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：先猜是不是凸集；「不是」就找反例，「是」就寫一般證明。</p>
+<p>不是凸集。\((0, 5)\)（滿足 \(x_1 \le 1\)）和 \((5, 0)\)（滿足 \(x_2 \le 1\)）都在 \(S\) 裡，但它們的中點 \((2.5, 2.5)\) 兩個條件都不滿足，不在 \(S\) 裡。∎</p>
+<p>這是一個 L 形區域，和 4.2 節的非凸集圖類似。</p>
+</div></details>
+</div>
+
+<h2 style="margin-top:3rem">9. 本週達成判準</h2><div class="criterion">
+<p>能不看講義，把一段 5 行左右的文字描述寫成 LP（含變數定義與單位），並用圖解法求出最佳解或判斷特殊情況，寫出聯立過程與理由。</p>
+</div>
+<p>做到了，就回到<a href="../index.html">目錄</a>把 W0-1、W0-2 打勾。如果還做不到：建模卡住，重做 W0-1 練習 3、4；圖解卡住，重做本節練習 1、4。</p>
+<p class="small muted">本節所有數值答案由 <code>verify/w0_2.py</code> 以 scipy.optimize.linprog 與角點列舉驗證；圖由 <code>verify/figs.py</code> 依計算出的座標產生。</p>
+
+<div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w0-1.html">← W0-1</a><a href="../index.html">目錄</a><a href="w1-1.html">下一節 W1-1 →</a></nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# 只公開網頁需要的檔案，其他（research、verify、tools、prototypes、archive）留在電腦
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/units/
+!/assets/

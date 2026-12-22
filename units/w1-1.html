@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W1-1 標準型、單形表、樞軸運算</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w1-1">
+<nav class="topnav"><a href="w0-2.html">← W0-2</a><a href="../index.html">目錄</a><a href="w1-2.html">下一節 W1-2 →</a></nav>
+<h1>W1-1　標準型、單形表、樞軸運算</h1>
+<p class="sub">第一部分 LP 主線．第 1 週第 1 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能把 LP 改寫成<strong>標準型</strong>（standard form），並建立第一張<strong>單形表</strong>（simplex tableau）。</li>
+<li>能選出進入變數和離開變數，做<strong>樞軸運算</strong>（pivot），一直算到最佳解。</li>
+<li>能說出每一張單形表站在可行域的哪一個角點，以及 \(z\) 為什麼會變大。</li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>考的是 W0。先寫，再打開答案。</p>
+<div class="q" id="pre1"><p class="qh">回顧 1</p>
+<p>某條限制是 \(3x_1 + 2x_2 \le 18\)。在點 \((4, 2)\)，這項資源還剩多少？在點 \((4, 3)\) 呢？</p>
+<details><summary>答案</summary><div class="body">
+<p>\((4, 2)\)：\(18 - 16 = 2\)，還剩 2。\((4, 3)\)：\(18 - 18 = 0\)，剛好用完，也就是<strong>綁緊</strong>（binding）。</p><p>「還剩多少」就是這一節的主角：鬆弛變數。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2</p>
+<p>W0-2 的工坊例題，限制是 \(x_1 + x_2 \le 8\)、\(2x_1 + x_2 \le 12\)、\(x_2 \le 6\)。求 \(2x_1 + x_2 = 12\) 和 \(x_2 = 6\) 的交點。它是可行域的角點嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>交點是 \((3, 6)\)。它不是角點：\(3 + 6 = 9 &gt; 8\)，違反第一條限制。兩條限制線的交點，要先檢查可不可行。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3</p>
+<p>角點定理說了什麼？它<strong>沒有</strong>說什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>說了：LP 若有最佳解（而且可行域有角點），<strong>至少有一個</strong>角點是最佳解。</p><p>沒說：最佳解只會在角點上。多重最適解時，整條邊都是最佳解。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：工坊，這次用單形法</h2>
+<div class="intro"><p>W0-2 用圖找到了工坊的最佳解。變數一多，圖就畫不出來，角點也多到列不完。<strong>單形法</strong>（simplex method）的想法是：站在一個角點上，沿著會改善的邊走到隔壁的角點，直到隔壁都沒有比較好。</p>
+<div class="map three"><div><b>往哪走？</b><span>選進入變數</span><i>entering</i></div><div><b>走多遠？</b><span>選離開變數</span><i>leaving</i></div><div><b>到了嗎？</b><span>檢查目標列</span><i>optimality</i></div></div>
+<p>這一題和 W0-2 的例題相同，答案你已經知道，所以可以專心看單形法怎麼走。左邊的圖和單形表會跟著你前進。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-q" aria-label="開始　從原點出發，往哪邊走？">走</a><a href="#ex-s1" aria-label="步驟 1　加上鬆弛變數，把 ≤ 變成 =">1</a><a href="#ex-s2" aria-label="步驟 2　建第一張單形表">2</a><a href="#ex-s3" aria-label="步驟 3　往哪走：選進入變數">3</a><a href="#ex-s4" aria-label="步驟 4　走多遠：選離開變數">4</a><a href="#ex-s5" aria-label="步驟 5　樞軸運算：換到隔壁角點">5</a><a href="#ex-s6" aria-label="第 2 圈　換你選：誰進入、誰離開">6</a><a href="#ex-s7" aria-label="第 2 圈　換你做樞軸運算">7</a><a href="#ex-s8" aria-label="檢查　到了嗎？">8</a></nav>
+<h3>題目：工坊</h3><p>\(x_1\)：書架，\(x_2\)：小桌（個），都 \(\ge 0\)。</p><div class="mdl"><div class="mr" data-keep data-s=""><span>利潤（千元）</span><span class="m">\(\max\ z = 4x_1 + 3x_2\)</span></div><div class="mr" data-keep data-s=""><span><i class=sw style=border-color:var(--l1)></i>木材</span><span class="m">\(x_1 + x_2 \le 8\)</span></div><div class="mr" data-keep data-s=""><span><i class=sw style=border-color:var(--l2)></i>工時</span><span class="m">\(2x_1 + x_2 \le 12\)</span></div><div class="mr" data-keep data-s=""><span><i class=sw style=border-color:var(--l3)></i>小桌需求</span><span class="m">\(x_2 \le 6\)</span></div></div><div class="tb" data-s="s2" hidden><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><caption>現在的表：在 (0, 0)</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>−4</td><td>−3</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>8</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>12</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>6</td></tr></tbody></table></div></div><div class="tb" data-s="s5" hidden><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><caption>現在的表：在 (6, 0)</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>−1</td><td>0</td><td>2</td><td>0</td><td>24</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>0</td><td>1/2</td><td>1</td><td>−1/2</td><td>0</td><td>2</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>1/2</td><td>0</td><td>1/2</td><td>0</td><td>6</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>6</td></tr></tbody></table></div></div><div class="tb" data-s="s7" hidden><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><caption>現在的表：在 (4, 4)</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>2</td><td>1</td><td>0</td><td>28</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>2</td><td>−1</td><td>0</td><td>4</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>−1</td><td>1</td><td>0</td><td>4</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>0</td><td>−2</td><td>1</td><td>1</td><td>2</td></tr></tbody></table></div></div><div class="graph" data-alt="工坊的可行域。紅點是單形法現在的位置，從 (0,0) 走到 (6,0)，再走到 (4,4)" data-graph='{"x": [0, 9], "y": [0, 9], "c": [4, 3], "dir": "max", "cons": [[1, 1, 8, "<=", ""], [2, 1, 12, "<=", ""], [0, 1, 6, "<=", ""]], "names": ["木材", "工時", "小桌"], "corners": [[0, 0], [6, 0], [4, 4], [2, 6], [0, 6]], "corner": "", "path": [[0, 0, ""], [6, 0, "s5"], [4, 4, "s7"]]}'></div></aside>
+<div class="flow">
+<section class="st" id="ex-q" data-s="q">
+<h3><span class="bd">開始</span>從原點出發，往哪邊走？</h3><p class="lead">單形法每次只沿著一條邊走。</p>
+<p>你站在 \((0, 0)\)，什麼都不做，\(z = 0\)。有兩條邊可以走：往右多做書架，或往上多做小桌。</p>
+<div class="task"><p class="tl">換你做</p><p>哪一條邊，每走 1 單位讓 z 增加最多？</p><div class="opts"><button class="op" data-ok="1" data-h="對。z = 4x₁ + 3x₂，x₁ 每增加 1，z 增加 4。">往右（x₁）</button><button class="op" data-ok="0" data-h="往上每單位只增加 3。看目標函數的係數。">往上（x₂）</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>往右走，最遠可以走到哪裡？看圖：走到 \((6, 0)\) 就碰到工時的線，再走就不可行。</p><p>下面要做的，就是不看圖、只用算的，回答「往哪走」和「走多遠」。</p></div>
+</section>
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">步驟 1</span>加上鬆弛變數，把 ≤ 變成 =</h3><p class="lead">鬆弛變數就是「還剩多少」。</p>
+<div class="work"><p>木材用了 \(x_1 + x_2\)，上限 8。把剩下的量叫做 \(s_1\)：</p>
+$$x_1 + x_2 + s_1 = 8,\quad s_1 \ge 0$$
+<p>另外兩條同樣處理：</p>
+$$\begin{aligned}2x_1 + x_2 + s_2 &= 12 \\ x_2 + s_3 &= 6\end{aligned}$$</div>
+<p>\(s_1, s_2, s_3\) 稱為<strong>鬆弛變數</strong>（slack variable）。</p>
+<div class="task"><p class="tl">換你做</p><p>走到 \((6, 0)\) 時，三種資源各剩多少？</p><p class='eq'>s₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="8 − (6 + 0)" style="width:4ch" aria-label="填入答案">　s₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="12 − (2×6 + 0)" style="width:4ch" aria-label="填入答案">　s₃ = <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="6 − 0" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(s_2 = 0\)，表示 \((6, 0)\) 在工時那條線上。所以<strong>某個鬆弛變數等於 0，就是站在那條限制線上</strong>。</p><p>現在有 5 個變數、3 條等式。圖上每個角點是兩條線的交點，也就是有 2 個變數等於 0：在 \((0,0)\) 是 \(x_1, x_2\)，在 \((6,0)\) 是 \(x_2, s_2\)。</p><p>被設為 0 的那 2 個叫<strong>非基變數</strong>（nonbasic variable），其餘 3 個叫<strong>基變數</strong>（basic variable）。基變數通常是正的，偶爾也會剛好等於 0，W1-2 再談。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">等式才能做列運算、解聯立方程式。鬆弛變數讓「在哪個角點」變成「哪些變數是 0」，不必看圖也能知道自己在哪。</p><p class="when">只有 ≤ 而且右手邊 ≥ 0 時，鬆弛變數才能直接當起點。遇到 ≥ 或 =，要用 W1-2 的人工變數。</p></div></details>
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">步驟 2</span>建第一張單形表</h3><p class="lead">把目標式的變數都移到左邊，放在表的第一列。</p>
+<p>\(z = 4x_1 + 3x_2\) 移項成</p>
+$$z - 4x_1 - 3x_2 = 0$$
+<p>三條限制式照抄係數。RHS 是右手邊（right-hand side）。</p>
+<div class="task"><p class="tl">換你做</p><p>把第一列（目標列）填完。目標式裡沒有 \(s\)，所以那三格是 0。</p><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-4" data-h="把 4x₁ 移到左邊，正負號會變。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-3" data-h="把 3x₂ 移到左邊，正負號會變。" style="width:4ch" aria-label="填入答案"></td><td>0</td><td>0</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="移項後右邊剩下多少？" style="width:4ch" aria-label="填入答案"></td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>8</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>12</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>6</td></tr></tbody></table></div><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>這張表怎麼讀：</p><ul><li>最左邊是<strong>基變數</strong>，它的值就在同一列的 RHS：\(s_1 = 8\)、\(s_2 = 12\)、\(s_3 = 6\)。</li><li>沒列在最左邊的 \(x_1, x_2\) 是非基變數，值是 0。</li><li>目標列的 RHS 是現在的 \(z = 0\)。</li></ul><p>所以這張表就是角點 \((0, 0)\)。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">基變數的欄剛好是單位矩陣的欄（自己那列是 1，其他是 0），所以它們的值可以直接讀出來，不必解聯立。</p><p class="when">讀之前先確認：每個基變數的欄都是「一個 1、其他 0」，而且目標列也是 0。少了這個條件，RHS 就不是答案。</p></div></details>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">步驟 3</span>往哪走：選進入變數</h3><p class="lead">選目標列最負的那一欄。</p>
+<div class="task"><p class="tl">換你做</p><p>看左邊的表，哪個變數該從 0 開始增加？</p><div class="opts"><button class="op" data-ok="1" data-h="對，−4 最負。">x₁</button><button class="op" data-ok="0" data-h="x₂ 也會讓 z 增加，但 −3 沒有 −4 負。">x₂</button><button class="op" data-ok="0" data-h="s₁ 已經是基變數，目標列是 0。">s₁</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(x_1\) 是<strong>進入變數</strong>（entering variable）：它要從非基變數變成基變數。它的那一欄叫樞軸欄（pivot column）。</p></div>
+<details class="fold th"><summary>先想一下：目標列是負的，為什麼反而代表 z 會變大？</summary><div class="body"><p>目標列寫的是 \(z - 4x_1 - 3x_2 = 0\)，也就是 \(z = 0 + 4x_1 + 3x_2\)。移到左邊時變號了，所以表上的 \(-4\) 代表「\(x_1\) 每增加 1，\(z\) 增加 4」。</p></div></details>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">目標列的係數是「每增加 1 單位的改善量」的負值，選最負的就是選每單位改善最快的方向（Dantzig 規則）。</p><p class="when">任何一個負的都可以選，都會走到更好或一樣好的點，只是步數可能不同。最負的不保證總步數最少（見 4.5）。</p></div></details>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">步驟 4</span>走多遠：選離開變數</h3><p class="lead">算比值，選最小的。先碰到的限制會擋住你。</p>
+<p>\(x_2\) 維持 0，只增加 \(x_1\)。三個基變數會跟著變：</p>
+$$\begin{aligned}s_1 &= 8 - x_1 \\ s_2 &= 12 - 2x_1 \\ s_3 &= 6\end{aligned}$$
+<p>它們都不能變成負的。用 RHS 除以 \(x_1\) 那一欄的<strong>正</strong>係數，就知道各能撐到多少：</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>s₁ 列：8 ÷ 1 = <input class="in" autocomplete="off" autocapitalize="off" data-a="8" data-h="8 除以 1" style="width:4ch" aria-label="填入答案"><br>s₂ 列：12 ÷ 2 = <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="12 除以 2" style="width:4ch" aria-label="填入答案"><br>s₃ 列：係數是 0，<select class="in" data-a="不用算" data-h="x₁ 增加時 s₃ 會變嗎？" aria-label="選擇"><option value="">?</option><option>不用算</option><option>比值是 0</option><option>比值是 6</option></select><br>離開的是 <select class="in" data-a="s₂" data-h="選比值最小的那一列。" aria-label="選擇"><option value="">?</option><option>s₁</option><option>s₂</option><option>s₃</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><caption>藍底是進入的欄，黃底是離開的列，紅框是樞軸</caption><thead><tr><th>基變數</th><th data-n="x1" class=pc><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td class="pc">−4</td><td>−3</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td class="pc">1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>8</td><td class="rt">8</td></tr><tr data-b="s2" class=pr><th><i>s</i><sub>2</sub></th><td class="pv">2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>12</td><td class="rt">6</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td class="pc">0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>6</td><td class="rt">—</td></tr></tbody></table></div><p>\(x_1\) 最多增加到 6，這時 \(s_2 = 0\)，所以 \(s_2\) 是<strong>離開變數</strong>（leaving variable）。對照圖：往右走到 \((6, 0)\)，先碰到的正是工時線。</p></div>
+<details class="fold th"><summary>先想一下：如果不小心選了比值 8 的 s₁，會發生什麼事？</summary><div class="body"><p>\(x_1 = 8\) 時，\(s_2 = 12 - 16 = -4\)，工時超用了。圖上會走到 \((8, 0)\)，在可行域外面。最小比值就是為了<strong>保持可行</strong>。</p></div></details>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">最小比值檢定（minimum ratio test）找出第一個降到 0 的基變數，保證下一張表的 RHS 都 ≥ 0。</p><p class="when">係數是 0 或負的列不算，因為進入變數增加時，那個基變數不變或變大，不會擋路。如果整欄都沒有正的，就沒有人擋路，LP 無界（見 W1-2）。最小比值平手時，會出現退化（也在 W1-2）。</p></div></details>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">步驟 5</span>樞軸運算：換到隔壁角點</h3><p class="lead">讓進入變數的欄變成「樞軸 1、其他 0」。</p>
+<p class="demo">這一次先看我做。</p>
+<div class="work"><h4>先處理樞軸列</h4><p>樞軸是 2，整列除以 2。這一列改名為 \(x_1\)。</p>
+<ul class="calc"><li><b>舊的 s₂ 列</b>2　1　0　1　0　｜　12</li><li><b>新的 x₁ 列</b>1　1/2　0　1/2　0　｜　6</li></ul>
+<h4>再處理其他列</h4><p>每一列都減掉「它在 \(x_1\) 欄的數字 × 新的樞軸列」，讓那一格變 0。</p>
+<ul class="calc"><li><b>目標列</b>舊的 − (−4) × 新樞軸列</li><li><b>s₁ 列</b>舊的 − 1 × 新樞軸列</li><li><b>s₃ 列</b>\(x_1\) 欄本來就是 0，不用動</li></ul>
+<p>以目標列為例：\(x_2\) 欄是 \(-3 + 4 \times \tfrac12 = -1\)，\(s_2\) 欄是 \(0 + 4 \times \tfrac12 = 2\)，RHS 是 \(0 + 4 \times 6 = 24\)。</p></div>
+<div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><caption>做完樞軸運算</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>−1</td><td>0</td><td>2</td><td>0</td><td>24</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>0</td><td>1/2</td><td>1</td><td>−1/2</td><td>0</td><td>2</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>1/2</td><td>0</td><td>1/2</td><td>0</td><td>6</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>6</td></tr></tbody></table></div>
+<p>讀表：\(x_1 = 6\)、\(s_1 = 2\)、\(s_3 = 6\)，其他是 0，\(z = 24\)。也就是走到了 \((6, 0)\)。和步驟 1 你算的 \(s\) 完全一樣。</p>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">列運算不會改變聯立方程式的解，只是換一種寫法，讓新的基變數可以直接讀出來。</p><p class="when">樞軸一定要是正數。目標列也要一起更新，否則 z 和下一步的選擇都會錯。</p></div></details>
+</section>
+<section class="st" id="ex-s6" data-s="s6">
+<h3><span class="bd">第 2 圈</span>換你選：誰進入、誰離開</h3><p class="lead">同樣三個問題，再問一次。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>進入的是 <select class="in" data-a="x₂" data-h="目標列還有誰是負的？" aria-label="選擇"><option value="">?</option><option>x₁</option><option>x₂</option><option>s₂</option></select><br>s₁ 列比值：2 ÷ 1/2 = <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="除以 1/2 等於乘以 2。" style="width:4ch" aria-label="填入答案"><br>x₁ 列比值：6 ÷ 1/2 = <input class="in" autocomplete="off" autocapitalize="off" data-a="12" data-h="除以 1/2 等於乘以 2。" style="width:4ch" aria-label="填入答案"><br>s₃ 列比值：6 ÷ 1 = <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="6 除以 1" style="width:4ch" aria-label="填入答案"><br>離開的是 <select class="in" data-a="s₁" data-h="選比值最小的那一列。" aria-label="選擇"><option value="">?</option><option>s₁</option><option>x₁</option><option>s₃</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2" class=pc><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td class="pc">−1</td><td>0</td><td>2</td><td>0</td><td>24</td><td></td></tr><tr data-b="s1" class=pr><th><i>s</i><sub>1</sub></th><td>0</td><td class="pv">1/2</td><td>1</td><td>−1/2</td><td>0</td><td>2</td><td class="rt">4</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td class="pc">1/2</td><td>0</td><td>1/2</td><td>0</td><td>6</td><td class="rt">12</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td class="pc">1</td><td>0</td><td>0</td><td>1</td><td>6</td><td class="rt">6</td></tr></tbody></table></div><p>目標列只剩 \(x_2\) 是 \(-1\)。注意它從 \(-3\) 變成 \(-1\)：現在工時已經用完，多做 1 個小桌，就要少做 1/2 個書架，淨賺 \(3 - 4 \times \tfrac12 = 1\)。</p></div>
+</section>
+<section class="st" id="ex-s7" data-s="s7">
+<h3><span class="bd">第 2 圈</span>換你做樞軸運算</h3><p class="lead">先算樞軸列，再算其他列。</p>
+<p>樞軸是 1/2。先把 \(s_1\) 列除以 1/2，改名為 \(x_2\) 列，再用它把其他列的 \(x_2\) 欄消成 0。基變數的欄已經先填好。</p>
+<div class="task"><p class="tl">換你做</p><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="目標列 ＋ 1 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="目標列 ＋ 1 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="28" data-h="目標列 ＋ 1 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="樞軸列：整列除以 1/2。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="樞軸列：整列除以 1/2。" style="width:4ch" aria-label="填入答案"></td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="樞軸列：整列除以 1/2。" style="width:4ch" aria-label="填入答案"></td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="x₁ 列 − 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="x₁ 列 − 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="x₁ 列 − 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-2" data-h="s₃ 列 − 1 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="s₃ 列 − 1 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td>1</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="s₃ 列 − 1 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td></tr></tbody></table></div><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><ul class='calc'><li><b>x₂ 列</b>舊的 s₁ 列 × 2</li><li><b>目標列</b>舊的 + 1 × 新樞軸列</li><li><b>x₁ 列</b>舊的 − 1/2 × 新樞軸列</li><li><b>s₃ 列</b>舊的 − 1 × 新樞軸列</li></ul><p>讀表：\(x_1 = 4\)、\(x_2 = 4\)、\(s_3 = 2\)，\(z = 28\)。走到了 \((4, 4)\)。</p></div>
+</section>
+<section class="st" id="ex-s8" data-s="s8">
+<h3><span class="bd">檢查</span>到了嗎？</h3><p class="lead">目標列沒有負的，就停。</p>
+<div class="task"><p class="tl">換你做</p><p>目標列現在是 0、0、2、1、0。還要繼續嗎？</p><div class="opts"><button class="op" data-ok="1" data-h="對，沒有負的了。">停，已經最佳</button><button class="op" data-ok="0" data-h="s₁ 的係數是 +2，讓它增加，z 反而會減少。">繼續，讓 s₁ 進入</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>最佳解 \((x_1, x_2) = (4, 4)\)，最大利潤 \(z = 28\) 千元，和 W0-2 的圖解法一樣。</p><p>單形法只看了 3 個角點：\((0,0) \to (6,0) \to (4,4)\)，\(z\) 是 \(0 \to 24 \to 28\)。</p></div>
+<details class="fold th"><summary>先想一下：為什麼沒有負的，就保證是最佳解？</summary><div class="body"><p>把目標列還原成式子：\(z = 28 - 2s_1 - s_2\)。\(s_1\) 和 \(s_2\) 都不能是負的，所以任何可行解的 \(z\) 都<strong>不會超過 28</strong>。現在 \(s_1 = s_2 = 0\)，剛好等於 28。</p><p>這一行就是最佳性的證明，考卷上可以直接這樣寫。</p></div></details>
+<p class="small muted">驗證：<code>verify/w1_1.py</code>（每張表用 \(B^{-1}\) 獨立重算，最佳解用 linprog 核對）。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<p>你已經走完一次單形法。這裡把每一步的名詞和規則講精確。</p>
+<h3>4.1 標準型</h3>
+<p class="key-p"><strong>本講義的標準型</strong>：目標是 \(\max\)；限制式都是等式；所有變數 \(\ge 0\)；所有右手邊 \(\ge 0\)。</p>
+<p>有些書的標準型用 \(\min\)，看題目時先確認。任何 LP 都能改寫成標準型：</p>
+<div class="tw"><table>
+<tr><th>原本</th><th>改寫</th><th>注意</th></tr>
+<tr><td>\(\min\ z\)</td><td>\(\max\ w = -z\)</td><td>最後記得 \(z = -w\)</td></tr>
+<tr><td>\(\le b\)</td><td>左邊加鬆弛變數 \(+s\)</td><td>\(s\) 可以當起始的基變數</td></tr>
+<tr><td>\(\ge b\)</td><td>左邊減<strong>剩餘變數</strong>（surplus variable）\(-e\)</td><td>\(e\) 不能當起始的基變數（W1-2）</td></tr>
+<tr><td>\(b &lt; 0\)</td><td>整條乘以 \(-1\)</td><td>不等號要反向</td></tr>
+<tr><td>\(x\) 可正可負（自由變數）</td><td>\(x = x' - x''\)，\(x', x'' \ge 0\)</td><td>一個變數換成兩個</td></tr>
+</table></div>
+
+<h3>4.2 基本解與角點</h3>
+<p class="key-p"><strong>定義</strong>：標準型有 \(n\) 個變數、\(m\) 條（互相獨立的）等式。令其中 \(n - m\) 個變數為 0，若剩下的 \(m\) 個變數有唯一解，這組解叫<strong>基本解</strong>（basic solution）。如果每個變數又都 \(\ge 0\)，就叫<strong>基本可行解</strong>（basic feasible solution，BFS）。</p>
+<p>工坊有 \(n = 5\)、\(m = 3\)，每次令 2 個變數為 0，共 \(\binom{5}{2} = 10\) 種選法：</p>
+<div class="tw"><table class="sx" id="bs">
+<thead><tr><th>設為 0</th><th>(<i>x</i><sub>1</sub>, <i>x</i><sub>2</sub>)</th><th><i>s</i><sub>1</sub>, <i>s</i><sub>2</sub>, <i>s</i><sub>3</sub></th><th>可行？</th></tr></thead><tbody>
+<tr class=hl><td><i>x</i><sub>1</sub>、<i>x</i><sub>2</sub></td><td>(0, 0)</td><td>8, 12, 6</td><td>✓ 角點</td></tr>
+<tr class=hl><td><i>x</i><sub>1</sub>、<i>s</i><sub>3</sub></td><td>(0, 6)</td><td>2, 6, 0</td><td>✓ 角點</td></tr>
+<tr class=hl><td><i>x</i><sub>2</sub>、<i>s</i><sub>2</sub></td><td>(6, 0)</td><td>2, 0, 6</td><td>✓ 角點</td></tr>
+<tr class=hl><td><i>s</i><sub>1</sub>、<i>s</i><sub>2</sub></td><td>(4, 4)</td><td>0, 0, 2</td><td>✓ 角點</td></tr>
+<tr class=hl><td><i>s</i><sub>1</sub>、<i>s</i><sub>3</sub></td><td>(2, 6)</td><td>0, 2, 0</td><td>✓ 角點</td></tr>
+<tr><td><i>x</i><sub>1</sub>、<i>s</i><sub>1</sub></td><td>(0, 8)</td><td>0, 4, −2</td><td>✗</td></tr>
+<tr><td><i>x</i><sub>1</sub>、<i>s</i><sub>2</sub></td><td>(0, 12)</td><td>−4, 0, −6</td><td>✗</td></tr>
+<tr><td><i>x</i><sub>2</sub>、<i>s</i><sub>1</sub></td><td>(8, 0)</td><td>0, −4, 6</td><td>✗</td></tr>
+<tr><td><i>s</i><sub>2</sub>、<i>s</i><sub>3</sub></td><td>(3, 6)</td><td>−1, 0, 0</td><td>✗</td></tr>
+<tr><td><i>x</i><sub>2</sub>、<i>s</i><sub>3</sub></td><td>無解</td><td>兩條線平行</td><td>—</td></tr>
+</tbody></table></div>
+<p>5 個可行的，剛好是圖上的 5 個角點。</p>
+<p class="key-p"><strong>定理</strong>：基本可行解就是可行域的角點，反過來也成立。</p>
+<p><em>證明「基本可行解是角點」</em>：設 \(x\) 是基本可行解，而且 \(x = \lambda y + (1 - \lambda)\,v\)，其中 \(y, v\) 可行、\(0 &lt; \lambda &lt; 1\)。\(x\) 的非基變數是 0，而 \(y, v \ge 0\)，所以 \(y, v\) 在這些位置也必須是 0。剩下 \(m\) 個變數由 \(m\) 條等式唯一決定，所以 \(y = v = x\)。\(x\) 不能寫成另外兩個可行點的凸組合，因此是角點。∎</p>
+<p>反方向的證明要用到基底矩陣，放在 W2-1。</p>
+
+<h3>4.3 一張單形表告訴你什麼</h3>
+<div class="tw"><table>
+<tr><th>位置</th><th>意思</th><th>用在哪裡</th></tr>
+<tr><td>RHS（限制列）</td><td>基變數現在的值</td><td>讀出現在的角點；全部要 \(\ge 0\)</td></tr>
+<tr><td>RHS（目標列）</td><td>現在的 \(z\)</td><td>每做一次樞軸運算，不會變小</td></tr>
+<tr><td>目標列的係數</td><td>該變數每增加 1，\(z\) 減少多少（負的就是增加）</td><td>選進入變數；判斷是否最佳</td></tr>
+<tr><td>某一欄的係數</td><td>該變數每增加 1，各個基變數減少多少</td><td>算比值，選離開變數</td></tr>
+</table></div>
+<p>例如第 2 張表的 \(x_2\) 欄是 \(\tfrac12, \tfrac12, 1\)：\(x_2\) 增加 1，\(s_1\) 少 \(\tfrac12\)、\(x_1\) 少 \(\tfrac12\)、\(s_3\) 少 1。</p>
+
+<h3>4.4 單形法的流程</h3>
+<ol>
+<li><strong>起始</strong>：寫成標準型，用鬆弛變數當第一組基變數。這只適用於限制式全是 \(\le\)、右手邊 \(\ge 0\) 的題目，其他情況見 W1-2。</li>
+<li><strong>檢查</strong>：目標列全部 \(\ge 0\) 就停，現在的解是最佳解。</li>
+<li><strong>進入</strong>：選目標列最負的欄。</li>
+<li><strong>離開</strong>：對這一欄的<strong>正</strong>係數算 RHS ÷ 係數，選最小的列。整欄都沒有正的，LP 無界。</li>
+<li><strong>樞軸運算</strong>：樞軸列除以樞軸；其他列（含目標列）減去適當倍數，把這一欄消成 0。回到 2。</li>
+</ol>
+<p>以上是 \(\max\) 的版本。\(\min\) 就先改成 \(\max\ (-z)\)，不必另外背一套規則。</p>
+
+<h3>4.5 每一步改善多少</h3>
+<p class="key-p"><strong>\(z\) 的增加量 ＝（目標列係數的絕對值）×（最小比值）</strong></p>
+<p>第 1 張表如果讓 \(x_1\) 進入，增加 \(4 \times 6 = 24\)；讓 \(x_2\) 進入，比值是 \(8, 12, 6\)，增加 \(3 \times 6 = 18\)。</p>
+<p>「最負的係數」只看每單位改善多快，沒有看能走多遠。另一種規則是<strong>最大改善</strong>（greatest improvement）：對每個負的欄都算出增加量，選最大的。它每一步比較費工，但有時步數比較少。題目若指定規則，就照題目的規則做。練習 5 會比較這兩種。</p>
+<div id="pivot"><div class="pivoter" data-lps='[{"name": "例題：工坊", "zl": "z", "names": ["x1", "x2", "s1", "s2", "s3"], "basis": ["s1", "s2", "s3"], "z": [["-4", "0"], ["-3", "0"], ["0", "0"], ["0", "0"], ["0", "0"], ["0", "0"]], "A": [["1", "1", "1", "0", "0", "8"], ["2", "1", "0", "1", "0", "12"], ["0", "1", "0", "0", "1", "6"]]}, {"name": "半完成例題", "zl": "z", "names": ["x1", "x2", "x3", "s1", "s2"], "basis": ["s1", "s2"], "z": [["-2", "0"], ["-7", "0"], ["-4", "0"], ["0", "0"], ["0", "0"], ["0", "0"]], "A": [["3", "2", "1", "1", "0", "18"], ["4", "1", "1", "0", "1", "12"]]}, {"name": "練習 1", "zl": "z", "names": ["x1", "x2", "s1", "s2"], "basis": ["s1", "s2"], "z": [["-5", "0"], ["-7", "0"], ["0", "0"], ["0", "0"], ["0", "0"]], "A": [["2", "2", "1", "0", "40"], ["1", "2", "0", "1", "36"]]}, {"name": "練習 2", "zl": "z", "names": ["x1", "x2", "x3", "s1", "s2"], "basis": ["s1", "s2"], "z": [["-4", "0"], ["-5", "0"], ["-4", "0"], ["0", "0"], ["0", "0"], ["0", "0"]], "A": [["0", "1", "1", "1", "0", "14"], ["1", "1", "3", "0", "1", "34"]]}, {"name": "練習 5", "zl": "z", "names": ["x1", "x2", "x3", "s1", "s2", "s3"], "basis": ["s1", "s2", "s3"], "z": [["-8", "0"], ["-6", "0"], ["-3", "0"], ["0", "0"], ["0", "0"], ["0", "0"], ["0", "0"]], "A": [["1", "0", "4", "1", "0", "0", "4"], ["2", "1", "4", "0", "1", "0", "17"], ["2", "2", "4", "0", "0", "1", "27"]]}, {"name": "自測 1", "zl": "z", "names": ["x1", "x2", "s1", "s2"], "basis": ["s1", "s2"], "z": [["-3", "0"], ["-2", "0"], ["0", "0"], ["0", "0"], ["0", "0"]], "A": [["2", "1", "1", "0", "10"], ["1", "1", "0", "1", "7"]]}]'></div></div>
+<p>先在紙上算完一步，再用它對數字。也可以故意選錯離開變數，看 RHS 會怎樣。</p>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：三個變數</h2>
+<div class="intro"><p>第一次樞軸運算做給你看，第二次換你。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="已完成　第 1 張到第 2 張">1</a><a href="#se-s2" aria-label="換你　選進入和離開">2</a><a href="#se-s3" aria-label="換你　做樞軸運算">3</a><a href="#se-s4" aria-label="換你　下結論並檢查">4</a></nav>
+<h3>題目</h3>$$\begin{aligned}\max\ \ & z = 2x_1+7x_2+4x_3 \\ \text{s.t.}\ \ & 3x_1+2x_2+x_3 \le 18 \\ & 4x_1+x_2+x_3 \le 12 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<div class="tb" data-s="s1" hidden><div class="tw sxw "><table class="sx" data-lp="fe" data-mode=""><caption>第 2 張表</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>17/2</td><td>0</td><td>−1/2</td><td>7/2</td><td>0</td><td>63</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>3/2</td><td>1</td><td>1/2</td><td>1/2</td><td>0</td><td>9</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>5/2</td><td>0</td><td>1/2</td><td>−1/2</td><td>1</td><td>3</td></tr></tbody></table></div></div><div class="tb" data-s="s3" hidden><div class="tw sxw "><table class="sx" data-lp="fe" data-mode=""><caption>第 3 張表</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>11</td><td>0</td><td>0</td><td>3</td><td>1</td><td>66</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>−1</td><td>1</td><td>0</td><td>1</td><td>−1</td><td>6</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>5</td><td>0</td><td>1</td><td>−1</td><td>2</td><td>6</td></tr></tbody></table></div></div></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">已完成</span>第 1 張到第 2 張</h3><p class="lead">三個變數畫不了圖，但步驟完全相同。</p>
+<div class="tw sxw "><table class="sx" data-lp="fe" data-mode=""><caption>第 1 張：x₂ 最負；比值 9 最小，s₁ 離開</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2" class=pc><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>−2</td><td class="pc">−7</td><td>−4</td><td>0</td><td>0</td><td>0</td><td></td></tr><tr data-b="s1" class=pr><th><i>s</i><sub>1</sub></th><td>3</td><td class="pv">2</td><td>1</td><td>1</td><td>0</td><td>18</td><td class="rt">9</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>4</td><td class="pc">1</td><td>1</td><td>0</td><td>1</td><td>12</td><td class="rt">12</td></tr></tbody></table></div>
+<p>樞軸是 2。\(s_1\) 列除以 2，再把其他列的 \(x_2\) 欄消成 0：</p>
+<div class="tw sxw "><table class="sx" data-lp="fe" data-mode=""><caption>第 2 張</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>17/2</td><td>0</td><td>−1/2</td><td>7/2</td><td>0</td><td>63</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>3/2</td><td>1</td><td>1/2</td><td>1/2</td><td>0</td><td>9</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>5/2</td><td>0</td><td>1/2</td><td>−1/2</td><td>1</td><td>3</td></tr></tbody></table></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">換你</span>選進入和離開</h3>
+<div class="task"><p class="tl">換你做</p><p class='eq'>進入：<select class="in" data-a="x₃" data-h="目標列誰是負的？" aria-label="選擇"><option value="">?</option><option>x₁</option><option>x₃</option><option>s₁</option></select><br>x₂ 列比值：<input class="in" autocomplete="off" autocapitalize="off" data-a="18" data-h="9 ÷ 1/2" style="width:4ch" aria-label="填入答案"><br>s₂ 列比值：<input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="3 ÷ 1/2" style="width:4ch" aria-label="填入答案"><br>離開：<select class="in" data-a="s₂" data-h="比值小的那一列。" aria-label="選擇"><option value="">?</option><option>x₂</option><option>s₂</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>目標列只有 \(x_3\) 的 \(-\tfrac12\) 是負的。\(z\) 會增加 \(\tfrac12 \times 6 = 3\)，從 63 變成 66。</p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">換你</span>做樞軸運算</h3><p class="lead">建議先在紙上算完整張，再填進來。</p>
+<div class="task"><p class="tl">換你做</p><div class="tw sxw "><table class="sx" data-lp="fe" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="11" data-h="目標列 ＋ 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td>0</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="目標列 ＋ 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="目標列 ＋ 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="66" data-h="目標列 ＋ 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="x₂ 列 − 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td>1</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="x₂ 列 − 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="x₂ 列 − 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="x₂ 列 − 1/2 × 新的樞軸列。" style="width:4ch" aria-label="填入答案"></td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="樞軸列：整列除以 1/2。" style="width:4ch" aria-label="填入答案"></td><td>0</td><td>1</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="樞軸列：整列除以 1/2。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="樞軸列：整列除以 1/2。" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="樞軸列：整列除以 1/2。" style="width:4ch" aria-label="填入答案"></td></tr></tbody></table></div><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><ul class='calc'><li><b>x₃ 列</b>舊的 s₂ 列 × 2</li><li><b>目標列</b>舊的 + 1/2 × 新樞軸列</li><li><b>x₂ 列</b>舊的 − 1/2 × 新樞軸列</li></ul></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">換你</span>下結論並檢查</h3>
+<div class="task"><p class="tl">換你做</p><p class='eq'>x₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="x₁ 是基變數嗎？" style="width:4ch" aria-label="填入答案">　x₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="看 x₂ 列的 RHS。" style="width:4ch" aria-label="填入答案">　x₃ = <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="看 x₃ 列的 RHS。" style="width:4ch" aria-label="填入答案">　z = <input class="in" autocomplete="off" autocapitalize="off" data-a="66" data-h="看目標列的 RHS。" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>目標列 \(11, 0, 0, 3, 1\) 沒有負的，所以是最佳解。</p><p>代回原式檢查：\(2 \times 6 + 6 = 18\)、\(6 + 6 = 12\)，兩條都剛好用完；\(z = 7 \times 6 + 4 \times 6 = 66\)。</p></div>
+<p>考試時一定要代回原式。這只要 30 秒，能抓到大部分的計算錯誤。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做。每一步都寫出進入變數、比值、離開變數。算完可以用<a href="#pivot">樞軸練習器</a>逐步核對。</p>
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>用單形法求解，並寫出每張表對應的點 \((x_1, x_2)\)。</p>$$\begin{aligned}\max\ \ & z = 5x_1+7x_2 \\ \text{s.t.}\ \ & 2x_1+2x_2 \le 40 \\ & x_1+2x_2 \le 36 \\ & x_1, x_2 \ge 0\end{aligned}$$
+<details><summary>答案</summary><div class="body">
+<div class="tw sxw "><table class="sx" data-lp="p1" data-mode=""><caption>第 1 張：<i>x</i><sub>2</sub> 進入，<i>s</i><sub>2</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2" class=pc><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>−5</td><td class="pc">−7</td><td>0</td><td>0</td><td>0</td><td></td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>2</td><td class="pc">2</td><td>1</td><td>0</td><td>40</td><td class="rt">20</td></tr><tr data-b="s2" class=pr><th><i>s</i><sub>2</sub></th><td>1</td><td class="pv">2</td><td>0</td><td>1</td><td>36</td><td class="rt">18</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p1" data-mode=""><caption>第 2 張：<i>x</i><sub>1</sub> 進入，<i>s</i><sub>1</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1" class=pc><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td class="pc">−3/2</td><td>0</td><td>0</td><td>7/2</td><td>126</td><td></td></tr><tr data-b="s1" class=pr><th><i>s</i><sub>1</sub></th><td class="pv">1</td><td>0</td><td>1</td><td>−1</td><td>4</td><td class="rt">4</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td class="pc">1/2</td><td>1</td><td>0</td><td>1/2</td><td>18</td><td class="rt">36</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p1" data-mode=""><caption>第 3 張：目標列沒有負的，停</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>3/2</td><td>2</td><td>132</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>1</td><td>−1</td><td>4</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−1/2</td><td>1</td><td>16</td></tr></tbody></table></div><p>走過的點：\((0,0) \to (0,18) \to (4,16)\)。最佳解 \((4, 16)\)，\(z = 132\)。</p><p>還能多說一句：最終的目標列是 \(z = 132 - \tfrac32 s_1 - 2s_2\)，只有 \(s_1 = s_2 = 0\) 才能到 132，所以最佳解<strong>唯一</strong>。後面幾題的「唯一」都是同樣的理由：非基變數的係數全部是正的。</p><p>這題第一步進入的是 \(x_2\)，因為 \(-7\) 比 \(-5\) 負。</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">易</span></p>
+<p>用單形法求解。</p>$$\begin{aligned}\max\ \ & z = 4x_1+5x_2+4x_3 \\ \text{s.t.}\ \ & x_2+x_3 \le 14 \\ & x_1+x_2+3x_3 \le 34 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$
+<details><summary>答案</summary><div class="body">
+<div class="tw sxw "><table class="sx" data-lp="p2" data-mode=""><caption>第 1 張：<i>x</i><sub>2</sub> 進入，<i>s</i><sub>1</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2" class=pc><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>−4</td><td class="pc">−5</td><td>−4</td><td>0</td><td>0</td><td>0</td><td></td></tr><tr data-b="s1" class=pr><th><i>s</i><sub>1</sub></th><td>0</td><td class="pv">1</td><td>1</td><td>1</td><td>0</td><td>14</td><td class="rt">14</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>1</td><td class="pc">1</td><td>3</td><td>0</td><td>1</td><td>34</td><td class="rt">34</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p2" data-mode=""><caption>第 2 張：<i>x</i><sub>1</sub> 進入，<i>s</i><sub>2</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1" class=pc><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td class="pc">−4</td><td>0</td><td>1</td><td>5</td><td>0</td><td>70</td><td></td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td class="pc">0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>14</td><td class="rt">—</td></tr><tr data-b="s2" class=pr><th><i>s</i><sub>2</sub></th><td class="pv">1</td><td>0</td><td>2</td><td>−1</td><td>1</td><td>20</td><td class="rt">20</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p2" data-mode=""><caption>第 3 張：目標列沒有負的，停</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>9</td><td>1</td><td>4</td><td>150</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>14</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>2</td><td>−1</td><td>1</td><td>20</td></tr></tbody></table></div><p>最佳解 \((20, 14, 0)\)，\(z = 150\)，唯一。第 1 張表的 \(x_2\) 欄係數都是 1，比值就是 RHS。第 2 張表的 \(x_1\) 在 \(x_2\) 列是 0，所以那一列不算比值。</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　讀表<span class="tag">中</span></p>
+<p>下面是某個 max 問題算到一半的單形表。</p><div class="tw sxw "><table class="sx" data-lp="p3" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>22</td><td>0</td><td>−6</td><td>7</td><td>0</td><td>77</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>4</td><td>1</td><td>0</td><td>1</td><td>0</td><td>11</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>−7</td><td>0</td><td>2</td><td>−2</td><td>1</td><td>14</td></tr></tbody></table></div><p>(a) 現在的解是什麼？\(z\) 是多少？<br>(b) 是最佳解嗎？為什麼？<br>(c) 下一步誰進入、誰離開？<br>(d) <strong>不做樞軸運算</strong>，說出下一張表的 \(z\)。<br>(e) 如果 \(x_1\) 從 0 增加到 1，\(z\) 會怎麼變？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(x_2 = 11\)、\(s_2 = 14\)，其餘為 0，\(z = 77\)。<br>(b) 不是。\(x_3\) 的目標列係數是 \(-6\)，增加 \(x_3\) 會讓 \(z\) 變大。<br>(c) \(x_3\) 進入。\(x_2\) 列的係數是 0，不算；\(s_2\) 列的比值是 \(14 \div 2 = 7\)，所以 \(s_2\) 離開。<br>(d) \(77 + 6 \times 7 = 119\)。<br>(e) 減少 22，變成 55。目標列係數是 \(+22\)。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+<div class="q" id="p4"><p class="qh">練習 4　改寫成標準型<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>把下面的 LP 改寫成標準型（不用求解），並指出哪幾條限制式已經有現成的起始基變數。</p>
+$$\begin{aligned}\min\ \ & z = 3x_1 - 2x_2 + x_3 \\ \text{s.t.}\ \ & x_1 + x_2 - x_3 \le 10 \\ & 2x_1 - x_2 \ge -4 \\ & x_1 + 3x_3 = 9 \\ & x_1, x_2 \ge 0,\ x_3\ \text{可正可負}\end{aligned}$$
+<details><summary>答案</summary><div class="body">
+<p>令 \(x_3 = x_3' - x_3''\)，\(w = -z\)。第二條的右手邊是負的，先乘以 \(-1\)：\(-2x_1 + x_2 \le 4\)。</p>
+$$\begin{aligned}\max\ \ & w = -3x_1 + 2x_2 - x_3' + x_3'' \\ \text{s.t.}\ \ & x_1 + x_2 - x_3' + x_3'' + s_1 = 10 \\ & -2x_1 + x_2 + s_2 = 4 \\ & x_1 + 3x_3' - 3x_3'' = 9 \\ & x_1, x_2, x_3', x_3'', s_1, s_2 \ge 0\end{aligned}$$
+<p>前兩條有 \(s_1\)、\(s_2\) 可以當起始基變數。第三條是等式，沒有鬆弛變數，要用 W1-2 的方法。</p>
+<p>注意第二條：看到 \(\ge\) 不必急著減剩餘變數。右手邊是負的，乘以 \(-1\) 就變成 \(\le\)，反而比較好處理。</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　比較兩種規則<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+$$\begin{aligned}\max\ \ & z = 8x_1+6x_2+3x_3 \\ \text{s.t.}\ \ & x_1+4x_3 \le 4 \\ & 2x_1+x_2+4x_3 \le 17 \\ & 2x_1+2x_2+4x_3 \le 27 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>(a) 寫出起始的基本可行解。<br>(b) 對 \(x_1, x_2, x_3\) 分別算：如果由它進入，最小比值是多少？\(z\) 增加多少？<br>(c) 用「最大改善」規則選第一個進入變數，完成單形法。<br>(d) 如果改用「最負係數」規則，要做幾次樞軸運算？<br>(e) 用最終表的目標列，證明你的答案是最佳解。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(s_1 = 4\)、\(s_2 = 17\)、\(s_3 = 27\)，\(x_1 = x_2 = x_3 = 0\)，\(z = 0\)。</p><p>(b)</p><div class='tw'><table><tr><th>進入</th><th>比值</th><th>最小比值</th><th>\(z\) 增加</th></tr><tr><td>\(x_1\)</td><td>4、8.5、13.5</td><td>4</td><td>8 × 4 = 32</td></tr><tr><td>\(x_2\)</td><td>—、17、13.5</td><td>13.5</td><td>6 × 13.5 = 81</td></tr><tr><td>\(x_3\)</td><td>1、4.25、6.75</td><td>1</td><td>3 × 1 = 3</td></tr></table></div><p>(c) 最大改善選 \(x_2\)：</p><div class="tw sxw "><table class="sx" data-lp="p5" data-mode=""><caption>第 1 張：<i>x</i><sub>2</sub> 進入，<i>s</i><sub>3</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2" class=pc><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>−8</td><td class="pc">−6</td><td>−3</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td class="pc">0</td><td>4</td><td>1</td><td>0</td><td>0</td><td>4</td><td class="rt">—</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>2</td><td class="pc">1</td><td>4</td><td>0</td><td>1</td><td>0</td><td>17</td><td class="rt">17</td></tr><tr data-b="s3" class=pr><th><i>s</i><sub>3</sub></th><td>2</td><td class="pv">2</td><td>4</td><td>0</td><td>0</td><td>1</td><td>27</td><td class="rt">27/2</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p5" data-mode=""><caption>第 2 張：<i>x</i><sub>1</sub> 進入，<i>s</i><sub>2</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1" class=pc><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td class="pc">−2</td><td>0</td><td>9</td><td>0</td><td>0</td><td>3</td><td>81</td><td></td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td class="pc">1</td><td>0</td><td>4</td><td>1</td><td>0</td><td>0</td><td>4</td><td class="rt">4</td></tr><tr data-b="s2" class=pr><th><i>s</i><sub>2</sub></th><td class="pv">1</td><td>0</td><td>2</td><td>0</td><td>1</td><td>−1/2</td><td>7/2</td><td class="rt">7/2</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td class="pc">1</td><td>1</td><td>2</td><td>0</td><td>0</td><td>1/2</td><td>27/2</td><td class="rt">27/2</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p5" data-mode=""><caption>第 3 張：目標列沒有負的，停</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>13</td><td>0</td><td>2</td><td>2</td><td>88</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>0</td><td>0</td><td>2</td><td>1</td><td>−1</td><td>1/2</td><td>1/2</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>2</td><td>0</td><td>1</td><td>−1/2</td><td>7/2</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>0</td><td>0</td><td>−1</td><td>1</td><td>10</td></tr></tbody></table></div><p>最佳解 \((3.5, 10, 0)\)，\(z = 88\)。做了 2 次樞軸運算。</p><p>(d) 最負係數先選 \(x_1\)（\(-8\)），要做 <strong>3 次</strong>：</p><div class="tw sxw "><table class="sx" data-lp="p5" data-mode=""><caption>第 1 張：<i>x</i><sub>1</sub> 進入，<i>s</i><sub>1</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1" class=pc><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td class="pc">−8</td><td>−6</td><td>−3</td><td>0</td><td>0</td><td>0</td><td>0</td><td></td></tr><tr data-b="s1" class=pr><th><i>s</i><sub>1</sub></th><td class="pv">1</td><td>0</td><td>4</td><td>1</td><td>0</td><td>0</td><td>4</td><td class="rt">4</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td class="pc">2</td><td>1</td><td>4</td><td>0</td><td>1</td><td>0</td><td>17</td><td class="rt">17/2</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td class="pc">2</td><td>2</td><td>4</td><td>0</td><td>0</td><td>1</td><td>27</td><td class="rt">27/2</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p5" data-mode=""><caption>第 2 張：<i>x</i><sub>2</sub> 進入，<i>s</i><sub>2</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2" class=pc><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td class="pc">−6</td><td>29</td><td>8</td><td>0</td><td>0</td><td>32</td><td></td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td class="pc">0</td><td>4</td><td>1</td><td>0</td><td>0</td><td>4</td><td class="rt">—</td></tr><tr data-b="s2" class=pr><th><i>s</i><sub>2</sub></th><td>0</td><td class="pv">1</td><td>−4</td><td>−2</td><td>1</td><td>0</td><td>9</td><td class="rt">9</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td class="pc">2</td><td>−4</td><td>−2</td><td>0</td><td>1</td><td>19</td><td class="rt">19/2</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p5" data-mode=""><caption>第 3 張：<i>s</i><sub>1</sub> 進入，<i>s</i><sub>3</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1" class=pc><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>5</td><td class="pc">−4</td><td>6</td><td>0</td><td>86</td><td></td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>4</td><td class="pc">1</td><td>0</td><td>0</td><td>4</td><td class="rt">4</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−4</td><td class="pc">−2</td><td>1</td><td>0</td><td>9</td><td class="rt">—</td></tr><tr data-b="s3" class=pr><th><i>s</i><sub>3</sub></th><td>0</td><td>0</td><td>4</td><td class="pv">2</td><td>−2</td><td>1</td><td>1</td><td class="rt">1/2</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="p5" data-mode=""><caption>第 4 張：目標列沒有負的，停</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>13</td><td>0</td><td>2</td><td>2</td><td>88</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>2</td><td>0</td><td>1</td><td>−1/2</td><td>7/2</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>0</td><td>0</td><td>−1</td><td>1</td><td>10</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>0</td><td>0</td><td>2</td><td>1</td><td>−1</td><td>1/2</td><td>1/2</td></tr></tbody></table></div><p>第 3 次 \(s_1\) 又回到基變數，等於第一步走了冤枉路。但這只是這一題的情形，沒有哪一種規則永遠比較快。</p><p>(e) 最終表的目標列是 \(z = 88 - 13x_3 - 2s_2 - 2s_3\)。三個變數都 \(\ge 0\)，所以任何可行解的 \(z \le 88\)，而現在的解剛好等於 88。∎</p><p>評分重點：(b) 要寫出每一個比值，不能只寫結論；(e) 要說明變數非負，不能只寫「因為目標列沒有負的」。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：比值檢定把 0 或負的係數也算進去</span>
+<p>某一欄是 \(3, -2, 0\)，RHS 是 \(12, 4, 5\)。有人算出比值 \(4, -2, \infty\)，選了「最小的」\(-2\)。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>只有<strong>正</strong>係數的列才會擋住進入變數。係數是負的，表示進入變數增加時那個基變數也跟著增加，永遠不會變成 0。這裡只有第一列要算，離開的是第一列。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：忘了更新目標列</span>
+<p>限制列都算對了，但目標列照抄上一張表，結果同一個變數又被選進來。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>目標列也是一條方程式，要一起做列運算。檢查方法：新表中，每個基變數的欄（含目標列）都應該是「一個 1、其他 0」。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：用舊的樞軸列去消其他列</span>
+<p>樞軸是 2，還沒除以 2，就直接用「舊的列」去減，結果進入變數的欄沒有變成 0。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>順序固定：<strong>先</strong>把樞軸列除以樞軸，<strong>再</strong>用新的樞軸列去消其他列。倍數就是「那一列在進入欄的數字」，不用另外算。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1</p>
+<p>用單形法求解，並畫圖標出走過的角點。</p>$$\begin{aligned}\max\ \ & z = 3x_1+2x_2 \\ \text{s.t.}\ \ & 2x_1+x_2 \le 10 \\ & x_1+x_2 \le 7 \\ & x_1, x_2 \ge 0\end{aligned}$$
+<details><summary>答案與詳解</summary><div class="body">
+<div class="tw sxw "><table class="sx" data-lp="t1" data-mode=""><caption>第 1 張：<i>x</i><sub>1</sub> 進入，<i>s</i><sub>1</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1" class=pc><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td class="pc">−3</td><td>−2</td><td>0</td><td>0</td><td>0</td><td></td></tr><tr data-b="s1" class=pr><th><i>s</i><sub>1</sub></th><td class="pv">2</td><td>1</td><td>1</td><td>0</td><td>10</td><td class="rt">5</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td class="pc">1</td><td>1</td><td>0</td><td>1</td><td>7</td><td class="rt">7</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="t1" data-mode=""><caption>第 2 張：<i>x</i><sub>2</sub> 進入，<i>s</i><sub>2</sub> 離開</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2" class=pc><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td class="pc">−1/2</td><td>3/2</td><td>0</td><td>15</td><td></td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td class="pc">1/2</td><td>1/2</td><td>0</td><td>5</td><td class="rt">10</td></tr><tr data-b="s2" class=pr><th><i>s</i><sub>2</sub></th><td>0</td><td class="pv">1/2</td><td>−1/2</td><td>1</td><td>2</td><td class="rt">4</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="t1" data-mode=""><caption>第 3 張：目標列沒有負的，停</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>1</td><td>1</td><td>17</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>1</td><td>−1</td><td>3</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−1</td><td>2</td><td>4</td></tr></tbody></table></div><p>\((0,0) \to (5,0) \to (3,4)\)，\(z = 0 \to 15 \to 17\)。最佳解 \((3, 4)\)，\(z = 17\)，唯一。</p><p>常見錯法：第 2 張表的比值 \(5 \div \tfrac12\) 算成 2.5。除以 \(\tfrac12\) 是乘以 2，等於 10。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>判斷對錯，錯的要說明。</p><p>(a) 最小比值檢定是為了讓 \(z\) 增加最多。<br>(b) 選目標列最負的變數進入，這一步的 \(z\) 一定增加最多。<br>(c) 目標列係數是 \(-5\)、最小比值是 4，這一步 \(z\) 會增加 20。<br>(d) 標準型有 3 條互相獨立的等式，每張單形表都有 3 個基變數。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>(a) <strong>錯</strong>。是為了保持可行，讓所有基變數都 \(\ge 0\)。<br>(b) <strong>錯</strong>。它是<strong>每單位</strong>增加最多，沒有考慮能走多遠。反例：練習 5，\(x_1\) 是 \(-8\)，但只增加 32；\(x_2\) 是 \(-6\)，卻增加 81。<br>(c) <strong>對</strong>。\(5 \times 4 = 20\)。<br>(d) <strong>對</strong>。基變數的個數等於獨立的等式個數，每次樞軸運算都是一個進、一個出。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3　找錯</p>
+<p>有人解工坊例題（題目見例題），第一步讓 \(x_1\) 進入，得到這張表。他說：「目標列都沒有負的，所以最佳解是 \((8, 0)\)，\(z = 32\)，比講義的 28 還好。」他錯在哪裡？</p><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>1</td><td>4</td><td>0</td><td>0</td><td>32</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>8</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>0</td><td>−1</td><td>−2</td><td>1</td><td>0</td><td>−4</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>6</td></tr></tbody></table></div>
+<details><summary>答案與詳解</summary><div class="body">
+<p>看 RHS：\(s_2 = -4\)，是負的。這張表對應的 \((8, 0)\) 需要工時 \(2 \times 8 = 16\)，超過 12，<strong>不可行</strong>。</p><p>原因是選錯離開變數。比值是 \(8\) 和 \(6\)，他選了 8 的 \(s_1\)，應該選 6 的 \(s_2\)。</p><p>「目標列沒有負的」只有在 RHS 全部 \(\ge 0\) 時，才代表最佳解。兩個條件缺一不可。</p>
+</div></details>
+</div>
+
+<h2 style="margin-top:3rem">9. 本節達成判準</h2><div class="criterion">
+<p>能不看講義，把限制式全是 \(\le\) 的 3 變數 LP 寫成標準型，用單形表算到最佳解，並代回原式檢查。</p>
+</div>
+<p>做到了，就回到<a href="../index.html">目錄</a>把 W1-1 打勾，再進 W1-2。如果還做不到：樞軸運算會算錯，重做半完成例題和練習 1；不知道表在說什麼，重做練習 3。</p>
+<p class="small muted">本節所有單形表由 <code>tools/build_w1_1.py</code> 以精確分數產生，再由 <code>verify/w1_1.py</code> 用 \(B^{-1}\) 獨立重算；最佳解與唯一性用 scipy.optimize.linprog 核對。</p>
+<div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w0-2.html">← W0-2</a><a href="../index.html">目錄</a><a href="w1-2.html">下一節 W1-2 →</a></nav>
+</main>
+</body>
+</html>

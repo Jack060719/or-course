@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W0-1 作研是什麼、建模四步驟</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w0-1">
+<nav class="topnav"><a href="../index.html">← 目錄</a><a href="w0-2.html">下一節 W0-2 →</a></nav>
+<h1>W0-1　作研是什麼、建模四步驟</h1>
+<p class="sub">第一部分 LP 主線．第 0 週第 1 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">前測</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能用<strong>建模四步驟</strong>（決策變數、目標函數、限制式、非負限制），把一段文字描述寫成線性規劃（linear programming，LP）模型。</li>
+<li>能辨認<strong>五種經典模型</strong>（生產組合、飲食、排班、投資、混合），並說出每一種限制式的關鍵寫法。</li>
+<li>能用<strong>集合、索引與 \(\Sigma\)</strong> 把模型寫成精簡形式，而且只使用題目給定的符號。</li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 前測 3 題</h2>
+<p>這是第一節，還沒有可以回顧的內容，所以改成 3 題<strong>前測</strong>，檢查你帶進來的數學工具。先自己寫，再打開答案。</p>
+
+<div class="q" id="pre1"><p class="qh">前測 1</p>
+<p>下列哪些是 \(x_1, x_2\) 的<strong>線性</strong>式子？
+(a) \(3x_1 - 2x_2\)　(b) \(x_1x_2\)　(c) \(5x_1 + 7\)　(d) \(|x_1|\)　(e) \(x_1 / x_2\)</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>(a)、(c)</strong>。線性式子只能是「常數 × 變數」再相加，最多再加一個常數。(c) 的常數 7 放進限制式時可以移到右手邊，放在目標函數裡也不影響「哪個解最好」。(b) 是兩個變數相乘，(d) 是絕對值，(e) 是相除，都不是線性。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">前測 2</p>
+<p>把「A 產品的產量至少是 B 產品產量的兩倍」寫成不等式，並整理成「變數都在左邊、常數在右邊」的形式。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(x_A \ge 2x_B\)，整理後是 \(x_A - 2x_B \ge 0\)。</p>
+<p>常見的錯是寫成 \(2x_A \ge x_B\)。可以代數字檢查：如果 B 做 10 個，A 至少要做 20 個；代入 \(x_A \ge 2x_B\) 得 \(20 \ge 20\)，成立。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">前測 3</p>
+<p>把下面兩個式子完全展開。</p>
+$$\text{(a)}\ \sum_{j=1}^{3} a_{2j}\,x_j \le b_2$$
+$$\text{(b)}\ \sum_{i=1}^{2} y_{ik} = m_k,\quad \forall k\in\{1,2\}$$
+<details><summary>答案</summary><div class="body">
+<p>(a) \(a_{21}x_1 + a_{22}x_2 + a_{23}x_3 \le b_2\)，一條式子。</p>
+<p>(b) \(\forall k\) 的意思是「對每一個 \(k\) 都寫一條」，所以是兩條：\(y_{11} + y_{21} = m_1\)、\(y_{12} + y_{22} = m_2\)。</p>
+<p>重點：被 \(\Sigma\) 加總掉的索引（這裡的 \(i\)）在展開後消失；寫在 \(\forall\) 裡的索引（這裡的 \(k\)）決定式子有幾條。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：綜合果汁的配方</h2>
+<div class="intro"><p><strong>作業研究</strong>（operations research，OR）就是：把「資源有限、選擇很多」的決策問題寫成數學模型，然後用演算法找出最好的選擇。</p>
+<p>面對任何決策問題，先問下面三個問題，再加上非負限制（nonnegativity constraint），就是<strong>建模四步驟</strong>。例如早餐店：能控制的是做幾份蛋餅、幾杯豆漿；想要利潤越大越好；擋住你的是麵糊只有 5 公斤、早上只有 3 小時、豆漿機一次只能煮 40 杯。</p>
+<div class="map" role="img" aria-label="三個問題加上非負，對應建模四步驟">
+<div><span>我能控制什麼？</span><i>↓</i><b>1 決策變數<br>decision variable</b></div><div><span>我想要什麼？</span><i>↓</i><b>2 目標函數<br>objective function</b></div>
+<div><span>什麼擋住我？</span><i>↓</i><b>3 限制式<br>constraint</b></div><div><span>可以是負的嗎？</span><i>↓</i><b>4 非負限制</b></div></div>
+<p>這一題用果汁配方把四步走一遍。建模沒有固定答案，但有固定的程序，每一題都照這個順序做。題目會一直留在畫面上，填錯會有提示，也可以直接看答案。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-q" aria-label="開始　先玩一下">題</a><a href="#ex-s0" aria-label="步驟 0　圈出數字，先分類">0</a><a href="#ex-s1" aria-label="步驟 1　定義決策變數">1</a><a href="#ex-s2" aria-label="步驟 2　寫目標函數">2</a><a href="#ex-s3a" aria-label="步驟 3 之一　寫限制式：總量、維生素 C">3a</a><a href="#ex-s3b" aria-label="步驟 3 之二　寫限制式：糖、芭樂">3b</a><a href="#ex-s4" aria-label="步驟 4　加上非負限制">4</a><a href="#ex-s5" aria-label="步驟 5　代一組數字檢查">5</a><a href="#ex-opt" aria-label="結果　最佳解長什麼樣子">解</a></nav>
+<h3>題目</h3><p>一家果汁店要調配 <b class='k tot'>100 公升</b>「綜合果汁」，使用三種原汁。店家想讓<b class='k cost'>總成本最低</b>，該怎麼配？</p><table class="data"><thead><tr><th>原汁</th><th class="num">成本<small>元／L</small></th><th class="num">維生素 C<small>mg／L</small></th><th class="num">糖<small>g／L</small></th></tr></thead><tbody>
+<tr><th>柳橙</th><td class="num k cost">45</td><td class="num k vit">500</td><td class="num k sug">85</td></tr>
+<tr><th>蘋果</th><td class="num k cost">28</td><td class="num k vit">50</td><td class="num k sug">105</td></tr>
+<tr><th>芭樂</th><td class="num k cost">36</td><td class="num k vit">900</td><td class="num k sug">60</td></tr></tbody></table><p class='reqh'>成品要符合：</p><ul class="req"><li class="k vit">平均維生素 C <b>至少 440</b> mg／L</li><li class="k sug">平均糖量<b>不超過 90</b> g／L</li><li class="k gua">芭樂味道重，<b>至多占 30%</b></li></ul><h3>目前的模型</h3><p class="empty muted">做到步驟 2，這裡會開始長出式子。</p><div class="mdl "><div class="mr" data-s="s2"><span>總成本最低</span><span class="m">\(\min\ z = 45x_o + 28x_a + 36x_g\)</span></div><div class="mr" data-s="s3a"><span>總量剛好 100 公升</span><span class="m">\(x_o + x_a + x_g = 100\)</span></div><div class="mr" data-s="s3a"><span>維生素 C 夠多</span><span class="m">\(500x_o + 50x_a + 900x_g \ge 44000\)</span></div><div class="mr" data-s="s3b"><span>糖不太多</span><span class="m">\(85x_o + 105x_a + 60x_g \le 9000\)</span></div><div class="mr" data-s="s3b"><span>芭樂不太多</span><span class="m">\(x_g \le 30\)</span></div><div class="mr" data-s="s4"><span>用量不為負</span><span class="m">\(x_o,\ x_a,\ x_g \ge 0\)</span></div></div></aside>
+<div class="flow">
+<section class="st" id="ex-q" data-s="q">
+<h3><span class="bd">開始</span>先玩一下</h3>
+<div class="mix" data-start="20,20"><p class="mixh">先動手：拉動拉桿，配出三項都 ✓ 的果汁。成本能壓到多低？</p>
+<div class="sl"><label>柳橙 <output class="o"></output><input type="range" min="0" max="100" class="ro" aria-label="柳橙公升數"></label>
+<label>芭樂 <output class="g"></output><input type="range" min="0" max="100" class="rg" aria-label="芭樂公升數"></label></div>
+<div class="stack" aria-hidden="true"><i class="so"></i><i class="sa"></i><i class="sg"></i></div>
+<p class="rest">蘋果補滿剩下的 <output class="a"></output>。總成本 <strong><output class="z"></output> 元</strong></p><div class="live"><div class="bars"><div class="bar no"><span class="bn">維生素 C</span><span class="bt"><i style="width:34.4%"></i><u style="left:48.9%"></u></span><span class="bv">31000<small>（要 ≥ 44000）</small><b>✗ 不成立</b></span></div><div class="bar no"><span class="bn">糖</span><span class="bt"><i style="width:87.6%"></i><u style="left:85.7%"></u></span><span class="bv">9200<small>（要 ≤ 9000）</small><b>✗ 不成立</b></span></div><div class="bar ok"><span class="bn">芭樂</span><span class="bt"><i style="width:20.0%"></i><u style="left:30.0%"></u></span><span class="bv">20<small>（要 ≤ 30）</small><b>✓ 成立</b></span></div></div></div><p class="verdict" aria-live="polite"></p></div><p>接下來把你的嘗試寫成數學。</p>
+</section>
+<section class="st" id="ex-s0" data-s="s0" data-hot="cost vit sug gua tot">
+<h3><span class="bd">步驟 0</span>圈出數字，先分類</h3><p class="lead">每個數字先貼標籤：目標係數、限制係數，還是右手邊？</p>
+<div class="task pick"><p class="tl">換你做</p><p>題目裡的「440」屬於哪一類？</p><div class="opts"><button class="op" data-ok="0" data-h="目標係數是成本：45、28、36。">目標係數</button><button class="op" data-ok="0" data-h="限制係數乘在變數前面，例如維生素 C 的 500、50、900。">限制係數</button><button class="op" data-ok="1" data-h="對。440 是門檻，放在不等號的右邊。">右手邊</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><ul class="sort"><li><b>目標係數</b>45、28、36（成本）</li><li><b>限制係數</b>維生素 C 與糖的含量</li><li><b>右手邊</b>100、440、90、30%</li></ul><p>三種原料混成一種成品，這是<strong>混合</strong>（blending）模型。</p><details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">建模錯誤大多是漏看條件，不是不會寫。題目讀兩遍，第二遍邊讀邊貼標籤。</p><p class="when">永遠適用。考研的建模題常常一頁以上，題目越長，這一步越省時間。</p></div></details></div>
+</section>
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">步驟 1</span>定義決策變數</h3><p class="lead">寫清楚「什麼東西、什麼單位」。</p>
+<figure class="tank"><svg viewBox="0 0 440 200" role="img" aria-label="柳橙、蘋果、芭樂三種原汁各倒入 xo、xa、xg 公升，混成 100 公升綜合果汁"><rect x="4" y="12" width="84" height="44" rx="8" fill="var(--ora)" opacity=".28"/><text x="46" y="40" text-anchor="middle">柳橙</text><path d="M92 34 C160 34 190 76.9 262 76.9" fill="none" stroke="var(--ora)" stroke-width="7" opacity=".75"/><text x="112" y="22" class="v">x<tspan dy="4" font-size="12">o</tspan><tspan dy="-4"> 公升</tspan></text><rect x="4" y="78" width="84" height="44" rx="8" fill="var(--app)" opacity=".28"/><text x="46" y="106" text-anchor="middle">蘋果</text><path d="M92 100 C160 100 190 100.0 262 100.0" fill="none" stroke="var(--app)" stroke-width="7" opacity=".75"/><text x="112" y="88" class="v">x<tspan dy="4" font-size="12">a</tspan><tspan dy="-4"> 公升</tspan></text><rect x="4" y="144" width="84" height="44" rx="8" fill="var(--gua)" opacity=".28"/><text x="46" y="172" text-anchor="middle">芭樂</text><path d="M92 166 C160 166 190 123.1 262 123.1" fill="none" stroke="var(--gua)" stroke-width="7" opacity=".75"/><text x="112" y="191" class="v">x<tspan dy="4" font-size="12">g</tspan><tspan dy="-4"> 公升</tspan></text><path d="M268 40 V160 Q268 172 280 172 H418 Q430 172 430 160 V40" fill="none" stroke="currentColor" stroke-width="3"/><rect x="271" y="66" width="156" height="103" rx="8" fill="var(--accent)" opacity=".16"/><text x="349" y="112" text-anchor="middle" font-weight="700">綜合果汁</text><text x="349" y="138" text-anchor="middle">共 100 公升</text></svg><figcaption>要決定的就是三條水管各倒多少公升。</figcaption></figure><div class="task pick"><p class="tl">換你做</p><p>你剛才拉動的量就是決策變數。\(x_o\) 哪個定義最好？</p><div class="opts"><button class="op" data-ok="0" data-h="柳橙不是數量。是公升、公斤，還是比例？">柳橙</button><button class="op" data-ok="1" data-h="對。東西和單位都寫清楚了。">柳橙原汁用量（公升）</button><button class="op" data-ok="0" data-h="成本是題目給的已知數，不是你能決定的。">柳橙的成本（元）</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(x_o,\ x_a,\ x_g\)：柳橙、蘋果、芭樂原汁的<strong>用量（公升）</strong>。</p><details class="fold th"><summary>先想一下：為什麼不用「各占多少比例」當變數？</summary><div class="body"><p>這題總量固定 100，用比例也行。但如果總量也是決策，就會出現「比例 × 總量」的乘積，不再線性。用數量當變數比較保險。</p></div></details><details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">後面每條式子都只能用決策變數來寫。變數越精確，後面越不會錯。</p><p class="when">「做或不做」「選或不選」的決策，連續變數表達不出來，要用二元變數（binary variable），那是 W6 的整數規劃。有分期的題目，還要寫清楚是哪個期間。</p></div></details></div>
+</section>
+<section class="st" id="ex-s2" data-s="s2" data-hot="cost">
+<h3><span class="bd">步驟 2</span>寫目標函數</h3><p class="lead">先決定 max 還是 min，再填每單位的貢獻。</p>
+<div class="task"><p class="tl">換你做</p><div class="nar"><table class="data"><thead><tr><th>原汁</th><th class="num">成本<small>元／L</small></th><th class="num">維生素 C<small>mg／L</small></th><th class="num">糖<small>g／L</small></th></tr></thead><tbody>
+<tr><th>柳橙</th><td class="num k cost">45</td><td class="num k vit">500</td><td class="num k sug">85</td></tr>
+<tr><th>蘋果</th><td class="num k cost">28</td><td class="num k vit">50</td><td class="num k sug">105</td></tr>
+<tr><th>芭樂</th><td class="num k cost">36</td><td class="num k vit">900</td><td class="num k sug">60</td></tr></tbody></table></div><p>要總成本最低，填入係數：</p><p class="eq">min z = <input class="in" inputmode="decimal" autocomplete="off" data-a="45" data-h="看表格「成本」那一欄。" style="width:4ch" aria-label="填入數字">\(x_o\) + <input class="in" inputmode="decimal" autocomplete="off" data-a="28" data-h="看表格「成本」那一欄。" style="width:4ch" aria-label="填入數字">\(x_a\) + <input class="in" inputmode="decimal" autocomplete="off" data-a="36" data-h="看表格「成本」那一欄。" style="width:4ch" aria-label="填入數字">\(x_g\)</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>要總成本最低，所以是 min。係數是每公升的成本。</p>$$\min\ z = 45x_o + 28x_a + 36x_g$$<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">目標函數決定哪個可行解最好。係數就是「多用 1 公升，成本多多少」，這正是比例性假設（見 4.2）。</p><p class="when">有兩個以上目標時，一個 LP 放不下，要用目標規劃（goal programming，W5-2），或把次要目標改成限制式。</p></div></details></div>
+</section>
+<section class="st" id="ex-s3a" data-s="s3a" data-hot="tot vit">
+<h3><span class="bd">步驟 3 之一</span>寫限制式：總量、維生素 C</h3><p class="lead">先寫一句中文，再翻成數學。</p>
+<p class="demo">這兩條先看我做，下一步換你。</p><div class="work"><h4>總量剛好 100 公升</h4>$$x_o + x_a + x_g = 100$$<h4>平均維生素 C 至少 440 mg／公升</h4><p>平均＝總含量 ÷ 總公升數，先照字面寫成分式：</p>
+$$\frac{500x_o + 50x_a + 900x_g}{x_o + x_a + x_g} \ge 440$$<p>分母就是總量 100，兩邊同乘 100：</p>$$500x_o + 50x_a + 900x_g \ge 44000$$</div><details class="fold th"><summary>先想一下：分式為什麼可以乘開？用到什麼條件？</summary><div class="body"><p>兩邊同乘一個<strong>正數</strong>，不等號方向不變；總量一定大於 0。總量不固定時，乘上總量再移項：</p>$$60x_o - 390x_a + 460x_g \ge 0$$<p>係數就是 \(500-440\)、\(50-440\)、\(900-440\)，仍然線性。4.1 對照表「平均品質」那一列就是這樣來的。</p></div></details><details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">先寫中文才知道這條在限制什麼。翻完檢查單位，左右兩邊要相同。這裡兩邊都是 mg。中文怎麼翻成數學，見 4.1 的對照表。</p><p class="when">「A 或 B 至少一個成立」（either-or）或「如果……就……」（if-then），一條線性式寫不出來，要用 W6 的二元變數。</p></div></details>
+</section>
+<section class="st" id="ex-s3b" data-s="s3b" data-hot="sug gua">
+<h3><span class="bd">步驟 3 之二</span>寫限制式：糖、芭樂</h3><p class="lead">同一招再用兩次。</p>
+<div class="task"><p class="tl">換你做</p><div class="nar"><table class="data"><thead><tr><th>原汁</th><th class="num">成本<small>元／L</small></th><th class="num">維生素 C<small>mg／L</small></th><th class="num">糖<small>g／L</small></th></tr></thead><tbody>
+<tr><th>柳橙</th><td class="num k cost">45</td><td class="num k vit">500</td><td class="num k sug">85</td></tr>
+<tr><th>蘋果</th><td class="num k cost">28</td><td class="num k vit">50</td><td class="num k sug">105</td></tr>
+<tr><th>芭樂</th><td class="num k cost">36</td><td class="num k vit">900</td><td class="num k sug">60</td></tr></tbody></table></div><p>照維生素 C 的做法，寫「平均糖量不超過 90 g／L」（已乘開）：</p><p class="eq"><input class="in" inputmode="decimal" autocomplete="off" data-a="85" data-h="看表格「糖」那一欄。" style="width:5ch" aria-label="填入數字">\(x_o\) + <input class="in" inputmode="decimal" autocomplete="off" data-a="105" data-h="看表格「糖」那一欄。" style="width:5ch" aria-label="填入數字">\(x_a\) + <input class="in" inputmode="decimal" autocomplete="off" data-a="60" data-h="看表格「糖」那一欄。" style="width:5ch" aria-label="填入數字">\(x_g\) <select class="in" data-a="≤" data-h="「不超過」是哪個方向？" aria-label="選擇符號"><option value="">?</option><option>≤</option><option>＝</option><option>≥</option></select> <input class="in" inputmode="decimal" autocomplete="off" data-a="9000" data-h="90 是每公升的平均，兩邊要同乘總量 100。" style="width:6ch" aria-label="填入數字"></p><p>再寫「芭樂至多占 30%」：</p><p class="eq">\(x_g\) <select class="in" data-a="≤" data-h="「至多」是哪個方向？" aria-label="選擇符號"><option value="">?</option><option>≤</option><option>＝</option><option>≥</option></select> <input class="in" inputmode="decimal" autocomplete="off" data-a="30" data-h="變數的單位是公升。100 公升的 30% 是幾公升？" style="width:5ch" aria-label="填入數字"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><h4>平均糖量不超過 90 g／公升</h4><p>同理，兩邊同乘 100：</p>$$85x_o + 105x_a + 60x_g \le 9000$$<h4>芭樂至多占 30%</h4>$$x_g \le 0.3 \times 100 = 30$$<details class="fold th"><summary>先想一下：如果總量不固定，「芭樂至多占 30%」怎麼寫？</summary><div class="body"><p>\(x_g \le 0.3(x_o + x_a + x_g)\)，移項得</p>$$-0.3x_o - 0.3x_a + 0.7x_g \le 0$$<p>常見錯誤是寫成 \(x_g \le 0.3\)，把比例當成公升數。</p></div></details></div>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">步驟 4</span>加上非負限制</h3><p class="lead">用量不可能是負的，要寫出來。</p>
+<div class="task pick"><p class="tl">換你做</p><p>如果忘了寫非負限制，會發生什麼事？</p><div class="opts"><button class="op" data-ok="0" data-h="模型沒寫的，數學上就是允許。">沒差，電腦會自己知道</button><button class="op" data-ok="1" data-h="對。所以三個變數都要寫 ≥ 0。">模型可能叫你倒 −5 公升</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden>$$x_o,\ x_a,\ x_g \ge 0$$<h4>完整模型</h4><div class="mdl full"><div class="mr" data-s="s2"><span>總成本最低</span><span class="m">\(\min\ z = 45x_o + 28x_a + 36x_g\)</span></div><div class="mr" data-s="s3a"><span>總量剛好 100 公升</span><span class="m">\(x_o + x_a + x_g = 100\)</span></div><div class="mr" data-s="s3a"><span>維生素 C 夠多</span><span class="m">\(500x_o + 50x_a + 900x_g \ge 44000\)</span></div><div class="mr" data-s="s3b"><span>糖不太多</span><span class="m">\(85x_o + 105x_a + 60x_g \le 9000\)</span></div><div class="mr" data-s="s3b"><span>芭樂不太多</span><span class="m">\(x_g \le 30\)</span></div><div class="mr" data-s="s4"><span>用量不為負</span><span class="m">\(x_o,\ x_a,\ x_g \ge 0\)</span></div></div><details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">漏寫的話，模型可能給出「倒 −5 公升」這種解。</p><p class="when">淨現金流、相對於目標的偏差，本來就可以是負的，稱為自由變數（free variable），不寫非負，但要在變數定義裡說清楚。</p></div></details></div>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">步驟 5</span>代一組數字檢查</h3><p class="lead">隨便代一組合理的配方，看結果合不合常識。</p>
+<div class="task pick"><p class="tl">換你做</p><p>代入「三種各 1/3」，約 (33.3, 33.3, 33.3)。哪一條限制<strong>不成立</strong>？</p><div class="opts"><button class="op" data-ok="0" data-h="(500 + 50 + 900) × 33.3 約 48333，超過 44000，成立。">維生素 C ≥ 44000</button><button class="op" data-ok="0" data-h="(85 + 105 + 60) × 33.3 約 8333，沒有超過，成立。">糖 ≤ 9000</button><button class="op" data-ok="1" data-h="對。33.3 大於 30。">芭樂 ≤ 30</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><div class="bars"><div class="bar ok"><span class="bn">維生素 C</span><span class="bt"><i style="width:53.7%"></i><u style="left:48.9%"></u></span><span class="bv">48333<small>（要 ≥ 44000）</small><b>✓ 成立</b></span></div><div class="bar ok"><span class="bn">糖</span><span class="bt"><i style="width:79.4%"></i><u style="left:85.7%"></u></span><span class="bv">8333<small>（要 ≤ 9000）</small><b>✓ 成立</b></span></div><div class="bar no"><span class="bn">芭樂</span><span class="bt"><i style="width:33.3%"></i><u style="left:30.0%"></u></span><span class="bv">33.3<small>（要 ≤ 30）</small><b>✗ 不成立</b></span></div></div><p>芭樂上限擋下了這個配方。這表示這條限制會起作用，不等號方向也沒有寫反。</p><div class="plain"><p class="why">這是抓「≤ 寫成 ≥」最快的方法。</p></div></div>
+</section>
+<section class="st" id="ex-opt" data-s="opt">
+<h3><span class="bd">結果</span>最佳解長什麼樣子</h3><p class="lead">剛好卡在門檻上的限制，才是真正擋住你的限制。</p>
+<p>柳橙 <strong>30</strong>、蘋果 <strong>40</strong>、芭樂 <strong>30</strong> 公升，最低成本 <strong>3550 元</strong>，而且最佳解唯一。</p><div class="bars"><div class="bar ok"><span class="bn">維生素 C</span><span class="bt"><i style="width:48.9%"></i><u style="left:48.9%"></u></span><span class="bv">44000<small>（要 ≥ 44000）</small><b>✓ 剛好</b></span></div><div class="bar ok"><span class="bn">糖</span><span class="bt"><i style="width:81.4%"></i><u style="left:85.7%"></u></span><span class="bv">8550<small>（要 ≤ 9000）</small><b>✓ 成立</b></span></div><div class="bar ok"><span class="bn">芭樂</span><span class="bt"><i style="width:30.0%"></i><u style="left:30.0%"></u></span><span class="bv">30<small>（要 ≤ 30）</small><b>✓ 剛好</b></span></div></div><p class="cap">黑線是上限或下限。</p><p>維生素 C 和芭樂都<strong>剛好卡在門檻上</strong>，擋住成本再降低的就是這兩條。糖離上限還有 450，沒有起作用。W3 學影子價格時，就能回答「放寬哪一條最划算」。</p><p class='small muted'>求解方法在 W0-2 和 W1；數字由 <code>verify/w0_1.py</code> 驗證。</p><div class="mix" data-start="30,30"><p class="mixh">驗證看看：從最佳解 30／40／30 出發，能不能在三項都 ✓ 的情況下低於 3550？</p>
+<div class="sl"><label>柳橙 <output class="o"></output><input type="range" min="0" max="100" class="ro" aria-label="柳橙公升數"></label>
+<label>芭樂 <output class="g"></output><input type="range" min="0" max="100" class="rg" aria-label="芭樂公升數"></label></div>
+<div class="stack" aria-hidden="true"><i class="so"></i><i class="sa"></i><i class="sg"></i></div>
+<p class="rest">蘋果補滿剩下的 <output class="a"></output>。總成本 <strong><output class="z"></output> 元</strong></p><div class="live"><div class="bars"><div class="bar no"><span class="bn">維生素 C</span><span class="bt"><i style="width:34.4%"></i><u style="left:48.9%"></u></span><span class="bv">31000<small>（要 ≥ 44000）</small><b>✗ 不成立</b></span></div><div class="bar no"><span class="bn">糖</span><span class="bt"><i style="width:87.6%"></i><u style="left:85.7%"></u></span><span class="bv">9200<small>（要 ≤ 9000）</small><b>✗ 不成立</b></span></div><div class="bar ok"><span class="bn">芭樂</span><span class="bt"><i style="width:20.0%"></i><u style="left:30.0%"></u></span><span class="bv">20<small>（要 ≤ 30）</small><b>✓ 成立</b></span></div></div></div><p class="verdict" aria-live="polite"></p></div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<p>果汁例題做完了，現在把它推廣到其他題目。建模時不確定怎麼寫，就回來查這一段。</p>
+<h3>4.1 文字 → 數學的對照表</h3>
+<p>考卷上的文字，幾乎都能對到其中一列。（二變數 LP 的幾何圖形在 W0-2。）</p>
+<div class="tw"><table>
+<tr><th>文字</th><th>數學</th><th>例子</th></tr>
+<tr><td>至多、不超過、上限</td><td>\(\le\)</td><td>用量至多 60 小時：\(2a + 3b \le 60\)</td></tr>
+<tr><td>至少、不低於、下限</td><td>\(\ge\)</td><td>蛋白質至少 40 g：\(8t + 8m + 6e \ge 40\)</td></tr>
+<tr><td>剛好、恰好、全部用完</td><td>\(=\)</td><td>總共做 100 公升：\(x_o + x_a + x_g = 100\)</td></tr>
+<tr><td>A 至少是 B 的 \(k\) 倍</td><td>\(x_A - kx_B \ge 0\)</td><td>前測 2</td></tr>
+<tr><td>某成分占總量至多 \(r\)</td><td>\(x_j - r\sum_k x_k \le 0\)</td><td>芭樂至多占 30%（見果汁例題）</td></tr>
+<tr><td>平均品質至少 \(V\)</td><td>\(\sum_j (v_j - V)\,x_j \ge 0\)</td><td>平均維生素 C 至少 440（見果汁例題）</td></tr>
+<tr><td>期初 + 流入 − 流出 = 期末</td><td>平衡式（\(=\)）</td><td>存貨、現金流（練習 3、5）</td></tr>
+</table></div>
+
+
+<h3>4.2 LP 的一般形式與四個假設</h3>
+<p>把果汁模型的數字換成符號，就是 LP 的一般形式。有 \(n\) 個決策變數、\(m\) 條限制式：</p>
+$$\begin{aligned}\max\ (\text{或 }\min)\quad & z = c_1x_1 + c_2x_2 + \cdots + c_nx_n \\ \text{s.t.}\quad & a_{i1}x_1 + a_{i2}x_2 + \cdots + a_{in}x_n\ (\le,\ =,\ \ge)\ b_i \\ & \qquad\text{（每條限制 } i = 1,\dots,m\text{）} \\ & x_j \ge 0\quad\text{（每個變數 } j = 1,\dots,n\text{）}\end{aligned}$$
+<p>其中 \(c_j\)、\(a_{ij}\)、\(b_i\) 都是已知的數字，稱為<strong>參數</strong>（parameter）。s.t. 是 subject to（受限於）的縮寫。用矩陣寫就是 \(\max\ c^{\mathsf T}x\)，s.t. \(Ax \le b,\ x \ge 0\)。</p>
+<p>一個問題能寫成 LP，背後默認了四個假設。考試很常問「這個情境違反了哪個假設」。</p>
+<div class="tw"><table>
+<tr><th>假設</th><th>意思</th><th>違反的例子</th><th>講義裡怎麼處理</th></tr>
+<tr><td>比例性（proportionality）</td><td>每個變數對目標或限制的貢獻，和變數值成正比</td><td>大量採購打折；開機就要付固定費用</td><td>固定費用：W6 用二元變數；報酬遞減：W8 非線性規劃</td></tr>
+<tr><td>可加性（additivity）</td><td>總貢獻 = 各變數貢獻相加，沒有交互作用</td><td>兩種產品一起做會共用模具，總工時比分開算少</td><td>W8 非線性規劃</td></tr>
+<tr><td>可分性（divisibility）</td><td>變數可以是任何實數，例如 2.7</td><td>冷氣只能整台做</td><td>W6 整數規劃</td></tr>
+<tr><td>確定性（certainty）</td><td>所有參數都是已知的確定值</td><td>需求量只是預測</td><td>W4 敏感度分析；W10 起的隨機模型</td></tr>
+</table></div>
+
+
+<h3>4.3 五種經典模型</h3>
+<p>大多數建模題都是下面五種結構的變形或組合。先認出「這題長得像哪一種」，就知道關鍵限制式怎麼寫。</p>
+<div class="tw"><table>
+<tr><th>模型</th><th>目標</th><th>關鍵限制式的長相</th><th>小心</th></tr>
+<tr><td>生產組合（product mix）</td><td>max 利潤</td><td>每種資源：\(\sum_j a_{ij}x_j \le b_i\)</td><td>需求上限也是一條 \(\le\)</td></tr>
+<tr><td>飲食（diet）</td><td>min 成本</td><td>每種營養：\(\sum_j a_{ij}x_j \ge r_i\)</td><td>常有熱量「上限」混在「下限」中</td></tr>
+<tr><td>排班（scheduling）</td><td>min 人數或成本</td><td>每個時段：所有「正在上班」的班次加總 \(\ge\) 需求</td><td>班次跨時段、跨日循環</td></tr>
+<tr><td>投資（多期現金流）</td><td>max 期末資金</td><td>每一期：可用現金 = 本期投入（平衡式）</td><td>哪一筆錢在「哪一年初」回來</td></tr>
+<tr><td>混合（blending）</td><td>min 成本或 max 利潤</td><td>平均品質：\(\sum_j (v_j - V)x_j \ge 0\)；比例：\(x_j - r\sum_k x_k \le 0\)</td><td>不要留下分式</td></tr>
+</table></div>
+
+
+<h3>4.4 索引（\(\Sigma\)）寫法</h3>
+<p>變數一多，就不可能一條一條寫出來。考研的建模題（尤其中央工管）常常先給<strong>集合</strong>、<strong>參數</strong>、<strong>決策變數</strong>的符號，然後要求「只能用這些符號」寫出完整模型。這種寫法稱為<strong>精簡寫法</strong>（compact formulation）。</p>
+<p>以生產組合為例：產品集合 \(J\)，資源集合 \(I\)；參數 \(p_j\)（產品 \(j\) 的單位利潤）、\(a_{ij}\)（產品 \(j\) 每單位用掉資源 \(i\) 的量）、\(b_i\)（資源 \(i\) 的可用量）；決策變數 \(x_j\)（產品 \(j\) 的產量）。</p>
+$$
+\begin{aligned}
+\max\quad & \sum_{j\in J} p_j\,x_j \\
+\text{s.t.}\quad & \sum_{j\in J} a_{ij}\,x_j \le b_i, && \forall i\in I \\
+& x_j \ge 0, && \forall j\in J
+\end{aligned}
+$$
+<p>三條規則：</p>
+<ol>
+<li><strong>被加總的索引</strong>（這裡第一條限制式的 \(j\)）只在 \(\Sigma\) 裡出現。</li>
+<li><strong>沒被加總的索引</strong>（這裡的 \(i\)）一定要寫 \(\forall\)，它決定這是「一組」幾條限制式。</li>
+<li>同一條式子裡，\(\Sigma\) 的索引和 \(\forall\) 的索引<strong>不能用同一個字母</strong>。</li>
+</ol>
+
+
+<p><strong>果汁例題換成索引寫法</strong>：原汁集合 \(J = \{\text{柳橙}, \text{蘋果}, \text{芭樂}\}\)。參數：</p>
+<ul class="par"><li>\(c_j\)：成本</li><li>\(v_j\)：維生素 C</li><li>\(s_j\)：糖</li><li>\(u_j\)：占比上限（芭樂 0.3，其他 1）</li><li>\(Q\)：總量 100</li><li>\(V\)：維生素 C 下限 440</li><li>\(S\)：糖上限 90</li></ul>
+$$\begin{aligned}\min\ & \textstyle\sum_{j\in J} c_j x_j \\ \text{s.t.}\ & \textstyle\sum_{j\in J} x_j = Q \\ & \textstyle\sum_{j\in J} v_j x_j \ge VQ \\ & \textstyle\sum_{j\in J} s_j x_j \le SQ \\ & x_j \le u_j Q,\quad x_j \ge 0,\quad \forall j\in J\end{aligned}$$
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：客服中心排班</h2>
+<div class="intro"><p>前面的步驟先做給你看，後面留給你。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s2" aria-label="步驟 1、2（已完成）　變數和目標">1–2</a><a href="#se-s3a" aria-label="步驟 3 之一（已完成）　先看兩條">3a</a><a href="#se-s3b" aria-label="步驟 3 之二　剩下四條換你寫">3b</a><a href="#se-s4" aria-label="步驟 4 與索引寫法　寫在紙上，再對答案">4</a><a href="#se-opt" aria-label="結果　最少要幾個人？">解</a></nav>
+<h3>題目：客服中心排班</h3>
+<p>一天分成 6 個時段，每段 4 小時：時段 1 是 0–4 點，時段 2 是 4–8 點，依此類推，時段 6 是 20–24 點。各時段至少需要：</p>
+<table class="data"><tbody><tr><th>時段 \(t\)</th><td class="num">1</td><td class="num">2</td><td class="num">3</td><td class="num">4</td><td class="num">5</td><td class="num">6</td></tr><tr><th>需求 \(d_t\)</th><td class="num">6</td><td class="num">10</td><td class="num">14</td><td class="num">12</td><td class="num">16</td><td class="num">8</td></tr></tbody></table>
+<p>每個人<b>連續上班 8 小時</b>，也就是 2 個時段，可以從任何時段開始。從時段 6 開始的人，會上到隔天的時段 1（每天排班相同，循環）。目標是<b>總人數最少</b>。</p>
+<h3>誰在哪個時段上班</h3><div class="shift" role="img" aria-label="從時段 j 開始的人，在時段 j 和下一個時段上班；從時段 6 開始的人在時段 6 和時段 1 上班"><span>開始＼時段</span><span data-t="1">1</span><span data-t="2">2</span><span data-t="3">3</span><span data-t="4">4</span><span data-t="5">5</span><span data-t="6">6</span><span>時段 1 開始</span><span class="c on" data-t="1"></span><span class="c on" data-t="2"></span><span class="c" data-t="3"></span><span class="c" data-t="4"></span><span class="c" data-t="5"></span><span class="c" data-t="6"></span><span>時段 2 開始</span><span class="c" data-t="1"></span><span class="c on" data-t="2"></span><span class="c on" data-t="3"></span><span class="c" data-t="4"></span><span class="c" data-t="5"></span><span class="c" data-t="6"></span><span>時段 3 開始</span><span class="c" data-t="1"></span><span class="c" data-t="2"></span><span class="c on" data-t="3"></span><span class="c on" data-t="4"></span><span class="c" data-t="5"></span><span class="c" data-t="6"></span><span>時段 4 開始</span><span class="c" data-t="1"></span><span class="c" data-t="2"></span><span class="c" data-t="3"></span><span class="c on" data-t="4"></span><span class="c on" data-t="5"></span><span class="c" data-t="6"></span><span>時段 5 開始</span><span class="c" data-t="1"></span><span class="c" data-t="2"></span><span class="c" data-t="3"></span><span class="c" data-t="4"></span><span class="c on" data-t="5"></span><span class="c on" data-t="6"></span><span>時段 6 開始</span><span class="c on" data-t="1"></span><span class="c" data-t="2"></span><span class="c" data-t="3"></span><span class="c" data-t="4"></span><span class="c" data-t="5"></span><span class="c on" data-t="6"></span></div><p class="cap">直的看一欄：有顏色的格子，就是那個時段正在上班的人。</p></aside>
+<div class="flow">
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">步驟 1、2（已完成）</span>變數和目標</h3>
+<div class="work"><p>\(x_j\)：<strong>從時段 \(j\) 開始上班</strong>的人數，\(j = 1, \dots, 6\)。</p>$$\min\ z = x_1 + x_2 + x_3 + x_4 + x_5 + x_6$$</div>
+</section>
+<section class="st" id="se-s3a" data-s="s3a" data-t="1 2">
+<h3><span class="bd">步驟 3 之一（已完成）</span>先看兩條</h3><p class="lead">關鍵是問：「時段 t 有哪些人正在上班？」</p>
+<p>答案是：從時段 \(t\) 開始的人，加上從前一個時段開始、還沒下班的人。</p><div class="work"><h4>時段 1</h4><p>從時段 1 開始的人，加上從時段 6 開始、上到隔天時段 1 的人：</p>$$x_6 + x_1 \ge 6$$<h4>時段 2</h4>$$x_1 + x_2 \ge 10$$</div>
+</section>
+<section class="st" id="se-s3b" data-s="s3b" data-t="3 4 5 6">
+<h3><span class="bd">步驟 3 之二</span>剩下四條換你寫</h3><p class="lead">下標的格子填時段編號。</p>
+<div class="task"><p class="tl">換你做</p><ul class="eq"><li>時段 3：\(x\)<sub><input class="in" inputmode="decimal" autocomplete="off" data-a="2|3" data-g="g3" data-h="直的看左邊的圖：這一欄有顏色的是哪兩列？" style="width:4ch" aria-label="填入下標"></sub> + \(x\)<sub><input class="in" inputmode="decimal" autocomplete="off" data-a="2|3" data-g="g3" data-h="直的看左邊的圖：這一欄有顏色的是哪兩列？" style="width:4ch" aria-label="填入下標"></sub> ≥ <input class="in" inputmode="decimal" autocomplete="off" data-a="14" data-h="看需求表這個時段的人數。" style="width:4ch" aria-label="填入數字"></li><li>時段 4：\(x\)<sub><input class="in" inputmode="decimal" autocomplete="off" data-a="3|4" data-g="g4" data-h="直的看左邊的圖：這一欄有顏色的是哪兩列？" style="width:4ch" aria-label="填入下標"></sub> + \(x\)<sub><input class="in" inputmode="decimal" autocomplete="off" data-a="3|4" data-g="g4" data-h="直的看左邊的圖：這一欄有顏色的是哪兩列？" style="width:4ch" aria-label="填入下標"></sub> ≥ <input class="in" inputmode="decimal" autocomplete="off" data-a="12" data-h="看需求表這個時段的人數。" style="width:4ch" aria-label="填入數字"></li><li>時段 5：\(x\)<sub><input class="in" inputmode="decimal" autocomplete="off" data-a="4|5" data-g="g5" data-h="直的看左邊的圖：這一欄有顏色的是哪兩列？" style="width:4ch" aria-label="填入下標"></sub> + \(x\)<sub><input class="in" inputmode="decimal" autocomplete="off" data-a="4|5" data-g="g5" data-h="直的看左邊的圖：這一欄有顏色的是哪兩列？" style="width:4ch" aria-label="填入下標"></sub> ≥ <input class="in" inputmode="decimal" autocomplete="off" data-a="16" data-h="看需求表這個時段的人數。" style="width:4ch" aria-label="填入數字"></li><li>時段 6：\(x\)<sub><input class="in" inputmode="decimal" autocomplete="off" data-a="5|6" data-g="g6" data-h="直的看左邊的圖：這一欄有顏色的是哪兩列？" style="width:4ch" aria-label="填入下標"></sub> + \(x\)<sub><input class="in" inputmode="decimal" autocomplete="off" data-a="5|6" data-g="g6" data-h="直的看左邊的圖：這一欄有顏色的是哪兩列？" style="width:4ch" aria-label="填入下標"></sub> ≥ <input class="in" inputmode="decimal" autocomplete="off" data-a="8" data-h="看需求表這個時段的人數。" style="width:4ch" aria-label="填入數字"></li></ul><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>時段 3：\(x_2 + x_3 \ge 14\)；時段 4：\(x_3 + x_4 \ge 12\)；時段 5：\(x_4 + x_5 \ge 16\)；時段 6：\(x_5 + x_6 \ge 8\)。</p></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">步驟 4 與索引寫法</span>寫在紙上，再對答案</h3>
+<div class="q" id="semi-idx"><p class="qh">步驟 4 與索引寫法</p><p>(1) 寫出非負限制。<br>(2) 把 6 條時段限制式寫成一行。提示：時段 1 的「前一個時段」是 6，要特別交代。</p>
+<details><summary>答案</summary><div class="body"><p>(1) \(x_j \ge 0,\ j = 1,\dots,6\)。（人數應該是整數。這題的 LP 最佳值剛好能用整數達到，一般情況要用 W6 的整數規劃。）</p>
+<p>(2) \(x_{t-1} + x_t \ge d_t,\ \forall t \in \{1,\dots,6\}\)，並約定 \(x_0\) 代表 \(x_6\)（循環）。只寫 \(\forall t\) 而沒有交代 \(t = 1\) 的情形會被扣分，因為 \(x_0\) 是沒有定義的符號。</p>
+</div></details></div>
+</section>
+<section class="st" id="se-opt" data-s="opt" data-t="1 3 5">
+<h3><span class="bd">結果</span>最少要幾個人？</h3>
+<div class="task"><p class="tl">換你做</p><p>先猜下界：時段 1、3、5 由三組<strong>互不重疊</strong>的人支援，所以總人數至少是</p><p class="eq">6 + 14 + 16 = <input class="in" inputmode="decimal" autocomplete="off" data-a="36" data-h="把三個需求加起來。" style="width:4ch" aria-label="填入數字"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p><strong>最佳值</strong>：最少 <strong>36 人</strong>（由 <code>verify/w0_1.py</code> 驗證）。其中一組排法是 \((x_1,\dots,x_6) = (6, 4, 10, 2, 14, 0)\)。最佳排法<strong>不唯一</strong>，但最少人數 36 是唯一的。</p>
+<p>為什麼至少要 36 人？時段 1、3、5 分別只能由 \((x_6, x_1)\)、\((x_2, x_3)\)、\((x_4, x_5)\) 來支援，這三組人互不重疊，所以總人數 \(\ge 6 + 14 + 16 = 36\)。上面的排法剛好達到 36。這種「找互不重疊的限制來算下界」的想法，W3 學對偶時會再出現。</p>
+</div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>由易到難。前 3 題在課內做，第 4、5 題當課後作業。<strong>每題都要寫出完整的四步驟</strong>，最佳解在答案裡給你對照（下一節會學怎麼用圖解法自己求）。</p>
+
+<div class="q" id="p1"><p class="qh">練習 1　3D 列印工作室<span class="tag">易</span></p>
+<p>工作室生產手機架與收納盒。手機架每個要列印 2 小時、用線材 50 g，利潤 120 元；收納盒每個要列印 3 小時、用線材 100 g，利潤 200 元。本週印表機可用 60 小時，線材有 2000 g；收納盒的訂單至多 12 個。寫出讓利潤最大的 LP。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(a\)：手機架個數；\(b\)：收納盒個數。</p>
+$$\begin{aligned}\max\ \ & z = 120a + 200b \\ \text{s.t.}\ \ & 2a + 3b \le 60 \\ & 50a + 100b \le 2000 \\ & b \le 12 \\ & a, b \ge 0\end{aligned}$$
+<p>最佳解 \((a, b) = (12, 12)\)，最大利潤 3840 元，最佳解唯一。線材只用了 \(50 \cdot 12 + 100 \cdot 12 = 1800\) g，有剩。下一節你可以用圖解法自己確認。</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2　一日營養<span class="tag">易</span></p>
+<p>小明想用豆腐、牛奶、雞蛋湊出一天的部分營養，每種都以「份」計，可以吃半份。</p>
+<div class="tw"><table>
+<tr><th>每份</th><th class="num">價格（元）</th><th class="num">蛋白質（g）</th><th class="num">鈣（mg）</th><th class="num">熱量（kcal）</th></tr>
+<tr><td>豆腐</td><td class="num">15</td><td class="num">8</td><td class="num">150</td><td class="num">90</td></tr>
+<tr><td>牛奶</td><td class="num">20</td><td class="num">8</td><td class="num">280</td><td class="num">130</td></tr>
+<tr><td>雞蛋</td><td class="num">8</td><td class="num">6</td><td class="num">25</td><td class="num">75</td></tr>
+</table></div>
+<p>需求：蛋白質至少 40 g、鈣至少 880 mg、熱量不超過 800 kcal。寫出花費最少的 LP。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(t, m, e\)：豆腐、牛奶、雞蛋的份數。</p>
+$$\begin{aligned}\min\ \ & z = 15t + 20m + 8e \\ \text{s.t.}\ \ & 8t + 8m + 6e \ge 40 \\ & 150t + 280m + 25e \ge 880 \\ & 90t + 130m + 75e \le 800 \\ & t, m, e \ge 0\end{aligned}$$
+<p>最佳解 \((t, m, e) = (4, 1, 0)\)，最少 80 元，最佳解唯一。雞蛋雖然最便宜，但鈣太少，所以不選。熱量 490 kcal，離上限還很遠。</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　三年期投資<span class="tag">中</span></p>
+<p>你在第 1 年初有 100 萬元，可以選以下三種投資：</p>
+<ul>
+<li>A：每年初都可以投，1 年後拿回 1.06 倍。</li>
+<li>B：只能在第 1 年初投，2 年後（第 3 年初）拿回 1.15 倍，至多投 50 萬。</li>
+<li>C：只能在第 2 年初投，2 年後（第 3 年底）拿回 1.14 倍，至多投 40 萬。</li>
+</ul>
+<p>每年初手上的錢都會全部投出去。目標是第 3 年底的總金額最大。寫出 LP（提示：每一年初寫一條「手上的錢 = 這一年投出去的錢」）。</p>
+<details><summary>答案</summary><div class="body">
+<p>變數（萬元）：\(A_1, A_2, A_3\)：第 1、2、3 年初投入 A 的金額；\(B_1\)：第 1 年初投入 B；\(C_2\)：第 2 年初投入 C。</p>
+$$
+\begin{aligned}
+\max\quad & z = 1.06A_3 + 1.14C_2 \\
+\text{s.t.}\quad & A_1 + B_1 = 100 && \text{（第 1 年初）}\\
+& A_2 + C_2 = 1.06A_1 && \text{（第 2 年初：A}_1\text{ 回來了）}\\
+& A_3 = 1.06A_2 + 1.15B_1 && \text{（第 3 年初：A}_2\text{、B}_1\text{ 回來了）}\\
+& B_1 \le 50,\quad C_2 \le 40,\quad \text{所有變數} \ge 0
+\end{aligned}
+$$
+<p>目標只有 \(1.06A_3 + 1.14C_2\)，因為只有這兩筆錢在第 3 年底回來。</p>
+<p>最佳解：\(A_1 = 50,\ B_1 = 50,\ A_2 = 13,\ C_2 = 40,\ A_3 = 71.28\)，第 3 年底 <strong>121.1568 萬元</strong>，最佳解唯一。</p>
+<p>直覺：B 走完三年是 \(1.15 \times 1.06 = 1.219\) 倍，「A 接 C」是 \(1.06 \times 1.14 = 1.2084\) 倍，「A 接 A 接 A」只有 \(1.06^3 \approx 1.191\) 倍。所以先把 B 投滿，再把 C 投滿，剩下的錢都放 A。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+
+<div class="q" id="p4"><p class="qh">練習 4　咖啡豆配方（索引寫法）<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>烘豆廠用三種生豆（巴西、哥倫比亞、衣索比亞）調配兩款咖啡（日常款、精選款）。符號如下，<strong>只能用這些符號</strong>寫出讓利潤最大的 LP：</p>
+<ul>
+<li>集合：生豆 \(I\)，咖啡款 \(K\)</li>
+<li>參數：\(c_i\)：生豆 \(i\) 的成本（元/kg）；\(q_i\)：生豆 \(i\) 的風味分數；\(u_i\)：生豆 \(i\) 本月可買上限（kg）；\(p_k\)：咖啡款 \(k\) 的售價（元/kg）；\(Q_k\)：咖啡款 \(k\) 的最低平均風味分數（以重量加權）；\(m_k\)：咖啡款 \(k\) 的需求上限（kg）</li>
+<li>決策變數：\(y_{ik}\)：生豆 \(i\) 用於咖啡款 \(k\) 的重量（kg）</li>
+</ul>
+<p>寫好之後，代入這組數字，你的模型的最大利潤應該是多少（答案給你對照）：\(c = (200, 300, 450)\)、\(q = (80, 85, 90)\)、\(u = (500, 300, 200)\)；\(p = (400, 600)\)、\(Q = (82, 87)\)、\(m = (600, 300)\)。</p>
+<details><summary>答案</summary><div class="body">
+$$
+\begin{aligned}
+\max\quad & \sum_{k\in K} p_k \sum_{i\in I} y_{ik} - \sum_{i\in I} c_i \sum_{k\in K} y_{ik} \\
+\text{s.t.}\quad & \sum_{k\in K} y_{ik} \le u_i, && \forall i\in I \quad\text{（生豆供應）}\\
+& \sum_{i\in I} y_{ik} \le m_k, && \forall k\in K \quad\text{（需求上限）}\\
+& \sum_{i\in I} (q_i - Q_k)\, y_{ik} \ge 0, && \forall k\in K \quad\text{（平均風味）}\\
+& y_{ik} \ge 0, && \forall i\in I,\ k\in K
+\end{aligned}
+$$
+<p>目標也可以合併寫成 \(\sum_{i}\sum_{k}(p_k - c_i)\,y_{ik}\)。</p>
+<p>代入數字後，最大利潤是 <strong>165000 元</strong>（由 <code>verify/w0_1.py</code> 驗證）。最佳配方<strong>不唯一</strong>，其中一組是：日常款用巴西 420、哥倫比亞 120、衣索比亞 60（kg）；精選款用哥倫比亞 180、衣索比亞 120。你可以檢查：日常款平均風味 \(49200/600 = 82\)，精選款 \(26100/300 = 87\)，都剛好達到下限。</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　多產品多期生產與存貨<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+<p>工廠生產多種產品，規劃 \(n\) 期。每期的需求必須<strong>當期滿足</strong>（不可缺貨、不可延後交貨），多做的可以存到下一期。每期有正常機時，也可以加班，但加班時數有上限。<strong>只能用下列符號</strong>，寫出讓總成本最低的 LP（目標函數與每一條限制式），不可以自行定義新的符號。</p>
+<ul>
+<li>集合：產品 \(I\)；期間 \(T = \{1, 2, \dots, n\}\)</li>
+<li>參數：\(d_{it}\)：產品 \(i\) 在第 \(t\) 期的需求；\(a_i\)：產品 \(i\) 每單位需要的機時；\(R_t\)：第 \(t\) 期正常機時；\(O_t\)：第 \(t\) 期加班機時上限；\(c_{it}\)：產品 \(i\) 在第 \(t\) 期的單位生產成本；\(w\)：每加班 1 小時的成本；\(h_i\)：產品 \(i\) 每單位存放一期的成本；\(S_{i0}\)：產品 \(i\) 的期初存貨；\(F_i\)：第 \(n\) 期期末，產品 \(i\) 至少要留的存貨</li>
+<li>決策變數：\(x_{it}\)：第 \(t\) 期產品 \(i\) 的產量；\(s_{it}\)：第 \(t\) 期期末產品 \(i\) 的存貨；\(o_t\)：第 \(t\) 期使用的加班機時</li>
+</ul>
+<details><summary>答案</summary><div class="body">
+$$
+\begin{aligned}
+\min\quad & \sum_{i\in I}\sum_{t\in T} \left(c_{it}\,x_{it} + h_i\,s_{it}\right) + \sum_{t\in T} w\,o_t \\
+\text{s.t.}\quad & S_{i0} + x_{i1} - d_{i1} = s_{i1}, && \forall i\in I \\
+& s_{i,t-1} + x_{it} - d_{it} = s_{it}, && \forall i\in I,\ t = 2,\dots,n \\
+& \sum_{i\in I} a_i\,x_{it} \le R_t + o_t, && \forall t\in T \\
+& o_t \le O_t, && \forall t\in T \\
+& s_{in} \ge F_i, && \forall i\in I \\
+& x_{it} \ge 0,\ s_{it} \ge 0,\ o_t \ge 0, && \forall i\in I,\ t\in T
+\end{aligned}
+$$
+<p>評分重點：</p>
+<ol>
+<li><strong>第 1 期要分開寫</strong>。決策變數只有 \(s_{i1}, \dots, s_{in}\)，沒有 \(s_{i0}\)；期初存貨是參數 \(S_{i0}\)。寫成「\(s_{i,t-1} + x_{it} - d_{it} = s_{it},\ \forall t\in T\)」等於用了沒定義的符號 \(s_{i0}\)，在「不可自行定義新符號」的題目會被扣分。</li>
+<li>「不可缺貨」不需要另外寫限制式：平衡式加上 \(s_{it} \ge 0\)，就保證每期的需求都被滿足。</li>
+<li>加班是「全廠共用的機時」，所以 \(o_t\) 只有索引 \(t\)，出現在機時限制式的右邊。</li>
+</ol>
+<p>這個模型的寫法已在 <code>verify/w0_1.py</code> 用一個 2 產品 × 3 期的小例子驗證：求解後逐期模擬存貨，結果和平衡式一致。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<p>每個錯誤先自己找出錯在哪，再打開說明。</p>
+
+<div class="mistake"><span class="label">錯誤 1：決策變數沒有單位與期間</span>
+<p>「令 \(x_1\) = 柳橙，\(x_2\) = 蘋果。」</p>
+<details><summary>錯在哪？</summary><div class="body">
+<p>「柳橙」不是一個數量。是公升？公斤？還是比例？是這一批還是每天？變數定義不清楚，後面的係數就沒辦法對齊單位。應該寫成「\(x_o\)：本批柳橙原汁用量（公升）」。考研的建模題，變數定義本身就有分數。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：比例或平均限制沒有線性化，或線性化錯了</span>
+<p>(a) 寫成 \(\dfrac{500x_o + 50x_a + 900x_g}{x_o + x_a + x_g} \ge 440\) 就結束。
+(b) 「芭樂至多占 30%」寫成 \(x_g \le 0.3\)。</p>
+<details><summary>錯在哪？</summary><div class="body">
+<p>(a) 分式不是線性的，要乘開，寫成 \(\sum_j (v_j - 440)\,x_j \ge 0\)。</p>
+<p>(b) 把比例當成數量了：0.3 公升顯然不對。應寫成 \(x_g \le 0.3(x_o + x_a + x_g)\)，總量固定為 100 時就是 \(x_g \le 30\)。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：索引用錯</span>
+<p>\(\displaystyle\sum_{i} a_{ij}\,x_j \le b_i,\ \forall i\)</p>
+<details><summary>錯在哪？</summary><div class="body">
+<p>\(\Sigma\) 的索引和 \(\forall\) 的索引都是 \(i\)，式子沒有意義。資源限制是「對每一種資源 \(i\)，把所有產品 \(j\) 的用量加起來」，正確寫法是 \(\sum_{j} a_{ij}\,x_j \le b_i,\ \forall i\)。檢查方法：式子裡每個索引要嘛在 \(\Sigma\) 下面，要嘛在 \(\forall\) 裡，而且只能在其中一個。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<p>隔一兩天再做，不要看講義。做完再打開答案與詳解。</p>
+
+<div class="q" id="t1"><p class="qh">自測 1</p>
+<p>和半完成例題一樣是 6 個時段、每段 4 小時、循環排班，但每人改成連續上班 12 小時（3 個時段）。用索引寫出時段 \(t\) 的人力限制式，並交代 \(t = 1, 2\) 的情形。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>時段 \(t\) 正在上班的人，是從 \(t\)、\(t-1\)、\(t-2\) 開始上班的人：\(x_{t-2} + x_{t-1} + x_t \ge d_t,\ \forall t\)。</p>
+<p>循環的約定：\(x_0\) 代表 \(x_6\)，\(x_{-1}\) 代表 \(x_5\)。所以時段 1 是 \(x_5 + x_6 + x_1 \ge d_1\)，時段 2 是 \(x_6 + x_1 + x_2 \ge d_2\)。</p>
+<p>最常見的錯法是只寫 \(x_{t-1} + x_t\)，沿用了 8 小時班的寫法。每次都要重新問「時段 \(t\) 有誰正在上班」。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>下列每個情境各違反了 LP 的哪一個假設（比例性、可加性、可分性、確定性）？</p>
+<p>(a) 原料買超過 1000 kg，超過的部分單價打九折。<br>
+(b) 機台只要開機，就要付 5000 元的固定準備費。<br>
+(c) 產品是冷氣，只能整台生產。<br>
+(d) 兩種產品一起生產時共用模具，總工時比分開算的少。<br>
+(e) 下個月的需求量是用去年資料預測的。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>(a) <strong>比例性</strong>：成本不再和購買量成正比。<br>
+(b) <strong>比例性</strong>：做 0 台是 0 元，做 1 台卻要 5000 元加上變動成本，不成正比。W6 會用二元變數處理固定成本。<br>
+(c) <strong>可分性</strong>：變數只能是整數，W6 處理。<br>
+(d) <strong>可加性</strong>：兩個變數之間有交互作用，總工時不等於各自相加。<br>
+(e) <strong>確定性</strong>：參數不是確定值。W4 的敏感度分析可以問「需求變多少，最佳解才會改變」。</p>
+<p>(a) 和 (b) 都是比例性，學生常把 (b) 誤認為可加性。判斷方法：單一變數自己的貢獻已經不成正比，就是比例性；兩個變數之間互相影響，才是可加性。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3</p>
+<p>把下面的模型改寫成索引形式，並寫出你定義的集合與參數。</p>
+$$\begin{aligned}\max\ \ & 3x_1 + 5x_2 + 4x_3 \\ \text{s.t.}\ \ & 2x_1 + x_2 + 3x_3 \le 40 \\ & x_1 + 4x_2 + 2x_3 \le 60 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$
+<details><summary>答案與詳解</summary><div class="body">
+<p>集合 \(J = \{1, 2, 3\}\)（變數）、\(I = \{1, 2\}\)（限制）；參數 \(p = (3, 5, 4)\)；\(a_{11} = 2, a_{12} = 1, a_{13} = 3, a_{21} = 1, a_{22} = 4, a_{23} = 2\)；\(b = (40, 60)\)。</p>
+$$\begin{aligned}\max\ \ & \sum_{j\in J} p_j x_j \\ \text{s.t.}\ \ & \sum_{j\in J} a_{ij}x_j \le b_i,\ \forall i\in I \\ & x_j \ge 0,\ \forall j\in J\end{aligned}$$
+<p>常見錯法：把 \(a_{ij}\) 的兩個索引寫反，寫成 \(a_{ji}\)。慣例是「第一個索引是列（限制式），第二個索引是行（變數）」，和矩陣 \(A\) 的寫法一致。</p>
+</div></details>
+</div>
+
+<h2 style="margin-top:3rem">9. 本週達成判準</h2><div class="criterion">
+<p>能不看講義，把一段 5 行左右的文字描述寫成 LP（含變數定義與單位），並用下一節的圖解法求出最佳解或判斷特殊情況。</p>
+</div>
+<p class="small muted">本節所有數值答案由 <code>verify/w0_1.py</code> 以 scipy.optimize.linprog 驗證。</p>
+
+<div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="../index.html">← 目錄</a><a href="w0-2.html">下一節 W0-2 →</a></nav>
+</main>
+</body>
+</html>
