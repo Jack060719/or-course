@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W6-1 整數規劃建模</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w6-1">
+<nav class="topnav"><a href="w5-2.html">← W5-2</a><a href="../index.html">目錄</a><a href="w6-2.html">W6-2 →</a></nav>
+<h1>W6-1　整數規劃建模</h1>
+<p class="sub">第一部分 LP 主線．第 6 週第 1 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能按照「集合 → 參數 → 變數 → 限制」的順序，寫出整數規劃模型。</li>
+<li>能用 0-1 變數寫<strong>固定成本、二選一（either-or）、如果就（if-then）、至多／至少 k 個</strong>。</li>
+<li>能寫集合覆蓋、集合分割和 TSP 模型，並說明怎麼消除<strong>子迴圈</strong>。</li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>先自己寫答案，再打開核對。</p>
+<div class="q" id="pre1"><p class="qh">回顧 1（W5-2）</p>
+<p>三個工作要從四個人中選三個人來做，每人最多一個工作。用 \(x_{ij} = 1\) 表示人 \(i\) 做工作 \(j\)，寫出兩類限制。</p>
+<details><summary>答案</summary><div class="body">
+<p>每個工作剛好一人：\(\sum_i x_{ij} = 1\)，\(j = 1..3\)。每人最多一個工作：\(\sum_j x_{ij} \le 1\)，\(i = 1..4\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2（W0-1）</p>
+<p>寫模型時，每一條限制都要檢查哪三件事？</p>
+<details><summary>答案</summary><div class="body">
+<p>兩邊單位相同；方向正確（\(\le\) 是上限，\(\ge\) 是至少）；有下標時，寫清楚「對哪些 \(i\)」都成立（\(\forall i\)）。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3（W5-1）</p>
+<p>運輸問題不用規定整數，答案也會是整數。一般的 LP 也是這樣嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>不是。一般的 LP，最佳解常常是小數。所以需要整數時，要自己寫出來。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：要開哪些產品線？</h2>
+<div class="intro"><p>食品廠考慮四種新產品。只要生產某種產品，就要先付一筆<strong>開線費</strong>，不管做多少。每月工時 160 小時。</p>
+<div class="tw"><table class="data"><tr><th>產品</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><th>利潤（千元／百箱）</th><td>5</td><td>3</td><td>5</td><td>9</td></tr><tr><th>開線費（千元）</th><td>70</td><td>30</td><td>60</td><td>20</td></tr><tr><th>工時（小時／百箱）</th><td>4</td><td>1</td><td>3</td><td>3</td></tr><tr><th>需求上限（百箱）</th><td>25</td><td>30</td><td>35</td><td>20</td></tr></table></div>
+<p>還有三個規定：</p>
+<ul><li>最多開 3 條產品線。</li><li>產品 4 用產品 1 的半成品設備，所以<strong>開產品 4，就要開產品 1</strong>（產品 1 可以只開線、不生產）。</li><li>包裝二選一。甲方案：總產量不超過 50 百箱。乙方案：\(2x_1 + x_2 + x_3 + 2x_4 \le 100\)。</li></ul>
+<p>「開或不開」不能用連續變數表示。需要<strong>整數規劃</strong>（integer programming，IP）。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-s1" aria-label="先列好　集合、參數、變數">1</a><a href="#ex-s2" aria-label="目標　利潤減掉開線費">2</a><a href="#ex-s3" aria-label="固定成本　把 x 和 y 連起來">3</a><a href="#ex-s4" aria-label="個數　最多開 3 條線">4</a><a href="#ex-s5" aria-label="如果就　開產品 4，就要開產品 1">5</a><a href="#ex-s6" aria-label="二選一　包裝方案甲或乙">6</a><a href="#ex-s7" aria-label="完成　看答案，檢查合不合規定">7</a></nav>
+<h3>資料</h3><div class="tw"><table class="data"><tr><th>產品</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><th>利潤（千元／百箱）</th><td>5</td><td>3</td><td>5</td><td>9</td></tr><tr><th>開線費（千元）</th><td>70</td><td>30</td><td>60</td><td>20</td></tr><tr><th>工時（小時／百箱）</th><td>4</td><td>1</td><td>3</td><td>3</td></tr><tr><th>需求上限（百箱）</th><td>25</td><td>30</td><td>35</td><td>20</td></tr></table></div><h3>模型</h3><div class="mdl"><div class="mr" data-s="s2"><span>最大利潤</span><span class="m">\(\max \sum_j p_jx_j - \sum_j f_jy_j\)</span></div><div class="mr" data-s="s2"><span>工時</span><span class="m">\(\sum_j a_jx_j \le H\)</span></div><div class="mr" data-s="s3"><span>沒開線就不能做</span><span class="m">\(x_j \le U_jy_j,\ \forall j\)</span></div><div class="mr" data-s="s4"><span>最多 3 條線</span><span class="m">\(\sum_j y_j \le 3\)</span></div><div class="mr" data-s="s5"><span>開 4 就要開 1</span><span class="m">\(y_4 \le y_1\)</span></div><div class="mr" data-s="s6"><span>包裝甲</span><span class="m">\(\sum_j x_j \le 50 + M_1\delta\)</span></div><div class="mr" data-s="s6"><span>包裝乙</span><span class="m">\(2x_1 + x_2 + x_3 + 2x_4 \le 100 + M_2(1-\delta)\)</span></div><div class="mr" data-s="s7"><span>範圍</span><span class="m">\(x_j \ge 0,\ y_j, \delta \in \{0,1\}\)</span></div></div></aside>
+<div class="flow">
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">先列好</span>集合、參數、變數</h3><p class="lead">先用中文說清楚，再寫數學。</p>
+<div class="tw"><table>
+<tr><th>種類</th><th>符號</th><th>意思</th></tr>
+<tr><td>集合</td><td>\(j \in \{1,2,3,4\}\)</td><td>產品</td></tr>
+<tr><td>參數</td><td>\(p_j, f_j, a_j, U_j, H\)</td><td>利潤、開線費、工時、上限、總工時</td></tr>
+<tr><td>變數</td><td>\(x_j \ge 0\)</td><td>產品 \(j\) 的產量（百箱）</td></tr>
+<tr><td>變數</td><td>\(y_j \in \{0, 1\}\)</td><td>1 表示開產品線 \(j\)。只能是 0 或 1，叫 <strong>0-1 變數</strong>，就是 W0 說的二元變數（binary variable）</td></tr></table></div>
+<div class="task"><p class="tl">換你做</p><p>為什麼只有 xⱼ 不夠，還要 yⱼ？</p><div class="opts"><button class="op" data-ok="0" data-h="產量可以是小數。問題在開線費。">因為產量一定要是整數</button><button class="op" data-ok="1" data-h="對。做 1 箱和做 1000 箱，開線費一樣。">因為開線費和產量不成比例</button><button class="op" data-ok="0" data-h="產品數不是原因，看看開線費怎麼算。">因為有四種產品</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(x_j\) 是「多少」，\(y_j\) 是「要不要」。同時有連續和整數變數的模型，叫<strong>混合整數規劃</strong>（mixed integer programming，MIP）。</p></div>
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">目標</span>利潤減掉開線費</h3><p class="lead">有開線，才付開線費。</p>
+<div class="task"><p class="tl">換你做</p><p>代入數字：</p><p class='eq'>max 5x₁ + 3x₂ + 5x₃ + 9x₄ − <input class="in" autocomplete="off" autocapitalize="off" data-a="70" data-h="產品 1 的開線費" style="width:4ch" aria-label="填入答案"> y₁ − 30y₂ − 60y₃ − <input class="in" autocomplete="off" autocapitalize="off" data-a="20" data-h="產品 4 的開線費" style="width:4ch" aria-label="填入答案"> y₄<br>工時：4x₁ + x₂ + 3x₃ + 3x₄ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="160" data-h="每月工時" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>用符號寫：\(\max \sum_j p_jx_j - \sum_j f_jy_j\)。</p></div>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">固定成本</span>把 x 和 y 連起來</h3><p class="lead">沒開線，產量就是 0。</p>
+<p>只寫目標還不夠。電腦會選 \(y_j = 0\)（省開線費），又讓 \(x_j\) 很大。要加限制：</p>
+$$x_j \le U_j\,y_j,\quad \forall j$$
+<div class="task"><p class="tl">換你做</p><p class='eq'>y₁ = 0 時：x₁ ≤ 25 × 0 = <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="25 × 0" style="width:4ch" aria-label="填入答案">，不能生產<br>y₁ = 1 時：x₁ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="25" data-h="25 × 1" style="width:4ch" aria-label="填入答案">，就是原來的需求上限</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>一條限制做兩件事。沒有需求上限時，用一個夠大的數 \(M\) 代替 \(U_j\)，例如工時算出的上限 \(\tfrac{160}4 = 40\)。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">yⱼ = 0 或 1 會打開或關掉這條限制。這種寫法叫大 M 限制。</p><p class="when">M 太小會排除合理的解；M 太大，電腦算得慢，也容易有誤差。盡量用資料算出最小、又一定安全的 M。</p></div></details>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">個數</span>最多開 3 條線</h3><p class="lead">0-1 變數相加，就是個數。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>y₁ + y₂ + y₃ + y₄ <select class="in" data-a="≤" data-h="最多。" aria-label="選擇"><option value="">?</option><option>≤</option><option>≥</option><option>=</option></select> <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="最多 3 條" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>「至少 \(k\) 個」用 \(\ge k\)，「剛好 \(k\) 個」用 \(= k\)。</p></div>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">如果就</span>開產品 4，就要開產品 1</h3><p class="lead">先列出不允許的組合，再寫不等式。</p>
+<p>四種組合中，只有 \(y_4 = 1, y_1 = 0\) 不允許。</p>
+<div class="task"><p class="tl">換你做</p><p>哪一條剛好排除它？</p><p class='eq'><select class="in" data-a="y₄ ≤ y₁" data-h="把 y₄ = 1、y₁ = 0 代進去，只有它要不成立。" aria-label="選擇"><option value="">?</option><option>y₄ ≤ y₁</option><option>y₁ ≤ y₄</option><option>y₁ + y₄ ≤ 1</option></select><br>代入 y₄ = 1、y₁ = 0：1 ≤ 0，<select class="in" data-a="不成立" data-h="1 比 0 大。" aria-label="選擇"><option value="">?</option><option>成立</option><option>不成立</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>其他三種：\(0 \le 0\)、\(0 \le 1\)、\(1 \le 1\)，都成立 ✓。</p><p>寫完邏輯限制，一定要用 0 和 1 代入檢查<strong>每一種組合</strong>。</p></div>
+</section>
+<section class="st" id="ex-s6" data-s="s6">
+<h3><span class="bd">二選一</span>包裝方案甲或乙</h3><p class="lead">用一個開關 δ，放鬆其中一條。</p>
+<p>兩條限制只要遵守一條。設 \(\delta \in \{0, 1\}\)，0 表示用甲，1 表示用乙：</p>
+$$\begin{aligned}x_1 + x_2 + x_3 + x_4 &\le 50 + M_1\delta \\ 2x_1 + x_2 + x_3 + 2x_4 &\le 100 + M_2(1 - \delta)\end{aligned}$$
+<div class="task"><p class="tl">換你做</p><p>\(M\) 要大到讓那條限制沒有作用。用需求上限估計左邊的最大值：</p><p class='eq'>甲的左邊最多 25 + 30 + 35 + 20 = <input class="in" autocomplete="off" autocapitalize="off" data-a="110" data-h="加起來" style="width:4ch" aria-label="填入答案">，所以 M₁ = 110 − 50 = <input class="in" autocomplete="off" autocapitalize="off" data-a="60" data-h="110 − 50" style="width:4ch" aria-label="填入答案"><br>乙的左邊最多 50 + 30 + 35 + 40 = <input class="in" autocomplete="off" autocapitalize="off" data-a="155" data-h="加起來" style="width:4ch" aria-label="填入答案">，所以 M₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="55" data-h="155 − 100" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(\delta = 1\) 時，甲變成 \(\le 110\)，永遠成立，等於沒有限制。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">δ 讓兩條限制中，一條保持原樣，另一條右邊變大。</p><p class="when">如果是「兩條都可以遵守，但至少一條」，這個寫法一樣可用。放鬆的那條，本來就允許剛好也成立。</p></div></details>
+</section>
+<section class="st" id="ex-s7" data-s="s7">
+<h3><span class="bd">完成</span>看答案，檢查合不合規定</h3><p class="lead">模型寫好，交給電腦或分支界限法（下一節）。</p>
+<p>電腦算出：開 1、2、4 號線，產量 \(x = (15, 30, 0, 20)\)，包裝用乙方案。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>工時：4×15 + 30 + 3×20 = <input class="in" autocomplete="off" autocapitalize="off" data-a="150" data-h="60 + 30 + 60" style="width:4ch" aria-label="填入答案"> ≤ 160 ✓<br>乙：2×15 + 30 + 2×20 = <input class="in" autocomplete="off" autocapitalize="off" data-a="100" data-h="30 + 30 + 40" style="width:4ch" aria-label="填入答案"> ≤ 100 ✓<br>利潤：75 + 90 + 180 − 70 − 30 − 20 = <input class="in" autocomplete="off" autocapitalize="off" data-a="225" data-h="345 − 120" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>產品 4 需要產品 1 的線，但它很賺，所以值得付產品 1 的 70。</p><p>如果取消「開 4 就要開 1」，可以少付這筆錢，利潤會更高。加規定只會讓最佳值變差或不變。</p></div>
+<p class="small muted">驗證：<code>verify/w6_1.py</code>（0-1 組合全部窮舉）。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<h3>4.1 寫模型的順序</h3>
+<ol>
+<li><strong>集合和索引</strong>：有哪些東西，用什麼下標。</li>
+<li><strong>參數</strong>：題目給的數字，每個都要有符號和單位。</li>
+<li><strong>變數</strong>：要決定什麼。寫清楚意思和範圍（\(\ge 0\)、整數、0-1）。</li>
+<li><strong>目標</strong>。</li>
+<li><strong>限制</strong>：每條先寫一句中文，再寫數學，並寫出「對哪些下標」。</li>
+</ol>
+
+<h3>4.2 邏輯條件對照表</h3>
+<p>\(y_j = 1\) 表示選第 \(j\) 個。</p>
+<div class="tw"><table><tr><th>中文</th><th>限制</th></tr><tr><td>4 個中最多選 2 個</td><td>\(y_1 + y_2 + y_3 + y_4 \le 2\)</td></tr><tr><td>4 個中至少選 1 個</td><td>\(y_1 + y_2 + y_3 + y_4 \ge 1\)</td></tr><tr><td>4 個中剛好選 2 個</td><td>\(y_1 + y_2 + y_3 + y_4 = 2\)</td></tr><tr><td>1 和 2 不能同時選</td><td>\(y_1 + y_2 \le 1\)</td></tr><tr><td>選 1 就一定要選 2</td><td>\(y_1 \le y_2\)</td></tr><tr><td>1 和 2 要就都選，不然都不選</td><td>\(y_1 = y_2\)</td></tr><tr><td>不選 1，就一定要選 2</td><td>\(y_1 + y_2 \ge 1\)</td></tr><tr><td>要選 3，1 和 2 都必須選</td><td>\(y_3 \le y_1,\ \ y_3 \le y_2\)</td></tr><tr><td>要選 3，1 和 2 至少要選一個</td><td>\(y_3 \le y_1 + y_2\)</td></tr><tr><td>1 和 2 都選時，一定要選 3</td><td>\(y_1 + y_2 \le y_3 + 1\)</td></tr><tr><td>1 或 2 選了任何一個，就要選 3</td><td>\(y_1 \le y_3,\ \ y_2 \le y_3\)</td></tr></table></div>
+<p><strong>不用背</strong>。自己推的方法：列出「不允許的 0-1 組合」，寫一條剛好排除它的不等式，再把每種組合代進去檢查。</p>
+
+<h3>4.3 用 M 的三種寫法</h3>
+<div class="tw"><table>
+<tr><th>情況</th><th>寫法</th></tr>
+<tr><td>固定成本：有做才付</td><td>\(x \le My\)，min 成本時，目標加 \(fy\)；max 利潤時，減 \(fy\)</td></tr>
+<tr><td>最少量：不做，或至少做 \(L\)</td><td>\(Ly \le x \le My\)</td></tr>
+<tr><td>二選一：\(g_1(x) \le b_1\) 或 \(g_2(x) \le b_2\)</td><td>\(g_1(x) \le b_1 + M\delta\)，\(g_2(x) \le b_2 + M(1-\delta)\)</td></tr>
+<tr><td>如果 \(y = 1\)，就要 \(g(x) \le b\)</td><td>\(g(x) \le b + M(1-y)\)</td></tr>
+<tr><td>\(m\) 條中至少遵守 \(k\) 條</td><td>\(g_i(x) \le b_i + M\delta_i\)，\(\sum_i \delta_i = m - k\)</td></tr>
+</table></div>
+<p>\(\ge\) 的限制要放鬆時，方向相反：\(g(x) \ge b - M(1-y)\)。</p>
+<p>「如果 \(g_1(x) &gt; b_1\)，就要 \(g_2(x) \le b_2\)」等於「\(g_1(x) \le b_1\) 或 \(g_2(x) \le b_2\)」，所以可以用二選一。</p>
+
+<h3>4.4 集合覆蓋、分割、包裝</h3>
+<p>\(I\) 是要服務的對象，\(J\) 是可以選的方案，\(a_{ij} = 1\) 表示方案 \(j\) 能服務 \(i\)。</p>
+<div class="tw"><table>
+<tr><th>名稱</th><th>每個 \(i\) 的限制</th><th>例子</th></tr>
+<tr><td>集合<strong>覆蓋</strong>（set covering）</td><td>\(\sum_j a_{ij}y_j \ge 1\)</td><td>每區至少一個消防站</td></tr>
+<tr><td>集合<strong>分割</strong>（set partitioning）</td><td>\(\sum_j a_{ij}y_j = 1\)</td><td>每個航班剛好一組機組員</td></tr>
+<tr><td>集合<strong>包裝</strong>（set packing）</td><td>\(\sum_j a_{ij}y_j \le 1\)</td><td>每個教室時段最多一門課</td></tr>
+</table></div>
+
+<h3>4.5 旅行推銷員問題（TSP）</h3>
+<p><strong>TSP</strong>（traveling salesman problem）：從某城市出發，每個城市剛好去一次，再回到起點，總距離最短。令 \(x_{ij} = 1\) 表示從 \(i\) 直接到 \(j\)：</p>
+$$\begin{aligned}\min\ & \textstyle\sum_{i \ne j} d_{ij}x_{ij} \\ \text{s.t.}\ & \textstyle\sum_{j \ne i} x_{ij} = 1,\ \forall i\quad(\text{每個城市離開一次}) \\ & \textstyle\sum_{i \ne j} x_{ij} = 1,\ \forall j\quad(\text{每個城市到達一次}) \\ & \textstyle\sum_{i, j \in S,\, i \ne j} x_{ij} \le |S| - 1,\ \forall S,\ 2 \le |S| \le n - 1 \\ & x_{ij} \in \{0, 1\}\end{aligned}$$
+<p>前兩組就是指派問題，但答案可能是好幾個分開的小圈，叫<strong>子迴圈</strong>（subtour）。第三組不准任何一小群城市自己繞一圈：\(|S|\) 個城市繞一圈要用 \(|S|\) 條路，所以限制最多 \(|S| - 1\) 條。</p>
+<p><strong>缺點</strong>：\(S\) 的個數大約是 \(2^n\)，太多。實際做法是先不寫，解出來看到子迴圈，再補那一條。</p>
+<p><strong>另一種寫法（MTZ）</strong>：加變數 \(u_i\) 表示城市 \(i\) 是第幾個拜訪的：</p>
+$$u_i - u_j + n\,x_{ij} \le n - 1,\quad i, j = 2, \dots, n,\ i \ne j;\qquad 2 \le u_i \le n$$
+<p>如果 \(x_{ij} = 1\)，就變成 \(u_j \ge u_i + 1\)：順序一定要增加，不經過城市 1 的小圈就不可能出現。只要大約 \(n^2\) 條。</p>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：設站和旅行路線</h2>
+<div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="集合覆蓋　每區寫一條限制">1</a><a href="#se-s2" aria-label="集合覆蓋　用推理找最佳解">2</a><a href="#se-s3" aria-label="TSP　先解指派問題">3</a><a href="#se-s4" aria-label="TSP　加一條子迴圈消除限制">4</a></nav>
+<div class="tb" data-s="s0" hidden><h3>設站問題</h3><p>六個區，六個可以設站的地點。每區至少要有一站能服務。</p><div class="tw "><table><thead><tr><th>區</th><th>可以服務的站</th></tr></thead><tbody><tr><th>1</th><td>1、2、3、4</td></tr><tr><th>2</th><td>1、2、3、4、5</td></tr><tr><th>3</th><td>2、3、5</td></tr><tr><th>4</th><td>4、5</td></tr><tr><th>5</th><td>1、3、5</td></tr><tr><th>6</th><td>1、6</td></tr></tbody></table></div><div class="tw "><table><thead><tr><th>站</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><th>成本</th><td>6</td><td>5</td><td>2</td><td>6</td><td>7</td><td>4</td></tr></tbody></table></div></div><div class="tb" data-s="s2" hidden><h3>TSP：五個城市的距離</h3><div class="tw "><table><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><th>1</th><td>—</td><td>3</td><td>13</td><td>14</td><td>11</td></tr><tr><th>2</th><td>3</td><td>—</td><td>12</td><td>3</td><td>3</td></tr><tr><th>3</th><td>13</td><td>12</td><td>—</td><td>6</td><td>9</td></tr><tr><th>4</th><td>14</td><td>3</td><td>6</td><td>—</td><td>5</td></tr><tr><th>5</th><td>11</td><td>3</td><td>9</td><td>5</td><td>—</td></tr></tbody></table></div></div><div class="tb" data-s="s3" hidden><h3>TSP：五個城市的距離</h3><div class="tw "><table><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><th>1</th><td>—</td><td>3</td><td>13</td><td>14</td><td>11</td></tr><tr><th>2</th><td>3</td><td>—</td><td>12</td><td>3</td><td>3</td></tr><tr><th>3</th><td>13</td><td>12</td><td>—</td><td>6</td><td>9</td></tr><tr><th>4</th><td>14</td><td>3</td><td>6</td><td>—</td><td>5</td></tr><tr><th>5</th><td>11</td><td>3</td><td>9</td><td>5</td><td>—</td></tr></tbody></table></div><figure class="small"><svg viewBox="0 0 300 225" role="img" aria-label="1 和 2 互相來回，3、4、5 自成一圈" style="width:17rem;max-width:100%"><defs><marker id="ar9" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" style="fill:var(--l1)"/></marker></defs><line x1="162.0" y1="42.3" x2="222.7" y2="84.1" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar9)"/><line x1="228.4" y1="75.9" x2="167.7" y2="34.1" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar9)"/><line x1="187.8" y1="185.8" x2="112.2" y2="185.8" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar9)"/><line x1="93.1" y1="172.2" x2="70.2" y2="105.6" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar9)"/><line x1="71.6" y1="104.5" x2="188.2" y2="184.7" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar9)"/><circle cx="150.0" cy="28.0" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="150.0" y="33.0" text-anchor="middle" style="fill:var(--fg);font-size:15px">1</text><circle cx="240.4" cy="90.2" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="240.4" y="95.2" text-anchor="middle" style="fill:var(--fg);font-size:15px">2</text><circle cx="205.8" cy="190.8" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="205.8" y="195.8" text-anchor="middle" style="fill:var(--fg);font-size:15px">3</text><circle cx="94.2" cy="190.8" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="94.2" y="195.8" text-anchor="middle" style="fill:var(--fg);font-size:15px">4</text><circle cx="59.6" cy="90.2" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="59.6" y="95.2" text-anchor="middle" style="fill:var(--fg);font-size:15px">5</text></svg><figcaption>指派解：兩個子迴圈</figcaption></figure></div></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">集合覆蓋</span>每區寫一條限制</h3><p class="lead">yⱼ = 1 表示在 j 設站。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>區 1：y₁ + y₂ + y₃ + y₄ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="至少一站" style="width:4ch" aria-label="填入答案"><br>區 4：<select class="in" data-a="y₄ + y₅ ≥ 1" data-h="可以多於一站。" aria-label="選擇"><option value="">?</option><option>y₄ + y₅ ≥ 1</option><option>y₄ + y₅ = 1</option><option>y₄ + y₅ ≤ 1</option></select><br>區 6：y₁ + y<input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="看表：區 6 可以由 1、6 服務" style="width:2ch" aria-label="填入答案"> ≥ 1<br>目標：min 6y₁ + 5y₂ + <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="站 3 的成本" style="width:4ch" aria-label="填入答案"> y₃ + 6y₄ + 7y₅ + 4y₆</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>其他三區同樣寫法：\(y_1 + y_2 + y_3 + y_4 + y_5 \ge 1\)、\(y_2 + y_3 + y_5 \ge 1\)、\(y_1 + y_3 + y_5 \ge 1\)。</p></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">集合覆蓋</span>用推理找最佳解</h3><p class="lead">先看選擇最少的區。</p>
+<p>區 4 只能靠站 4（6）或站 5（7）。區 6 只能靠站 1（6）或站 6（4）。所以成本至少 \(6 + 4 = 10\)。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>選站 4 和站 6：成本 10，但區 3 和區 5 還沒有服務<br>再加站 3（同時服務區 3、5）：總成本 <input class="in" autocomplete="off" autocapitalize="off" data-a="12" data-h="10 + 2" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>其他選法：站 5 + 站 6 = 11，區 1 沒有服務，最少再加 2，共 13。站 1 + 站 4 = 12，區 3 沒有服務，超過 12。站 1 + 站 5 = 13。所以最佳是站 3、4、6，成本 12。</p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">TSP</span>先解指派問題</h3><p class="lead">距離最短的指派解，不一定是一圈。</p>
+<p>只用「離開一次、到達一次」的限制，最佳解是 1→2→1，3→4→5→3。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>1→2→1：3 + 3 = <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="3 + 3" style="width:4ch" aria-label="填入答案">　3→4→5→3：6 + 5 + 9 = <input class="in" autocomplete="off" autocapitalize="off" data-a="20" data-h="加起來" style="width:4ch" aria-label="填入答案"><br>總距離 <input class="in" autocomplete="off" autocapitalize="off" data-a="26" data-h="6 + 20" style="width:4ch" aria-label="填入答案">，這是一個合格的旅程嗎？<select class="in" data-a="不是" data-h="分成兩圈了。" aria-label="選擇"><option value="">?</option><option>是</option><option>不是</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>它不是 TSP 的可行解。但它是比較寬鬆的問題的最佳值，所以 TSP 的最短距離一定 \(\ge 26\)。</p></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">TSP</span>加一條子迴圈消除限制</h3><p class="lead">S = {1, 2}。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>x₁₂ + x₂₁ ≤ |S| − 1 = <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="2 − 1" style="width:4ch" aria-label="填入答案"></p><p>對 \(S = \{3, 4, 5\}\)，左邊有幾項？右邊是多少？</p><p class='eq'>左邊 <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="3 個城市，有方向的路 3 × 2 條" style="width:4ch" aria-label="填入答案"> 項，≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="3 − 1" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>這兩條的效果其實一樣：1、2 不自成一圈，就一定有路連到 3、4、5，反過來也是。補完再解，如果還有子迴圈就繼續補。</p><figure class="small"><svg viewBox="0 0 300 225" role="img" aria-label="五個城市連成一圈" style="width:17rem;max-width:100%"><defs><marker id="ar19" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" style="fill:var(--l1)"/></marker></defs><line x1="162.0" y1="42.3" x2="222.7" y2="84.1" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar19)"/><line x1="222.4" y1="85.2" x2="77.6" y2="85.2" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar19)"/><line x1="60.8" y1="108.8" x2="83.6" y2="175.4" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar19)"/><line x1="112.2" y1="195.8" x2="187.8" y2="195.8" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar19)"/><line x1="204.7" y1="172.2" x2="160.6" y2="43.4" style="stroke:var(--l1);stroke-width:2.2" marker-end="url(#ar19)"/><circle cx="150.0" cy="28.0" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="150.0" y="33.0" text-anchor="middle" style="fill:var(--fg);font-size:15px">1</text><circle cx="240.4" cy="90.2" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="240.4" y="95.2" text-anchor="middle" style="fill:var(--fg);font-size:15px">2</text><circle cx="205.8" cy="190.8" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="205.8" y="195.8" text-anchor="middle" style="fill:var(--fg);font-size:15px">3</text><circle cx="94.2" cy="190.8" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="94.2" y="195.8" text-anchor="middle" style="fill:var(--fg);font-size:15px">4</text><circle cx="59.6" cy="90.2" r="15" style="fill:var(--soft);stroke:var(--fg);stroke-width:1.5"/><text x="59.6" y="95.2" text-anchor="middle" style="fill:var(--fg);font-size:15px">5</text></svg><figcaption>TSP 最佳解：1→2→5→4→3→1</figcaption></figure><p>最後的最短旅程是 \(3 + 3 + 5 + 6 + 13 = 30\)。</p></div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做。</p>
+<div class="q" id="p1"><p class="qh">練習 1　翻譯邏輯條件<span class="tag">易</span></p>
+<p>\(y_A, y_B, y_C, y_D\) 是 0-1 變數，1 表示做那個計畫。把每句寫成線性限制：</p><ol><li>A、B、C、D 中最多做 3 個。</li><li>做 B 就不能做 D。</li><li>做 C 之前，必須先做 A。</li><li>A 和 B 都不做時，就要做 D。</li><li>做 A，就要從 C、D 中剛好選一個做；不做 A 時沒有規定。</li></ol>
+<details><summary>答案</summary><div class="body">
+<ol><li>\(y_A + y_B + y_C + y_D \le 3\)</li><li>\(y_B + y_D \le 1\)</li><li>\(y_C \le y_A\)</li><li>\(y_A + y_B + y_D \ge 1\)</li><li>\(y_C + y_D \ge y_A,\ \ y_A + y_C + y_D \le 2\)</li></ol><p>第 5 句的檢查：\(y_A = 1\) 時，變成 \(y_C + y_D \ge 1\) 和 \(y_C + y_D \le 1\)，剛好一個。\(y_A = 0\) 時，變成 \(\ge 0\) 和 \(\le 2\)，沒有限制 ✓。</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2　設施選址<span class="tag">中</span></p>
+<p>\(I\) 是客戶的集合，\(J\) 是可以蓋倉庫的地點。客戶 \(i\) 的需求是 \(d_i\)。在 \(j\) 蓋倉庫要付 \(f_j\)，容量是 \(K_j\)。從 \(j\) 送到 \(i\) 的單位運費是 \(c_{ij}\)。一個客戶可以由好幾個倉庫供貨。最多蓋 \(p\) 個倉庫。寫出總成本最小的模型。</p>
+<details><summary>答案</summary><div class="body">
+<p>變數：\(y_j = 1\) 表示在 \(j\) 蓋倉庫；\(x_{ij} \ge 0\) 是從 \(j\) 送到 \(i\) 的量。</p>$$\begin{aligned}\min\ \ & \sum_{j \in J} f_jy_j + \sum_{i \in I}\sum_{j \in J} c_{ij}x_{ij} \\ \text{s.t.}\ \ & \sum_{j \in J} x_{ij} = d_i, && \forall i \in I && (\text{需求}) \\ & \sum_{i \in I} x_{ij} \le K_jy_j, && \forall j \in J && (\text{沒蓋就不能送}) \\ & \sum_{j \in J} y_j \le p && && (\text{最多 }p\text{ 個}) \\ & x_{ij} \ge 0,\ y_j \in \{0, 1\}\end{aligned}$$<p>容量限制同時負責「沒蓋就不能送」，不用另外寫 M。需求寫成 \(\ge d_i\) 也可以。</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　集合覆蓋<span class="tag">中</span></p>
+<p>六個區、六個可以設站的地點，每區至少要有一站能服務。</p><div class="tw "><table><thead><tr><th>區</th><th>可以服務的站</th></tr></thead><tbody><tr><th>1</th><td>1、2、3</td></tr><tr><th>2</th><td>2、3</td></tr><tr><th>3</th><td>1、3、4</td></tr><tr><th>4</th><td>2、4、6</td></tr><tr><th>5</th><td>5、6</td></tr><tr><th>6</th><td>1、6</td></tr></tbody></table></div><div class="tw "><table><thead><tr><th>站</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody><tr><th>成本</th><td>3</td><td>2</td><td>7</td><td>5</td><td>7</td><td>6</td></tr></tbody></table></div><p>(a) 寫出模型。(b) 用推理找出最佳解。(c) 如果改成「每區剛好一站」，這個解還可行嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a)</p>$$\begin{aligned}\min\ \ & 3y_1 + 2y_2 + 7y_3 + 5y_4 + 7y_5 + 6y_6 \\ \text{s.t.}\ \ & y_1 + y_2 + y_3 \ge 1 \\ & y_2 + y_3 \ge 1 \\ & y_1 + y_3 + y_4 \ge 1 \\ & y_2 + y_4 + y_6 \ge 1 \\ & y_5 + y_6 \ge 1 \\ & y_1 + y_6 \ge 1 \\ & y_j \in \{0, 1\},\quad j = 1..6\end{aligned}$$<p>(b) 區 2 要站 2（2）或站 3（7）；區 5 要站 5（7）或站 6（6）。</p><ul><li>站 2 + 站 6 = 8，還缺區 3，最便宜加站 1：共 11。全部滿足 ✓。</li><li>站 2 + 站 5 = 9，還缺區 3，至少再加 3，共 12 以上。</li><li>用站 3：至少 \(7 + 6 = 13\)。</li></ul><p>所以最佳是站 1、2、6，成本 11。</p><p>(c) 不可行。區 1 有站 1 和站 2，共兩站。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+<div class="q" id="p4"><p class="qh">練習 4　最少量、二選一、如果就<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>工廠生產 3 種產品，\(x_j\) 是產量，每種最多 100。寫出下面三個條件的限制，並給出 \(M\) 的值：</p><ol><li>產品 1 不做，不然至少要做 20。</li><li>\(x_1 + 2x_2 \le 120\) 和 \(3x_2 + x_3 \le 150\)，至少要遵守一條。</li><li>如果 \(x_3 &gt; 40\)，就要 \(x_1 \le 30\)。</li></ol>
+<details><summary>答案</summary><div class="body">
+<p>設 \(y, \delta, \gamma \in \{0, 1\}\)。</p><p>1. \(20y \le x_1 \le 100y\)。</p><p>2. 左邊最大值是 300 和 400，所以：</p>$$x_1 + 2x_2 \le 120 + 180\delta,\qquad 3x_2 + x_3 \le 150 + 250(1 - \delta)$$<p>3. 等於「\(x_3 \le 40\) 或 \(x_1 \le 30\)」：</p>$$x_3 \le 40 + 60\gamma,\qquad x_1 \le 30 + 70(1 - \gamma)$$<p>檢查：\(x_3 &gt; 40\) 時，第一條逼 \(\gamma = 1\)，第二條就變成 \(x_1 \le 30\) ✓。更大的 \(M\) 也對，這裡用的是最小的。</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　單機排程<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+<p>一台機器要做 \(n\) 個工作，一次只能做一個，中間不能中斷。工作 \(j\) 需要 \(p_j\) 小時，權重是 \(w_j \ge 0\)，所有工作從時間 0 起就可以開始。用 \(C_j\) 表示工作 \(j\) 的完成時間。</p><p>(a) 寫出「加權完成時間總和最小」的 MIP。<br>(b) 說明你的 \(M\) 為什麼夠大。<br>(c) 加入兩個條件：工作 1 必須在工作 2 之前完成；如果工作 3 在工作 4 之前，工作 5 就要在工作 4 之後。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 對每一對 \(i &lt; j\)，設 \(y_{ij} = 1\) 表示 \(i\) 在 \(j\) 之前。兩個工作不能重疊，是「二選一」：</p>$$\begin{aligned}\min\ \ & \sum_{j=1}^{n} w_jC_j \\ \text{s.t.}\ \ & C_j \ge C_i + p_j - M(1 - y_{ij}), && \forall i &lt; j \\ & C_i \ge C_j + p_i - My_{ij}, && \forall i &lt; j \\ & C_j \ge p_j, && \forall j \\ & y_{ij} \in \{0, 1\}, && \forall i &lt; j\end{aligned}$$<p>(b) 取 \(M = \sum_k p_k\)。權重都 \(\ge 0\)，把空等的時間去掉，成本不會變大。所以一定有一個不空等的最佳解，它的 \(C_i \le M\)，只要這種排程沒有被排除就夠了。\(y_{ij} = 0\) 時，放鬆的那條是 \(C_j \ge C_i + p_j - M\)，因為 \(C_i - M \le 0\)，右邊 \(\le p_j\)，而 \(C_j \ge p_j\) 本來就成立，所以沒有作用。\(y_{ij} = 1\) 時，另一條同理。</p><p>(c) \(y_{12} = 1\)。第二個條件：\(y_{34} = 1 \Rightarrow y_{45} = 1\)，寫成 \(y_{34} \le y_{45}\)。</p><p>評分重點：兩條不重疊限制的 M 要放對邊；要寫 \(C_j \ge p_j\)；下標範圍是 \(i &lt; j\)；(c) 要用已經定義的 \(y\)。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：目標有開線費，但沒有把 x 和 y 連起來</span>
+<p>\(\max \sum p_jx_j - \sum f_jy_j\)，限制只有工時和 \(\sum y_j \le 3\)。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>電腦會讓 \(y_j = 0\)，同時 \(x_j &gt; 0\)，不付錢就生產。一定要有 \(x_j \le M_jy_j\)。寫完固定成本，馬上檢查有沒有這一條。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：「如果就」的方向寫反</span>
+<p>「開產品 4 就要開產品 1」寫成 \(y_1 \le y_4\)。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>這是「開 1 就要開 4」。用不允許的組合檢查：\(y_4 = 1, y_1 = 0\) 代入 \(y_1 \le y_4\)，\(0 \le 1\) 成立，沒有排除掉，所以寫錯。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：二選一時，兩條用同一個 δ 放鬆</span>
+<p>\(g_1(x) \le b_1 + M\delta\)，\(g_2(x) \le b_2 + M\delta\)。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>\(\delta = 1\) 時兩條都放鬆，等於沒有限制；\(\delta = 0\) 時兩條都要遵守。應該一條用 \(\delta\)，另一條用 \(1 - \delta\)。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1　本週判準題（建模部分）</p>
+<p>計時 12 分鐘。業者考慮在五個夜市擺攤。攤位 \(j\) 每賣一箱賺 \(p_j\)（百元），租金 \(f_j\)（百元），最多賣 \(U_j\) 箱。總共只有 80 箱貨。</p><div class="tw "><table><thead><tr><th>攤位</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><th>利潤／箱</th><td>6</td><td>8</td><td>7</td><td>5</td><td>9</td></tr><tr><th>租金</th><td>50</td><td>90</td><td>60</td><td>40</td><td>100</td></tr><tr><th>上限（箱）</th><td>30</td><td>30</td><td>25</td><td>40</td><td>20</td></tr></tbody></table></div><p>規定：(i) 攤位 1 和 2 最多擺一個；(ii) 要擺攤位 5，攤位 2 和 3 至少要擺一個；(iii) 如果攤位 3 和 4 都擺，就不能擺攤位 1。寫出利潤最大的 MIP。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>\(y_j = 1\) 表示在 \(j\) 擺攤；\(x_j \ge 0\) 是賣出的箱數。</p>$$\begin{aligned}\max\ \ & 6x_1 + 8x_2 + 7x_3 + 5x_4 + 9x_5 - 50y_1 - 90y_2 - 60y_3 - 40y_4 - 100y_5 \\ \text{s.t.}\ \ & x_1 + x_2 + x_3 + x_4 + x_5 \le 80 \\ & x_1 \le 30y_1,\ x_2 \le 30y_2,\ x_3 \le 25y_3,\ x_4 \le 40y_4,\ x_5 \le 20y_5 \\ & y_1 + y_2 \le 1 && (\text{i}) \\ & y_5 \le y_2 + y_3 && (\text{ii}) \\ & y_1 + y_3 + y_4 \le 2 && (\text{iii}) \\ & x_j \ge 0,\ y_j \in \{0, 1\}\end{aligned}$$<p>箱數要是整數的話，再加 \(x_j\) 是整數。</p><p>常見錯法：(iii) 寫成 \(y_3 + y_4 \le y_1\)。檢查：不允許的組合只有 \((y_1, y_3, y_4) = (1, 1, 1)\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>判斷對錯，錯的要說明。（\(y\) 都是 0-1 變數）</p><p>(a) \(y_1 + y_2 \le 1\) 表示兩個一定要選一個。<br>(b) \(x \le My\) 裡，\(M\) 越大越好。<br>(c) \(y_1 = y_2y_3\) 可以換成 \(y_1 \le y_2\)、\(y_1 \le y_3\)、\(y_1 \ge y_2 + y_3 - 1\)。<br>(d) 集合分割問題的可行解，一定是對應的集合覆蓋問題的可行解。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。是最多一個，可以都不選。<br>(b) <strong>錯</strong>。夠大就好，太大會讓計算變慢、不準。<br>(c) <strong>對</strong>。\(y_2 = y_3 = 1\) 時，三條逼出 \(y_1 = 1\)；其他情況，前兩條逼出 \(y_1 = 0\)。<br>(d) <strong>對</strong>。剛好 1，一定 \(\ge 1\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3　TSP</p>
+<p>六個城市的 TSP，只用「離開一次、到達一次」解出來的結果是 1→4→1、2→6→3→5→2。</p><p>(a) 寫出一條可以排除這個解的限制。(b) 這條限制會不會排除任何合格的旅程？為什麼？(c) 解出的總距離，和 TSP 的最短距離，哪個大？</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>(a) \(S = \{1, 4\}\)：\(x_{14} + x_{41} \le 1\)。寫 \(S = \{2, 3, 5, 6\}\)，裡面所有 \(x_{ij}\) 的和 \(\le 3\)，也對，效果一樣。</p><p>(b) 不會。合格的旅程要經過 6 個城市才回到起點，不可能同時走 1→4 和 4→1。</p><p>(c) 解出的比較小，或相等。它的限制比較少，是比較寬鬆的問題，min 的最佳值只會更小或一樣。</p>
+</div></details>
+</div>
+
+<p>下一節：模型寫好了，手算怎麼解？<a href="w6-2.html">到 W6-2 →</a></p>
+<div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w5-2.html">← W5-2</a><a href="../index.html">目錄</a><a href="w6-2.html">W6-2 →</a></nav>
+</main>
+</body>
+</html>

@@ -193,3 +193,5 @@ pre.code { background: var(--soft); border-radius: 8px; padding: .8rem 1rem; ove
 .tp td .tc { right: .2rem; } .tp td .pm { left: .15rem; }
 .tp input.in { min-height: 1.65rem; padding: 0 .1rem; }
 @media (max-width: 480px) { .tp { font-size: .84rem; } .tp td { min-width: 2.1rem; } .tp td.sm, .tp th { padding: .25rem .18rem; } }
+
+.bbt { margin: .8rem 0; } .bbt svg { height: auto; }
