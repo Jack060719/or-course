@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W2-2 修正單形法、由單形表反推模型</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w2-2">
+<nav class="topnav"><a href="w2-1.html">← W2-1</a><a href="../index.html">目錄</a></nav>
+<h1>W2-2　修正單形法、由單形表反推模型</h1>
+<p class="sub">第一部分 LP 主線．第 2 週第 2 節（iPad 週，只用紙筆）．課內 50 分鐘做到「獨立練習」第 3 題，其餘獨立練習、自測和本週混合題當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a><a href="#mix">混合</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能說明<strong>修正單形法</strong>（revised simplex method）每一圈只算哪些東西、省在哪裡，並手算 2 條限制式的題目。</li>
+<li>能由<strong>最終單形表反推</strong>原本的 LP 模型，並判斷它的狀態。</li>
+</ol>
+<p>第 2 項是中央考過的題型。這一節一樣只要紙和筆。</p>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>先自己寫答案，再打開核對。</p>
+<div class="q" id="pre1"><p class="qh">回顧 1（W2-1）</p>
+<p>基底矩陣是 \(B\)。寫出表上這三樣東西的公式：(a) 第 \(j\) 欄（限制列），(b) RHS，(c) 目標列第 \(j\) 欄。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(B^{-1}A_j\)。(b) \(B^{-1}b\)。(c) \(y^{\mathsf T}A_j - c_j\)，其中 \(y^{\mathsf T} = c_B^{\mathsf T}B^{-1}\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2（W2-1）</p>
+<p>限制式都是 \(\le\) 時，\(B^{-1}\) 在單形表的哪裡？為什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>在鬆弛變數那幾欄（限制列）。它們原本是單位矩陣，左乘 \(B^{-1}\) 之後就是 \(B^{-1}\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3（W1-2）</p>
+<p>從一張 max 的最終表，怎麼看出有多重最適解？</p>
+<details><summary>答案</summary><div class="body">
+<p>目標列都 \(\ge 0\)，而且有<strong>非基變數</strong>的目標列是 0，讓它進入可以走到另一個點。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：只算需要的那一欄</h2>
+<div class="intro"><p>單形表每一圈都更新<strong>整張表</strong>。但是選進入變數只看目標列，選離開變數只看<strong>一欄</strong>和 RHS。其他欄算了卻沒用到。</p>
+<p>修正單形法只留下 \(B^{-1}\) 和 RHS，需要哪一欄，再用 \(B^{-1}A_j\) 算出來。</p>
+<div class="map three"><div><b>1. 定價</b><span>用 yᵀ 找誰進入</span><i>yᵀAⱼ − cⱼ</i></div><div><b>2. 比值</b><span>只算進入的那一欄</span><i>B⁻¹Aⱼ</i></div><div><b>3. 更新</b><span>只對小表做樞軸運算</span><i>新的 B⁻¹</i></div></div></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-s1" aria-label="開始　只記一張小表">1</a><a href="#ex-s2" aria-label="第 1 圈　定價、比值、更新">2</a><a href="#ex-s3" aria-label="第 2 圈　定價：用新的 yᵀ">3</a><a href="#ex-s4" aria-label="第 2 圈　比值：只算一欄">4</a><a href="#ex-s5" aria-label="第 2 圈　更新小表">5</a><a href="#ex-s6" aria-label="第 3 圈　定價，停">6</a><a href="#ex-s7" aria-label="反過來　由最終表推回 B">7</a><a href="#ex-s8" aria-label="反過來　A 和 b：左乘 B">8</a><a href="#ex-s9" aria-label="反過來　c：從目標列加回去">9</a></nav>
+<h3>題目</h3>$$\begin{aligned}\max\ \ & z = 8x_1+5x_2+7x_3+3x_4 \\ \text{s.t.}\ \ & x_1+x_2+2x_3+2x_4 \le 23 \\ & x_1+3x_2+x_4 \le 11 \\ & x_1, x_2, x_3, x_4 \ge 0\end{aligned}$$<div class="tb" data-s="s1" hidden><div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><caption>小表：開始</caption><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>0</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>0</td><td>23</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div></div><div class="tb" data-s="s2" hidden><div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><caption>小表：第 1 圈後</caption><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>8</td><td>88</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>−1</td><td>12</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div></div><div class="tb" data-s="s5" hidden><div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><caption>小表：第 2 圈後</caption><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>7/2</td><td>9/2</td><td>130</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>1/2</td><td>−1/2</td><td>6</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div></div><div class="tb" data-s="s7" hidden><div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><caption>完整的最終表</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="x4"><i>x</i><sub>4</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>12</td><td>0</td><td>17/2</td><td>7/2</td><td>9/2</td><td>130</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>0</td><td>−1</td><td>1</td><td>1/2</td><td>1/2</td><td>−1/2</td><td>6</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>3</td><td>0</td><td>1</td><td>0</td><td>1</td><td>11</td></tr></tbody></table></div></div></aside>
+<div class="flow">
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">開始</span>只記一張小表</h3><p class="lead">鬆弛變數的欄（就是 B⁻¹）、RHS，還有目標列的 yᵀ 和 z。</p>
+<p>一開始基變數是 \(s_1, s_2\)，\(B = I\)，\(y^{\mathsf T} = (0, 0)\)。</p>
+<div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>0</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>0</td><td>23</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div>
+<p>\(x_1\) 到 \(x_4\) 的欄都不寫進表裡，只留在題目上，要用才去查：</p>
+$$A_{x_1} = \begin{bmatrix}1\\1\end{bmatrix},\ A_{x_2} = \begin{bmatrix}1\\3\end{bmatrix},\ A_{x_3} = \begin{bmatrix}2\\0\end{bmatrix},\ A_{x_4} = \begin{bmatrix}2\\1\end{bmatrix}$$
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">第 1 圈</span>定價、比值、更新</h3><p class="lead">三件事做完，就是一次樞軸運算。</p>
+<p class="demo">這一圈先看我做。</p>
+<div class="work"><h4>定價（pricing）</h4><p>\(y^{\mathsf T} = (0, 0)\)，所以目標列就是 \(-c_j\)：\(-8, -5, -7, -3\)。最負的是 \(x_1\)，進入。</p>
+<h4>比值</h4><p>\(B^{-1}A_{x_1} = (1, 1)^{\mathsf T}\)。比值 \(23 \div 1 = 23\)、\(11 \div 1 = 11\)。\(s_2\) 離開。</p>
+<h4>更新</h4><p>把 \(x_1\) 這一欄暫時放到小表旁邊，做樞軸運算，做完就丟掉：</p><div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><thead><tr><th>基變數</th><th data-n="x1" class=pc><i>x</i><sub>1</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td class="pc">−8</td><td>0</td><td>0</td><td>0</td><td></td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td class="pc">1</td><td>1</td><td>0</td><td>23</td><td class="rt">23</td></tr><tr data-b="s2" class=pr><th><i>s</i><sub>2</sub></th><td class="pv">1</td><td>0</td><td>1</td><td>11</td><td class="rt">11</td></tr></tbody></table></div></div>
+<div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><caption>新的小表</caption><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>8</td><td>88</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>−1</td><td>12</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div>
+<p>讀表：\(B^{-1} = \left[\begin{array}{rr}1 & -1 \\ 0 & 1\end{array}\right]\)，\(y^{\mathsf T} = (0, 8)\)，\(z = 88\)。</p>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">第 2 圈</span>定價：用新的 yᵀ</h3><p class="lead">yᵀAⱼ − cⱼ，每個非基變數算一次。</p>
+<div class="task"><p class="tl">換你做</p><p>\(y^{\mathsf T} = (0, 8)\)：</p><p class='eq'>x₂：0×1 + 8×3 − 5 = <input class="in" autocomplete="off" autocapitalize="off" data-a="19" data-h="24 − 5" style="width:4ch" aria-label="填入答案"><br>x₃：0×2 + 8×0 − 7 = <input class="in" autocomplete="off" autocapitalize="off" data-a="-7" data-h="0 − 7" style="width:4ch" aria-label="填入答案"><br>x₄：0×2 + 8×1 − 3 = <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="8 − 3" style="width:4ch" aria-label="填入答案"><br>進入：<select class="in" data-a="x₃" data-h="選最負的那一個。" aria-label="選擇"><option value="">?</option><option>x₂</option><option>x₃</option><option>x₄</option><option>s₂</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(s_2\) 的目標列是 \(y_2 = 8\)，直接從小表讀。基變數 \(x_1\) 一定是 0，可以用來檢查：\(0 \times 1 + 8 \times 1 - 8 = 0\)。✓</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">yᵀ 只要從小表讀。cⱼ 和 Aⱼ 都來自原題，不會被改動，所以誤差比較不會累積。</p><p class="when">變數非常多時，不一定要全部算完。找到一個負的就可以進入，只是可能不是最負的那個。停下來之前則必須全部檢查。</p></div></details>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">第 2 圈</span>比值：只算一欄</h3><p class="lead">x₃ 的欄要用現在的 B⁻¹ 算。</p>
+<div class="task"><p class="tl">換你做</p><p>\(B^{-1}A_{x_3} = \begin{bmatrix}1 & -1\\0 & 1\end{bmatrix}\begin{bmatrix}2\\0\end{bmatrix}\)：</p><p class='eq'>s₁ 列：<input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="1×2 + (−1)×0" style="width:4ch" aria-label="填入答案">　x₁ 列：<input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="0×2 + 1×0" style="width:4ch" aria-label="填入答案"><br>s₁ 列比值：<input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="12 ÷ 2" style="width:4ch" aria-label="填入答案">　離開：<select class="in" data-a="s₁" data-h="x₁ 列的係數是 0，不參加比值。" aria-label="選擇"><option value="">?</option><option>s₁</option><option>x₁</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(x_1\) 列的係數是 0，\(x_3\) 增加時 \(x_1\) 不受影響。</p></div>
+<details class="fold th"><summary>先想一下：為什麼不能直接拿題目裡 x₃ 的欄 (2, 0) 去算比值？</summary><div class="body"><p>題目裡的欄對應一開始的基變數。現在的基變數是 \(s_1, x_1\)，要先左乘 \(B^{-1}\)。這一題剛好算出來一樣，是巧合：\(x_4\) 的欄就會從 \((2, 1)\) 變成 \((1, 1)\)。</p></div></details>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">第 2 圈</span>更新小表</h3><p class="lead">只有 3 欄要算。</p>
+<div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><thead><tr><th>基變數</th><th data-n="x3" class=pc><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td class="pc">−7</td><td>0</td><td>8</td><td>88</td><td></td></tr><tr data-b="s1" class=pr><th><i>s</i><sub>1</sub></th><td class="pv">2</td><td>1</td><td>−1</td><td>12</td><td class="rt">6</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td class="pc">0</td><td>0</td><td>1</td><td>11</td><td class="rt">—</td></tr></tbody></table></div>
+<p>\(s_1\) 列除以 2，再加 7 倍到目標列。\(x_1\) 列的係數是 0，不動。</p>
+<div class="task"><p class="tl">換你做</p><div class="tw sxw "><table class="sx" data-lp="v1" data-mode=""><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="7/2" data-h="0 + 7 × 1/2" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="9/2" data-h="8 + 7 × (−1/2)" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="130" data-h="88 + 7 × 6" style="width:4ch" aria-label="填入答案"></td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1/2" data-h="1 ÷ 2" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-1/2" data-h="−1 ÷ 2" style="width:4ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="12 ÷ 2" style="width:4ch" aria-label="填入答案"></td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+</section>
+<section class="st" id="ex-s6" data-s="s6">
+<h3><span class="bd">第 3 圈</span>定價，停</h3><p class="lead">每個非基變數都檢查過，才能停。</p>
+<div class="task"><p class="tl">換你做</p><p>\(y^{\mathsf T} = (\tfrac72, \tfrac92)\)：</p><p class='eq'>x₂：7/2 × 1 + 9/2 × 3 − 5 = <input class="in" autocomplete="off" autocapitalize="off" data-a="12" data-h="17 − 5" style="width:4ch" aria-label="填入答案"><br>x₄：7/2 × 2 + 9/2 × 1 − 3 = <input class="in" autocomplete="off" autocapitalize="off" data-a="17/2" data-h="7 + 9/2 − 3" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>都不是負的，\(s_1, s_2\) 的 \(\tfrac72, \tfrac92\) 也不是，所以停。最佳解 \((11, 0, 6, 0)\)，\(z = 130\)，唯一。</p><p>代回：\(11 + 12 = 23\)、\(11 = 11\)，\(8 \times 11 + 7 \times 6 = 130\)。✓</p></div>
+</section>
+<section class="st" id="ex-s7" data-s="s7">
+<h3><span class="bd">反過來</span>由最終表推回 B</h3><p class="lead">換一個問題：只給完整的最終表，原題是什麼？</p>
+<p>假設題目弄丟了，只剩左邊這張表，而且知道兩條限制式都是 \(\le\)。</p>
+<p>\(s_1, s_2\) 兩欄是 \(B^{-1}\)。再求一次反矩陣，就回到 \(B\)：</p>
+<div class="task"><p class="tl">換你做</p><p>\(B^{-1} = \begin{bmatrix}\tfrac12 & -\tfrac12\\0 & 1\end{bmatrix}\)，它的反矩陣 \(B\)（欄的順序是 \(x_3, x_1\)）：</p><table class="mx"><tbody><tr><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="2×2 公式：行列式是 1/2，主對角線交換、另外兩格變號，再乘 2。" style="width:3.2ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="2×2 公式：行列式是 1/2，主對角線交換、另外兩格變號，再乘 2。" style="width:3.2ch" aria-label="填入答案"></td></tr><tr><td><input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="2×2 公式：行列式是 1/2，主對角線交換、另外兩格變號，再乘 2。" style="width:3.2ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="2×2 公式：行列式是 1/2，主對角線交換、另外兩格變號，再乘 2。" style="width:3.2ch" aria-label="填入答案"></td></tr></tbody></table><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>第 1 欄 \((2, 0)\) 是 \(x_3\) 原本的欄，第 2 欄 \((1, 1)\) 是 \(x_1\) 原本的欄。</p></div>
+</section>
+<section class="st" id="ex-s8" data-s="s8">
+<h3><span class="bd">反過來</span>A 和 b：左乘 B</h3><p class="lead">表上的欄 = B⁻¹Aⱼ，所以 Aⱼ = B ×（表上的欄）。</p>
+<div class="task"><p class="tl">換你做</p><p>表上 \(x_4\) 的欄是 \((\tfrac12, 1)\)，RHS 是 \((6, 11)\)。</p><p class='eq'>x₄ 原本的欄：( <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="2 × 1/2 + 1 × 1" style="width:4ch" aria-label="填入答案"> , <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="0 × 1/2 + 1 × 1" style="width:4ch" aria-label="填入答案"> )<br>b = ( <input class="in" autocomplete="off" autocapitalize="off" data-a="23" data-h="2 × 6 + 1 × 11" style="width:4ch" aria-label="填入答案"> , <input class="in" autocomplete="off" autocapitalize="off" data-a="11" data-h="0 × 6 + 1 × 11" style="width:4ch" aria-label="填入答案"> )</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(x_2\) 也一樣：\((2 \times (-1) + 3,\ 3) = (1, 3)\)。兩條限制式就都回來了。</p></div>
+</section>
+<section class="st" id="ex-s9" data-s="s9">
+<h3><span class="bd">反過來</span>c：從目標列加回去</h3><p class="lead">目標列 = yᵀAⱼ − cⱼ，所以 cⱼ = yᵀAⱼ −（目標列）。</p>
+<div class="task"><p class="tl">換你做</p><p>\(y^{\mathsf T}\) 就是 \(s_1, s_2\) 的目標列 \((\tfrac72, \tfrac92)\)。</p><p class='eq'>c₁ = 7/2 × 1 + 9/2 × 1 − 0 = <input class="in" autocomplete="off" autocapitalize="off" data-a="8" data-h="x₁ 是基變數，目標列是 0。" style="width:4ch" aria-label="填入答案"><br>c₂ = 7/2 × 1 + 9/2 × 3 − 12 = <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="17 − 12" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>同理 \(c_3 = 7\)，\(c_4 = 11.5 - 8.5 = 3\)。原題完全找回來了。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">每個公式都只是把 W2-1 的公式移項。</p><p class="when">要知道每條限制式原本的方向。≥ 的剩餘變數欄是 −1，那一欄要先變號才是 B⁻¹ 的欄。min 題的 c 找回來之後，也要記得變號。</p></div></details>
+<p class="small muted">驗證：<code>verify/w2_2.py</code>。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<h3>4.1 修正單形法的流程（max，限制式都是 ≤，右手邊 ≥ 0）</h3>
+<ol>
+<li>記住 \(B^{-1}\)、\(x_B = B^{-1}b\)、\(y^{\mathsf T} = c_B^{\mathsf T}B^{-1}\)、\(z = y^{\mathsf T}b\)。</li>
+<li><strong>定價</strong>：對每個非基變數算 \(y^{\mathsf T}A_j - c_j\)。都 \(\ge 0\) 就停；否則選最負的進入。</li>
+<li><strong>比值</strong>：算 \(d = B^{-1}A_j\)，用 \(x_B \div d\)（只看 \(d\) 的正分量）選離開變數。\(d\) 沒有正的，就是無界。</li>
+<li><strong>更新</strong>：以 \(d\) 為樞軸欄，對小表做一次樞軸運算。回到步驟 2。</li>
+</ol>
+<p>起點不可行時，一樣要先用人工變數，和 W1-2 相同。</p>
+
+<h3>4.2 到底省在哪裡</h3>
+<p>設有 \(m\) 條限制式、\(n\) 個決策變數。以 \(m = 3\)、\(n = 1000\) 為例，每一圈：</p>
+<div class="tw "><table><thead><tr><th></th><th>要更新或計算的格數</th></tr></thead><tbody><tr><th>一般單形表</th><td>(m+1)(n+m+1) = 4 × 1004 = 4016</td></tr><tr><th>修正單形法：小表</th><td>(m+1)(m+1) = 4 × 4 = 16</td></tr><tr><th>修正單形法：進入的那一欄</th><td>m = 3</td></tr></tbody></table></div>
+<p>另外還有定價：每個非基變數要做 \(m\) 次乘法。這一部分沒有省掉，但是：</p>
+<ul>
+<li>用的是<strong>原本的</strong> \(A\)。實際問題的 \(A\) 大多是 0，乘起來很快；單形表做幾圈之後，0 會被填滿。</li>
+<li>可以只算一部分變數，找到負的就先進入。</li>
+<li>\(A\) 不會被改動，捨入誤差比較不會累積。</li>
+</ul>
+<p><strong>什麼時候沒有好處</strong>：變數很少時，像這節的 2×4 例題，手算兩種方法差不多。修正單形法是給電腦用的，但它的公式是考試常用的工具。</p>
+
+<h3>4.3 由最終表反推模型</h3>
+<p>先確認：哪一欄原本是單位矩陣（\(\le\) 的鬆弛變數、人工變數），或是單位矩陣的負值（\(\ge\) 的剩餘變數）。</p>
+<div class="tw"><table>
+<tr><th>要找的</th><th>公式</th></tr>
+<tr><td>\(B^{-1}\)</td><td>鬆弛變數或人工變數的欄；剩餘變數的欄先乘 \(-1\)</td></tr>
+<tr><td>\(B\)</td><td>\((B^{-1})^{-1}\)</td></tr>
+<tr><td>\(A_j\)</td><td>\(B \times\)（表上第 \(j\) 欄）；基變數直接從 \(B\) 的欄讀</td></tr>
+<tr><td>\(b\)</td><td>\(B \times\)（RHS）</td></tr>
+<tr><td>\(y^{\mathsf T}\)</td><td>鬆弛變數的目標列；剩餘變數的目標列先乘 \(-1\)；大 M 表的人工變數，只取<strong>常數列</strong></td></tr>
+<tr><td>\(c_j\)</td><td>\(y^{\mathsf T}A_j -\)（目標列第 \(j\) 欄）</td></tr>
+</table></div>
+<p><strong>檢查</strong>：把表上的解代回找到的模型，限制式要剛好對上，\(z\) 也要一樣。</p>
+
+<h3>4.4 反推之後，判斷狀態</h3>
+<p>用 W1-2 的規則，順序是：</p>
+<ol>
+<li>RHS 有負的？→ 現在的基本解不可行，表還沒做完。</li>
+<li>人工變數還 \(&gt; 0\)，而且第一階段（或 M 列）已經停了？→ 無可行解。</li>
+<li>目標列有負的？→ 還不是最佳表；那一欄都 \(\le 0\) 就是無界。</li>
+<li>目標列都 \(\ge 0\)：非基變數有 0，可能有多重最適解（換進去真的走到別的點才算）；全部 \(&gt; 0\)，就是唯一最佳解。</li>
+</ol>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：找回弄丟的題目</h2>
+<div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="步驟 1　B⁻¹ 和 B">1</a><a href="#se-s2" aria-label="步驟 2　x₃ 的欄和 b">2</a><a href="#se-s3" aria-label="步驟 3　目標係數">3</a><a href="#se-s4" aria-label="步驟 4　判斷狀態">4</a></nav>
+<h3>最終表（max）</h3><div class="tw sxw "><table class="sx" data-lp="v2" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>21/2</td><td>5/2</td><td>2</td><td>50</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>3/2</td><td>1/2</td><td>0</td><td>4</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−1</td><td>−1</td><td>1</td><td>7</td></tr></tbody></table></div><p>原題有 3 個決策變數，兩條限制式都是 \(\le\)。找回原題。</p></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">步驟 1</span>B⁻¹ 和 B</h3><p class="lead">先抄，再求反矩陣。</p>
+<div class="task"><p class="tl">換你做</p><p>\(s_1, s_2\) 的欄抄成 \(B^{-1}\)，再求 \(B\)：</p><div class='mxs'><span>B⁻¹ =</span><table class="mx"><tbody><tr><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1/2" data-h="照抄 s₁、s₂ 兩欄。" style="width:3.2ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="照抄 s₁、s₂ 兩欄。" style="width:3.2ch" aria-label="填入答案"></td></tr><tr><td><input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="照抄 s₁、s₂ 兩欄。" style="width:3.2ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="照抄 s₁、s₂ 兩欄。" style="width:3.2ch" aria-label="填入答案"></td></tr></tbody></table><span>B =</span><table class="mx"><tbody><tr><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="行列式是 1/2。對角線交換，另外兩格變號，再乘 2。" style="width:3.2ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="行列式是 1/2。對角線交換，另外兩格變號，再乘 2。" style="width:3.2ch" aria-label="填入答案"></td></tr><tr><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="行列式是 1/2。對角線交換，另外兩格變號，再乘 2。" style="width:3.2ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="行列式是 1/2。對角線交換，另外兩格變號，再乘 2。" style="width:3.2ch" aria-label="填入答案"></td></tr></tbody></table></div><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>基變數的順序是 \(x_1, x_2\)，所以 \(A_{x_1} = (2, 2)^{\mathsf T}\)，\(A_{x_2} = (0, 1)^{\mathsf T}\)。</p></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">步驟 2</span>x₃ 的欄和 b</h3><p class="lead">左乘 B。</p>
+<div class="task"><p class="tl">換你做</p><p>\(x_3\) 在表上是 \((\tfrac32, -1)\)，RHS 是 \((4, 7)\)：</p><p class='eq'>x₃ 原本的欄：( <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="2 × 3/2 + 0 × (−1)" style="width:4ch" aria-label="填入答案"> , <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="2 × 3/2 + 1 × (−1)" style="width:4ch" aria-label="填入答案"> )<br>b = ( <input class="in" autocomplete="off" autocapitalize="off" data-a="8" data-h="2 × 4 + 0 × 7" style="width:4ch" aria-label="填入答案"> , <input class="in" autocomplete="off" autocapitalize="off" data-a="15" data-h="2 × 4 + 1 × 7" style="width:4ch" aria-label="填入答案"> )</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">步驟 3</span>目標係數</h3><p class="lead">先找 yᵀ。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>yᵀ = ( <input class="in" autocomplete="off" autocapitalize="off" data-a="5/2" data-h="s₁ 的目標列" style="width:4ch" aria-label="填入答案"> , <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="s₂ 的目標列" style="width:4ch" aria-label="填入答案"> )<br>c₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="9" data-h="5/2 × 2 + 2 × 2 − 0" style="width:4ch" aria-label="填入答案">　c₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="5/2 × 0 + 2 × 1 − 0" style="width:4ch" aria-label="填入答案">　c₃ = <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="5/2 × 3 + 2 × 2 − 21/2" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>原題：</p>$$\begin{aligned}\max\ \ & z = 9x_1+2x_2+x_3 \\ \text{s.t.}\ \ & 2x_1+3x_3 \le 8 \\ & 2x_1+x_2+2x_3 \le 15 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>檢查：\((4, 7, 0)\) 代入，\(2 \times 4 = 8\)、\(2 \times 4 + 7 = 15\)、\(z = 36 + 14 = 50\)。✓</p></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">步驟 4</span>判斷狀態</h3>
+<div class="task"><p class="tl">換你做</p><p>這個 LP 的狀態是？</p><div class="opts"><button class="op" data-ok="1" data-h="對。非基變數 x₃、s₁、s₂ 的目標列都 > 0。">唯一最佳解</button><button class="op" data-ok="0" data-h="要有非基變數的目標列是 0。這裡 0 的是基變數 x₁、x₂。">多重最適解</button><button class="op" data-ok="0" data-h="目標列沒有負的，已經停了。">無界</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>RHS 是 \(4, 7\)，可行。非基變數的目標列 \(\tfrac{21}{2}, \tfrac52, 2\) 都 \(&gt; 0\)，所以唯一。</p></div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做，都用紙筆。</p>
+<div class="q" id="p1"><p class="qh">練習 1　修正單形法<span class="tag">易</span></p>
+$$\begin{aligned}\max\ \ & z = 3x_1+6x_2+5x_3+9x_4 \\ \text{s.t.}\ \ & x_1+x_2+3x_3+x_4 \le 21 \\ & 3x_1+x_2+x_3+2x_4 \le 22 \\ & x_1, x_2, x_3, x_4 \ge 0\end{aligned}$$<p>用修正單形法求解，每一圈寫出小表、定價和比值。</p>
+<details><summary>答案</summary><div class="body">
+<h4>第 1 圈</h4><div class="tw sxw "><table class="sx" data-lp="v3" data-mode=""><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>0</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>0</td><td>21</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>0</td><td>1</td><td>22</td></tr></tbody></table></div><p>定價，\(y^{\mathsf T} = (0,\ 0)\)：\(x_1\)：\(-3\)、\(x_2\)：\(-6\)、\(x_3\)：\(-5\)、\(x_4\)：\(-9\)。</p><p>\(x_4\) 進入。\(B^{-1}A_{x_4} = \left[\begin{array}{r}1 \\ 2\end{array}\right]\)，比值 \(21\)、\(11\)，\(s_2\) 離開。</p><h4>第 2 圈</h4><div class="tw sxw "><table class="sx" data-lp="v3" data-mode=""><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>9/2</td><td>99</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>−1/2</td><td>10</td></tr><tr data-b="x4"><th><i>x</i><sub>4</sub></th><td>0</td><td>1/2</td><td>11</td></tr></tbody></table></div><p>定價，\(y^{\mathsf T} = (0,\ \tfrac{9}{2})\)：\(x_1\)：\(\tfrac{21}{2}\)、\(x_2\)：\(-\tfrac{3}{2}\)、\(x_3\)：\(-\tfrac{1}{2}\)。</p><p>\(x_2\) 進入。\(B^{-1}A_{x_2} = \left[\begin{array}{r}\tfrac{1}{2} \\ \tfrac{1}{2}\end{array}\right]\)，比值 \(20\)、\(22\)，\(s_1\) 離開。</p><h4>第 3 圈</h4><div class="tw sxw "><table class="sx" data-lp="v3" data-mode=""><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>3</td><td>3</td><td>129</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>2</td><td>−1</td><td>20</td></tr><tr data-b="x4"><th><i>x</i><sub>4</sub></th><td>−1</td><td>1</td><td>1</td></tr></tbody></table></div><p>定價，\(y^{\mathsf T} = (3,\ 3)\)：\(x_1\)：\(9\)、\(x_3\)：\(7\)。</p><p>都不是負的，停。</p><p>最佳解 \((0, 20, 0, 1)\)，\(z = 129\)，唯一。</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2　補上缺的數字<span class="tag">中</span></p>
+$$\begin{aligned}\max\ \ & z = 7x_1+7x_2+2x_3 \\ \text{s.t.}\ \ & x_1+3x_2 \le 7 \\ & x_1+2x_3 \le 25 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>這是它的最終表，有些數字看不清楚。求 \(p, q, r, u, v, w\)。</p><div class="tw sxw"><table class="sx"><thead><tr><th>基變數</th><th><i>x</i><sub>1</sub></th><th><i>x</i><sub>2</sub></th><th><i>x</i><sub>3</sub></th><th><i>s</i><sub>1</sub></th><th><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr><th><i>z</i></th><td>0</td><td><i>p</i></td><td>0</td><td><i>q</i></td><td>1</td><td><i>r</i></td></tr><tr><th><i>x</i><sub>1</sub></th><td>1</td><td><i>u</i></td><td>0</td><td>1</td><td>0</td><td><i>v</i></td></tr><tr><th><i>x</i><sub>3</sub></th><td>0</td><td><i>w</i></td><td>1</td><td>−1/2</td><td>1/2</td><td>9</td></tr></tbody></table></div>
+<details><summary>答案</summary><div class="body">
+<p>\(B^{-1} = \begin{bmatrix}1 & 0\\-\tfrac12 & \tfrac12\end{bmatrix}\)，基變數是 \(x_1, x_3\)，\(c_B^{\mathsf T} = (7, 2)\)。</p><p>\(x_2\) 欄：\(B^{-1}(3, 0)^{\mathsf T} = (3, -\tfrac32)^{\mathsf T}\)，所以 \(u = 3\)、\(w = -\tfrac32\)。</p><p>\(v\)：\(B^{-1}b\) 的第 1 個，\(v = 7\)。</p><p>\(q = y_1 = 7 \times 1 + 2 \times (-\tfrac12) = 6\)，而 \(y_2 = 1\) 表上有。</p><p>\(p = y^{\mathsf T}(3, 0)^{\mathsf T} - 7 = 18 - 7 = 11\)。</p><p>\(r = 6 \times 7 + 1 \times 25 = 67\)。</p><div class="tw sxw "><table class="sx" data-lp="v6" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>11</td><td>0</td><td>6</td><td>1</td><td>67</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>3</td><td>0</td><td>1</td><td>0</td><td>7</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>0</td><td>−3/2</td><td>1</td><td>−1/2</td><td>1/2</td><td>9</td></tr></tbody></table></div>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　反推模型，再判斷狀態<span class="tag">中</span></p>
+<p>某個 max 問題有 3 個決策變數，兩條限制式都是 \(\le\)。這是一張單形表：</p><div class="tw sxw "><table class="sx" data-lp="v5" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>0</td><td>3</td><td>2</td><td>51</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>9</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>1/2</td><td>0</td><td>1</td><td>0</td><td>1/2</td><td>6</td></tr></tbody></table></div><p>(a) 找回原題。(b) 判斷狀態。如果有多重最適解，寫出所有最佳解。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(B^{-1} = \begin{bmatrix}1 & 0\\0 & \tfrac12\end{bmatrix}\)，\(B = \begin{bmatrix}1 & 0\\0 & 2\end{bmatrix}\)。\(A_{x_1} = B(1, \tfrac12)^{\mathsf T} = (1, 1)^{\mathsf T}\)，\(b = B(9, 6)^{\mathsf T} = (9, 12)^{\mathsf T}\)。\(y^{\mathsf T} = (3, 2)\)，\(c_1 = 3 + 2 - 0 = 5\)，\(c_2 = 3\)，\(c_3 = 4\)。</p>$$\begin{aligned}\max\ \ & z = 5x_1+3x_2+4x_3 \\ \text{s.t.}\ \ & x_1+x_2 \le 9 \\ & x_1+2x_3 \le 12 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>(b) RHS 都 \(\ge 0\)，目標列都 \(\ge 0\)，已經最佳。非基變數 \(x_1\) 的目標列是 0。讓它進入，比值 \(9\) 和 \(12\)，\(x_2\) 離開：</p><div class="tw sxw "><table class="sx" data-lp="v5" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>0</td><td>3</td><td>2</td><td>51</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>9</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>0</td><td>−1/2</td><td>1</td><td>−1/2</td><td>1/2</td><td>3/2</td></tr></tbody></table></div><p>走到另一個點，所以是<strong>多重最適解</strong>：\(\lambda (0, 9, 6) + (1 - \lambda)(9, 0, \tfrac32)\)，\(0 \le \lambda \le 1\)，\(z = 51\)。理由和 W1-2 混合 3 相同：\(z = 51 - 3s_1 - 2s_2\)，最佳解就是 \(s_1 = s_2 = 0\) 的可行解。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+<div class="q" id="p4"><p class="qh">練習 4　有剩餘變數的反推<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>某個 <strong>min</strong> 問題有 2 個決策變數，兩條限制式都是 \(\ge\)。先改成 \(\max w = -z\) 再做，得到最終表（人工變數的欄已經刪掉）：</p><div class="tw sxw "><table class="sx" data-lp="v9" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="e1"><i>e</i><sub>1</sub></th><th data-n="e2"><i>e</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>w</i></th><td>0</td><td>0</td><td>2</td><td>1</td><td>−17</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>−2</td><td>1</td><td>3</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>1</td><td>−1</td><td>2</td></tr></tbody></table></div><p>找回原題。</p>
+<details><summary>答案</summary><div class="body">
+<p>剩餘變數原本的欄是 \(-I\)，所以表上 \(e_1, e_2\) 的欄是 \(-B^{-1}\)：</p>$$B^{-1} = \begin{bmatrix}2 & -1\\-1 & 1\end{bmatrix},\quad B = \begin{bmatrix}1 & 1\\1 & 2\end{bmatrix}$$<p>\(b = B(3, 2)^{\mathsf T} = (5, 7)^{\mathsf T}\)。</p><p>\(y^{\mathsf T}\) 是 \(e\) 的目標列變號：\((-2, -1)\)。\(w\) 的係數是 \(y^{\mathsf T}B = (-3, -4)\)，所以 \(\min z = 3x_1 + 4x_2\)。</p>$$\begin{aligned}\min\ \ & z = 3x_1+4x_2 \\ \text{s.t.}\ \ & x_1+x_2 \ge 5 \\ & x_1+2x_2 \ge 7 \\ & x_1, x_2 \ge 0\end{aligned}$$<p>檢查：\((3, 2)\)，\(3 + 2 = 5\)，\(3 + 4 = 7\)，\(z = 9 + 8 = 17 = -w\)。✓</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　三條限制式的反推<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+<p>某個 max 問題有 3 個決策變數，三條限制式都是 \(\le\)。最終表：</p><div class="tw sxw "><table class="sx" data-lp="v4" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>7/2</td><td>0</td><td>0</td><td>3/2</td><td>1</td><td>50</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>0</td><td>9/2</td><td>0</td><td>1</td><td>1/2</td><td>−1</td><td>15</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>2</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>10</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>0</td><td>−1/2</td><td>1</td><td>0</td><td>−1/2</td><td>1</td><td>2</td></tr></tbody></table></div><p>(a) 寫出 \(B^{-1}\)，並求 \(B\)。(b) 寫出完整的原模型。(c) 判斷模型的狀態，說明理由。(d) 哪些限制式沒有用完？</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(s\) 的三欄是 \(B^{-1}\)。用列運算求它的反矩陣：</p>$$\left[\begin{array}{rrr|rrr}1 & \tfrac{1}{2} & -1 & 1 & 0 & 0 \\ 0 & 1 & -1 & 0 & 1 & 0 \\ 0 & -\tfrac{1}{2} & 1 & 0 & 0 & 1\end{array}\right]$$<p>\(R_1 - \tfrac{1}{2}R_2,\quad R_3 + \tfrac{1}{2}R_2\)：</p>$$\left[\begin{array}{rrr|rrr}1 & 0 & -\tfrac{1}{2} & 1 & -\tfrac{1}{2} & 0 \\ 0 & 1 & -1 & 0 & 1 & 0 \\ 0 & 0 & \tfrac{1}{2} & 0 & \tfrac{1}{2} & 1\end{array}\right]$$<p>\(R_3 \times 2,\quad R_1 + \tfrac{1}{2}R_3,\quad R_2 + R_3\)：</p>$$\left[\begin{array}{rrr|rrr}1 & 0 & 0 & 1 & 0 & 1 \\ 0 & 1 & 0 & 0 & 2 & 2 \\ 0 & 0 & 1 & 0 & 1 & 2\end{array}\right]$$<p>右半邊是 \(B\)，欄依序是 \(s_1, x_1, x_3\)。第 1 欄是 \((1, 0, 0)^{\mathsf T}\)，正好是 \(s_1\) 原本的欄，可以當檢查。</p><p>(b) \(A_{x_1} = (0, 2, 1)^{\mathsf T}\)，\(A_{x_3} = (1, 2, 2)^{\mathsf T}\)。\(A_{x_2} = B(\tfrac92, 2, -\tfrac12)^{\mathsf T} = (4, 3, 1)^{\mathsf T}\)。\(b = B(15, 10, 2)^{\mathsf T} = (17, 24, 14)^{\mathsf T}\)。</p><p>\(y^{\mathsf T} = (0, \tfrac32, 1)\)。\(c_1 = 3 + 1 = 4\)，\(c_3 = 3 + 2 = 5\)，\(c_2 = \tfrac92 + 1 - \tfrac72 = 2\)。</p>$$\begin{aligned}\max\ \ & z = 4x_1+2x_2+5x_3 \\ \text{s.t.}\ \ & 4x_2+x_3 \le 17 \\ & 2x_1+3x_2+2x_3 \le 24 \\ & x_1+x_2+2x_3 \le 14 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>(c) RHS 都 \(\ge 0\)，可行；非基變數 \(x_2, s_2, s_3\) 的目標列都 \(&gt; 0\)，所以有<strong>唯一最佳解</strong> \((10, 0, 2)\)，\(z = 50\)。</p><p>(d) 只有第 1 條，\(s_1 = 15\)。</p><p>評分重點：(1) 說明為什麼 \(s\) 的欄是 \(B^{-1}\)；(2) \(B\)、\(A\)、\(b\)、\(c\) 各自的公式；(3) 判斷狀態時，可行性和目標列都要提到。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：把最終表直接當成原題</span>
+<p>由練習 3 的表，寫出「第一條限制式是 \(x_1 + x_2 + s_1 = 9\)，第二條是 \(\tfrac12x_1 + x_3 + \tfrac12s_2 = 6\)」，就當作找回原題。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>這兩條等式沒有錯，和原題<strong>等價</strong>，但不是原題。原題的鬆弛變數係數要是 1，所以要左乘 \(B\)，還原成 \(x_1 + 2x_3 + s_2 = 12\)。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：定價用了表上的欄，不是原本的欄</span>
+<p>\(y^{\mathsf T}\) 乘以 \(B^{-1}A_j\)，再減 \(c_j\)。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>\(y^{\mathsf T} = c_B^{\mathsf T}B^{-1}\) 裡面已經有 \(B^{-1}\) 了，不能再乘一次。兩種正確寫法：\(y^{\mathsf T}A_j - c_j\)（用原本的欄），或 \(c_B^{\mathsf T}(B^{-1}A_j) - c_j\)（用表上的欄）。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：剩餘變數的欄忘了變號</span>
+<p>\(\ge\) 的題目，直接把 \(e\) 的欄當成 \(B^{-1}\)，算出的 \(b\) 是負的。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>剩餘變數原本的欄是 \(-I\)，所以表上是 \(-B^{-1}\)。算出來的 \(b\) 全部是負的，就是忘了變號。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1　修正單形法</p>
+<p>計時 12 分鐘。</p>$$\begin{aligned}\max\ \ & z = x_1+6x_2+x_3+5x_4 \\ \text{s.t.}\ \ & 4x_1+2x_2+x_3+x_4 \le 29 \\ & 2x_1+4x_3+x_4 \le 11 \\ & x_1, x_2, x_3, x_4 \ge 0\end{aligned}$$<p>用修正單形法求解。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<h4>第 1 圈</h4><div class="tw sxw "><table class="sx" data-lp="v7" data-mode=""><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>0</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>1</td><td>0</td><td>29</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div><p>定價，\(y^{\mathsf T} = (0,\ 0)\)：\(x_1\)：\(-1\)、\(x_2\)：\(-6\)、\(x_3\)：\(-1\)、\(x_4\)：\(-5\)。</p><p>\(x_2\) 進入。\(B^{-1}A_{x_2} = \left[\begin{array}{r}2 \\ 0\end{array}\right]\)，比值 \(\tfrac{29}{2}\)、—，\(s_1\) 離開。</p><h4>第 2 圈</h4><div class="tw sxw "><table class="sx" data-lp="v7" data-mode=""><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>3</td><td>0</td><td>87</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>1/2</td><td>0</td><td>29/2</td></tr><tr data-b="s2"><th><i>s</i><sub>2</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div><p>定價，\(y^{\mathsf T} = (3,\ 0)\)：\(x_1\)：\(11\)、\(x_3\)：\(2\)、\(x_4\)：\(-2\)。</p><p>\(x_4\) 進入。\(B^{-1}A_{x_4} = \left[\begin{array}{r}\tfrac{1}{2} \\ 1\end{array}\right]\)，比值 \(29\)、\(11\)，\(s_2\) 離開。</p><h4>第 3 圈</h4><div class="tw sxw "><table class="sx" data-lp="v7" data-mode=""><thead><tr><th>基變數</th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>3</td><td>2</td><td>109</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>1/2</td><td>−1/2</td><td>9</td></tr><tr data-b="x4"><th><i>x</i><sub>4</sub></th><td>0</td><td>1</td><td>11</td></tr></tbody></table></div><p>定價，\(y^{\mathsf T} = (3,\ 2)\)：\(x_1\)：\(15\)、\(x_3\)：\(10\)。</p><p>都不是負的，停。</p><p>最佳解 \((0, 9, 0, 11)\)，\(z = 109\)，唯一。代回：\(18 + 11 = 29\)、\(11 = 11\)，\(54 + 55 = 109\)。✓</p><p>常見錯法：第 2 圈直接用 \(x_4\) 原本的欄 \((1, 1)\) 算比值，得到 \(\tfrac{29}{2}\) 和 11。要先左乘 \(B^{-1}\)，得 \((\tfrac12, 1)\)。這題離開變數剛好一樣，但下一張小表就會算錯。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>判斷對錯，錯的要說明。</p><p>(a) 修正單形法走過的角點，和一般單形法不同。<br>(b) 修正單形法每一圈，只需要算出一個非基變數的完整欄。<br>(c) 只知道最終表，不知道限制式的方向，也能唯一決定原題。<br>(d) \(y^{\mathsf T}A_j - c_j\) 對基變數一定是 0。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。進入規則和平手的處理都相同時，走的路完全一樣，只是少算一些格子。<br>(b) <strong>對</strong>。只算進入變數的那一欄。<br>(c) <strong>錯</strong>。要知道哪些欄原本是 \(I\)、哪些是 \(-I\)。<br>(d) <strong>對</strong>。\(c_B^{\mathsf T}B^{-1}B - c_B^{\mathsf T} = 0\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3　反推</p>
+<p>某個 max 問題有 2 個決策變數，兩條限制式都是 \(\le\)。找回原題，並用圖解法或代回檢查。</p><div class="tw sxw "><table class="sx" data-lp="v8" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>1</td><td>3</td><td>41</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>1</td><td>−1</td><td>5</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−1</td><td>2</td><td>4</td></tr></tbody></table></div>
+<details><summary>答案與詳解</summary><div class="body">
+<p>\(B^{-1} = \begin{bmatrix}1 & -1\\-1 & 2\end{bmatrix}\)，行列式 \(2 - 1 = 1\)，\(B = \begin{bmatrix}2 & 1\\1 & 1\end{bmatrix}\)。\(b = B(5, 4)^{\mathsf T} = (14, 9)^{\mathsf T}\)，\(y^{\mathsf T} = (1, 3)\)，\(c^{\mathsf T} = y^{\mathsf T}B = (5, 4)\)。</p>$$\begin{aligned}\max\ \ & z = 5x_1+4x_2 \\ \text{s.t.}\ \ & 2x_1+x_2 \le 14 \\ & x_1+x_2 \le 9 \\ & x_1, x_2 \ge 0\end{aligned}$$<p>檢查：\(10 + 4 = 14\)、\(5 + 4 = 9\)、\(z = 25 + 16 = 41\)。✓</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="mix">
+<h2>本週混合題（課後）</h2>
+<p>W0 到 W2 混在一起。每題的<strong>第一問一律是：該用什麼方法？為什麼？</strong></p>
+<div class="q" id="m1"><p class="qh">混合 1　只選方法，不用算</p>
+<p>(a) 給你一個 max LP 和最佳的基變數，問最佳解與 \(z\)。<br>(b) 給你一張最終表，問第 2 條限制式原本的右手邊。<br>(c) 2 個變數、5 條 \(\ge\) 限制式的 min LP，問最佳解。<br>(d) 3 個變數、有一條 \(=\) 限制式，要求「用單形法」。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 矩陣公式：求 \(B^{-1}\)，再算 \(B^{-1}b\)。不用做樞軸運算。<br>(b) 反推：由鬆弛變數的欄得 \(B^{-1}\)，再算 \(B\) ×（RHS）。<br>(c) 圖解法。2 個變數，畫圖比加 5 個人工變數快。<br>(d) 兩階段法或大 M 法，因為 \(=\) 需要人工變數。</p>
+</div></details>
+</div>
+
+<div class="q" id="m2"><p class="qh">混合 2　建模，用索引寫</p>
+<p>一家餐廳要配出一份套餐。有 \(n\) 種食材，第 \(j\) 種每單位成本 \(c_j\) 元，含第 \(i\) 種營養素 \(a_{ij}\) 單位（\(i = 1, \dots, m\)）。每份套餐的第 \(i\) 種營養素至少要 \(r_i\)，第 \(j\) 種食材最多用 \(u_j\)。求成本最低的配法。只能用題目給的符號，加上決策變數 \(x_j\)。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：飲食模型（min、\(\ge\)）。\(x_j\)：第 \(j\) 種食材的用量。</p>$$\begin{aligned}\min\ \ & \sum_{j=1}^{n} c_jx_j \\ \text{s.t.}\ \ & \sum_{j=1}^{n} a_{ij}x_j \ge r_i, && i = 1, \dots, m \\ & x_j \le u_j, && j = 1, \dots, n \\ & x_j \ge 0, && j = 1, \dots, n\end{aligned}$$<p>每條限制式後面都要寫清楚「對哪些 \(i\) 或 \(j\)」。</p>
+</div></details>
+</div>
+
+<div class="q" id="m3"><p class="qh">混合 3</p>
+$$\begin{aligned}\min\ \ & z = 3x_1+4x_2 \\ \text{s.t.}\ \ & x_1+x_2 \ge 5 \\ & x_1+2x_2 \ge 7 \\ & x_1, x_2 \ge 0\end{aligned}$$<p>(a) 用單形法求解。(b) 用 \(B^{-1}\) 檢查你的最終表。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：兩條 \(\ge\)，需要人工變數，用兩階段法。</p><h4>第一階段</h4><div class="tw sxw "><table class="sx" data-lp="v9" data-mode="1"><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2" class=pc><i>x</i><sub>2</sub></th><th data-n="e1"><i>e</i><sub>1</sub></th><th data-n="e2"><i>e</i><sub>2</sub></th><th data-n="a1"><i>a</i><sub>1</sub></th><th data-n="a2"><i>a</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th>−<i>r</i></th><td>−2</td><td class="pc">−3</td><td>1</td><td>1</td><td>0</td><td>0</td><td>−12</td><td></td></tr><tr data-b="a1"><th><i>a</i><sub>1</sub></th><td>1</td><td class="pc">1</td><td>−1</td><td>0</td><td>1</td><td>0</td><td>5</td><td class="rt">5</td></tr><tr data-b="a2" class=pr><th><i>a</i><sub>2</sub></th><td>1</td><td class="pv">2</td><td>0</td><td>−1</td><td>0</td><td>1</td><td>7</td><td class="rt">7/2</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="v9" data-mode="1"><thead><tr><th>基變數</th><th data-n="x1" class=pc><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="e1"><i>e</i><sub>1</sub></th><th data-n="e2"><i>e</i><sub>2</sub></th><th data-n="a1"><i>a</i><sub>1</sub></th><th data-n="a2"><i>a</i><sub>2</sub></th><th>RHS</th><th>比值</th></tr></thead><tbody><tr class="zr z" data-part="z"><th>−<i>r</i></th><td class="pc">−1/2</td><td>0</td><td>1</td><td>−1/2</td><td>0</td><td>3/2</td><td>−3/2</td><td></td></tr><tr data-b="a1" class=pr><th><i>a</i><sub>1</sub></th><td class="pv">1/2</td><td>0</td><td>−1</td><td>1/2</td><td>1</td><td>−1/2</td><td>3/2</td><td class="rt">3</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td class="pc">1/2</td><td>1</td><td>0</td><td>−1/2</td><td>0</td><td>1/2</td><td>7/2</td><td class="rt">7</td></tr></tbody></table></div><div class="tw sxw "><table class="sx" data-lp="v9" data-mode="1"><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="e1"><i>e</i><sub>1</sub></th><th data-n="e2"><i>e</i><sub>2</sub></th><th data-n="a1"><i>a</i><sub>1</sub></th><th data-n="a2"><i>a</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th>−<i>r</i></th><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>−2</td><td>1</td><td>2</td><td>−1</td><td>3</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>1</td><td>−1</td><td>−1</td><td>1</td><td>2</td></tr></tbody></table></div><h4>第二階段</h4><p>\(\max w = -3x_1 - 4x_2\)，目標列先寫 \((3, 4, 0, 0 \mid 0)\)，再減 3 × \(x_1\) 列、減 4 × \(x_2\) 列：</p><div class="tw sxw "><table class="sx" data-lp="v9" data-mode="2"><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="e1"><i>e</i><sub>1</sub></th><th data-n="e2"><i>e</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>w</i></th><td>0</td><td>0</td><td>2</td><td>1</td><td>−17</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>−2</td><td>1</td><td>3</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>1</td><td>−1</td><td>2</td></tr></tbody></table></div><p>最佳解 \((3, 2)\)，\(z = 17\)，唯一。</p><p>(b) \(B = \begin{bmatrix}1 & 1\\1 & 2\end{bmatrix}\)，\(B^{-1} = \begin{bmatrix}2 & -1\\-1 & 1\end{bmatrix}\)，\(B^{-1}(5, 7)^{\mathsf T} = (3, 2)^{\mathsf T}\) ✓。\(e\) 的欄是 \(-B^{-1}\) ✓。</p>
+</div></details>
+</div>
+
+<div class="q" id="m4"><p class="qh">混合 4　證明題</p>
+<p>\(\max c^{\mathsf T}x\)，\(Ax = b\)，\(x \ge 0\)。設 \(B\) 是一組基底，\(y^{\mathsf T} = c_B^{\mathsf T}B^{-1}\)。證明：如果 \(B^{-1}b \ge 0\)，而且 \(y^{\mathsf T}A \ge c^{\mathsf T}\)，那麼這個基本解就是最佳解。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：直接拿任意可行解來比較。</p><p>因為 \(B^{-1}b \ge 0\)，這個基本解可行，目標值是 \(c_B^{\mathsf T}B^{-1}b = y^{\mathsf T}b\)。</p><p>任取可行解 \(x\)。因為 \(x \ge 0\) 而且 \(c^{\mathsf T} \le y^{\mathsf T}A\)：</p>$$c^{\mathsf T}x \le y^{\mathsf T}Ax = y^{\mathsf T}b$$<p>所以沒有可行解比它更好。∎</p><p>這就是「目標列都 \(\ge 0\) 就停」的理由，也是下一週弱對偶的核心。</p>
+</div></details>
+</div>
+
+<div class="q" id="m5"><p class="qh">混合 5　右手邊帶字母</p>
+<p>\(\max 5x_1 + 4x_2\)，\(2x_1 + x_2 \le 14\)，\(x_1 + x_2 \le t\)，\(x_1, x_2 \ge 0\)。\(t = 9\) 時，最佳的基變數是 \(x_1, x_2\)（自測 3）。\(t\) 在什麼範圍內，最佳的基變數<strong>仍然</strong>是 \(x_1, x_2\)？這時 \(z\) 是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：\(t\) 只出現在 \(b\)，目標列不變，只要 RHS 維持 \(\ge 0\)。</p>$$B^{-1}\begin{bmatrix}14\\t\end{bmatrix} = \begin{bmatrix}14 - t\\-14 + 2t\end{bmatrix} \ge 0 \iff 7 \le t \le 14$$<p>\(z = y^{\mathsf T}b = 1 \times 14 + 3t = 14 + 3t\)。檢查 \(t = 9\)：\(14 + 27 = 41\)。✓</p><p>W4 會把這個想法變成完整的敏感度分析。</p>
+</div></details>
+</div>
+
+<h2 style="margin-top:3rem">9. 本週達成判準</h2><div class="criterion"><p>給一個最佳基底，能用 \(B^{-1}\) 算出最終表的任一欄，並用 \(BB^{-1} = I\) 自我檢查。</p></div><p>用 W2-1 的自測 1 計時檢查。做到了，就回到<a href="../index.html">目錄</a>把 W2-2 打勾。如果還做不到：反矩陣算不對，重做 W2-1 練習 1；公式記不起來，重做 W2-1 練習 2；反推不順，重做本節練習 3。</p><p class="small muted">本節所有單形表由 <code>tools/build_w2_2.py</code> 以精確分數產生，再由 <code>verify/w2_2.py</code> 獨立重算；最佳解與狀態用 linprog 核對。</p><div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w2-1.html">← W2-1</a><a href="../index.html">目錄</a></nav>
+</main>
+</body>
+</html>

@@ -161,3 +161,6 @@ button:disabled { opacity: .35; cursor: default; }
   .task .sx .in { width: 2.35rem !important; font-size: 16px; padding: 0; } .flow .sx .zr th { font-size: .76rem; }
 }
 @media (max-width: 560px) { .sx th, .sx td { padding: .3rem .2rem; } .sx .zr th { font-size: .74rem; } .pivoter { padding-inline: .7rem; } .pivoter .cb, .pivoter .rb { min-width: 34px; } .task .sx .in { width: 1.9rem !important; } }
+/* 可填空的矩陣 */
+.mx { width: auto; min-width: 0; border-left: 2px solid var(--fg); border-right: 2px solid var(--fg); border-radius: 8px; margin: .8rem 0; font-variant-numeric: tabular-nums; } .mx td { border: 0; padding: .25rem .45rem; text-align: center; } .mx .in { min-height: 40px; margin: 0; }
+.mxs { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }

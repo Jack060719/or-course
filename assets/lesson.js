@@ -142,7 +142,7 @@ $$('.graph').forEach(box => {
     if (on.length) h += `<polygon class="feas" points="${on.reduce(clip, full).map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
     for (let i = 0; i <= G.x[1]; i++) h += line([[i, 0], [i, G.y[1]]], 'gl') + (i && i % 2 === 0 ? `<text x="${X(i)}" y="${H - 9}" text-anchor="middle">${i}</text>` : '');
     for (let i = 0; i <= G.y[1]; i++) h += line([[0, i], [G.x[1], i]], 'gl') + (i && i % 2 === 0 ? `<text x="${P - 7}" y="${Y(i) + 5}" text-anchor="end">${i}</text>` : '');
-    h += line([[0, 0], [G.x[1], 0]], 'ax') + line([[0, 0], [0, G.y[1]]], 'ax') + `<text x="${W - 14}" y="${H - 9}" text-anchor="end">x₁</text><text x="6" y="13">x₂</text>`;
+    h += line([[0, 0], [G.x[1], 0]], 'ax') + line([[0, 0], [0, G.y[1]]], 'ax') + `<text x="${W - 14}" y="${H - 9}" text-anchor="end">${(G.lab || ['x₁'])[0]}</text><text x="6" y="13">${(G.lab || [0, 'x₂'])[1]}</text>`;
     G.cons.forEach((c, i) => { if (on.includes(c)) h += line(seg(c[0], c[1], c[2]), 'ln', `stroke:var(--l${i + 1})`); });
     tried.forEach(p => h += `<circle class="try ${p[2] ? 'y' : 'n'}" cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5"/>`);
     if (G.iso && at(G.iso) <= step) {
