@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W7-1 多索引建模與證明總複習</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w7-1">
+<nav class="topnav"><a href="w6-2.html">← W6-2</a><a href="../index.html">目錄</a><a href="w7-2.html">W7-2 →</a></nav>
+<h1>W7-1　多索引建模與證明總複習</h1>
+<p class="sub">第一部分 LP 主線．第 7 週第 1 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>只用題目給的符號，寫出有 3、4 個下標的模型。</li>
+<li>能用「每個下標不是加總，就是 \(\forall\)」檢查自己的限制。</li>
+<li>能寫三種證明：凸集、弱對偶、用<strong>凸組合</strong>造出可行解。</li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>先自己寫答案，再打開核對。</p>
+<div class="q" id="pre1"><p class="qh">回顧 1（W6-1）</p>
+<p>「沒開線就不能生產」怎麼寫成限制？\(M\) 要多大？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(x \le My\)，\(y \in \{0, 1\}\)。\(M\) 至少是 \(x\) 可能的最大值，並盡量小。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2（W0-2）</p>
+<p>要證明集合 \(S\) 是凸集，第一句話寫什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>「任取 \(x, y \in S\) 和 \(\lambda \in [0, 1]\)，要證明 \(\lambda x + (1-\lambda)y \in S\)。」</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3（W3-1）</p>
+<p>\(\max c^{\mathsf T}x\)，\(Ax \le b\)，\(x \ge 0\) 的對偶是什麼？弱對偶說什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>對偶：\(\min b^{\mathsf T}y\)，\(A^{\mathsf T}y \ge c\)，\(y \ge 0\)。弱對偶：任何可行的 \(x\) 和 \(y\)，都有 \(c^{\mathsf T}x \le b^{\mathsf T}y\)。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：多工廠、多產品、多月份</h2>
+<div class="intro"><p>家電公司有好幾間工廠，每間都能做好幾種產品。產品做好後，<strong>當月</strong>就送到倉庫，工廠不存貨。倉庫可以存貨，期初都是 0，不能缺貨。</p>
+<p>題目給了所有符號（電腦上在左邊，手機上在上面），要求：<strong>只能用這些符號</strong>，寫出總成本最小的模型。</p>
+<p>中央的建模題就是這種形式：符號給定，不用算答案，寫錯下標就扣分。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-s1" aria-label="讀符號　先看每個符號有哪些下標">1</a><a href="#ex-s2" aria-label="目標　四種成本，每種加總自己的下標">2</a><a href="#ex-s3" aria-label="工時　每間工廠、每個月一條">3</a><a href="#ex-s4" aria-label="工廠　做多少，就送多少">4</a><a href="#ex-s5" aria-label="倉庫　存貨平衡">5</a><a href="#ex-s6" aria-label="整備　x 和 y 的連結，不能用新的 M">6</a><a href="#ex-s7" aria-label="檢查　範圍，再數一數有幾條">7</a></nav>
+<h3>給定符號</h3><div class="tw"><table>
+<tr><th>符號</th><th>意思</th></tr>
+<tr><td>\(I, J, K\)</td><td>工廠、倉庫、產品的集合</td></tr>
+<tr><td>\(t = 1..T\)</td><td>月份</td></tr>
+<tr><td>\(d_{jkt}\)</td><td>倉庫 \(j\) 第 \(t\) 月要出貨的產品 \(k\) 數量</td></tr>
+<tr><td>\(a_k\)</td><td>做一件產品 \(k\) 的工時</td></tr>
+<tr><td>\(H_{it}\)</td><td>工廠 \(i\) 第 \(t\) 月的工時</td></tr>
+<tr><td>\(c_{ik},\ r_{ij},\ h_k\)</td><td>每件生產成本、每件運費、每件每月存貨成本</td></tr>
+<tr><td>\(f_{ik}\)</td><td>工廠 \(i\) 在某月生產產品 \(k\)，就要付的整備成本</td></tr>
+<tr><td>\(x_{ikt}\)</td><td>生產量</td></tr>
+<tr><td>\(s_{ijkt}\)</td><td>從工廠 \(i\) 送到倉庫 \(j\) 的量</td></tr>
+<tr><td>\(v_{jkt}\)</td><td>倉庫 \(j\) 第 \(t\) 月底的存貨</td></tr>
+<tr><td>\(y_{ikt}\)</td><td>1 表示那個月有生產</td></tr></table></div><h3>模型</h3><div class="mdl"><div class="mr" data-s="s2"><span>目標</span><span class="m">\(\min \sum_{i,k,t}(c_{ik}x_{ikt} + f_{ik}y_{ikt})\)</span></div><div class="mr" data-s="s2"><span></span><span class="m">\(\ \ + \sum_{i,j,k,t} r_{ij}s_{ijkt} + \sum_{j,k,t} h_kv_{jkt}\)</span></div><div class="mr" data-s="s3"><span>工時</span><span class="m">\(\sum_k a_kx_{ikt} \le H_{it}\)</span></div><div class="mr" data-s="s4"><span>工廠送完</span><span class="m">\(\sum_j s_{ijkt} = x_{ikt}\)</span></div><div class="mr" data-s="s5"><span>倉庫平衡</span><span class="m">\(v_{jk,t-1} + \sum_i s_{ijkt} = d_{jkt} + v_{jkt}\)</span></div><div class="mr" data-s="s6"><span>整備</span><span class="m">\(a_kx_{ikt} \le H_{it}y_{ikt}\)</span></div></div></aside>
+<div class="flow">
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">讀符號</span>先看每個符號有哪些下標</h3><p class="lead">下標告訴你：這個量隨什麼改變。</p>
+<div class="task"><p class="tl">換你做</p><p>\(s_{ijkt}\) 有四個下標。\(s_{2,3,1,5} = 40\) 是什麼意思？</p><p class='eq'>第 <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="最後一個下標是月份" style="width:2ch" aria-label="填入答案"> 月，從工廠 <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="第一個下標" style="width:2ch" aria-label="填入答案"> 送 40 件產品 <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="第三個下標" style="width:2ch" aria-label="填入答案"> 到倉庫 <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="第二個下標" style="width:2ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>寫模型以前，先把每個變數念成一句話，再開始寫。</p></div>
+<details class="fold th"><summary>先想一下：運費 \(r_{ij}\) 沒有 k，表示什麼？</summary><div class="body"><p>表示每種產品的單位運費都一樣。這是題目的假設，不要自己加成 \(r_{ijk}\)。</p></div></details>
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">目標</span>四種成本，每種加總自己的下標</h3><p class="lead">單位成本 × 數量，對變數的每個下標加總。</p>
+<div class="task"><p class="tl">換你做</p><p>選出每個 \(\sum\) 的下標：</p><p class='eq'>生產：Σ (<select class="in" data-a="i, k, t" data-h="x 有 i、k、t 三個下標。" aria-label="選擇"><option value="">?</option><option>i, k</option><option>i, k, t</option><option>i, j, k, t</option></select>) cᵢₖ xᵢₖₜ<br>運輸：Σ (<select class="in" data-a="i, j, k, t" data-h="s 有四個下標，都要加總。" aria-label="選擇"><option value="">?</option><option>i, j</option><option>i, k, t</option><option>i, j, k, t</option></select>) rᵢⱼ sᵢⱼₖₜ<br>存貨：Σ (<select class="in" data-a="j, k, t" data-h="v 有 j、k、t 三個下標。" aria-label="選擇"><option value="">?</option><option>k, t</option><option>j, k, t</option><option>i, j, k</option></select>) hₖ vⱼₖₜ</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden>$$\begin{aligned}\min\ & \sum_{i,k,t}(c_{ik}x_{ikt} + f_{ik}y_{ikt}) \\ & + \sum_{i,j,k,t} r_{ij}s_{ijkt} + \sum_{j,k,t} h_kv_{jkt}\end{aligned}$$<p>目標是一個數，所以<strong>每個下標都要加總</strong>，不可以有剩下的。</p></div>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">工時</span>每間工廠、每個月一條</h3><p class="lead">先問：這種限制有幾條？</p>
+<p>中文：工廠 \(i\) 在第 \(t\) 月，做所有產品的工時，不超過 \(H_{it}\)。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>加總的下標：<select class="in" data-a="k" data-h="所有產品一起用工時。" aria-label="選擇"><option value="">?</option><option>i</option><option>k</option><option>t</option></select><br>∀ 的下標：<select class="in" data-a="i, t" data-h="Hᵢₜ 有哪些下標，就對哪些下標成立。" aria-label="選擇"><option value="">?</option><option>i, t</option><option>k, t</option><option>i, k, t</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden>$$\sum_{k \in K} a_kx_{ikt} \le H_{it},\quad \forall i \in I,\ t = 1..T$$</div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">右邊的 Hᵢₜ 有 i 和 t，左邊也要剩下 i 和 t。所以 k 一定要加總掉。</p><p class="when">如果 a 改成 aᵢₖ（每間工廠速度不同），下標還是一樣，只是係數換掉。</p></div></details>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">工廠</span>做多少，就送多少</h3><p class="lead">工廠不存貨，所以是等式。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>Σ (<select class="in" data-a="j" data-h="送到所有倉庫的量加起來。" aria-label="選擇"><option value="">?</option><option>i</option><option>j</option><option>k</option></select>) sᵢⱼₖₜ <select class="in" data-a="=" data-h="當月做的全部送走。" aria-label="選擇"><option value="">?</option><option>=</option><option>≤</option><option>≥</option></select> xᵢₖₜ，∀ <select class="in" data-a="i, k, t" data-h="右邊剩下哪些下標？" aria-label="選擇"><option value="">?</option><option>i, t</option><option>k, t</option><option>i, k, t</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden>$$\sum_{j \in J} s_{ijkt} = x_{ikt},\quad \forall i, k, t$$<p>寫 \(\le\) 會讓一部分產品消失不見。因為生產要錢，最佳解通常不會這樣，但題目說「送完」，就寫等式。</p></div>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">倉庫</span>存貨平衡</h3><p class="lead">上月剩的 + 送來的 = 出貨 + 月底剩的。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>vⱼₖ,ₜ₋₁ + Σ (<select class="in" data-a="i" data-h="所有工廠送來的加起來。" aria-label="選擇"><option value="">?</option><option>i</option><option>j</option><option>k</option></select>) sᵢⱼₖₜ = <select class="in" data-a="dⱼₖₜ + vⱼₖₜ" data-h="右邊是出去的，加上留下的。" aria-label="選擇"><option value="">?</option><option>dⱼₖₜ + vⱼₖₜ</option><option>dⱼₖₜ − vⱼₖₜ</option><option>vⱼₖₜ</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden>$$\begin{aligned}v_{jk,t-1} + \sum_{i \in I} s_{ijkt} &= d_{jkt} + v_{jkt}, && \forall j, k, t \\ v_{jk0} &= 0, && \forall j, k\end{aligned}$$<p>\(t = 1\) 時會用到 \(v_{jk0}\)，所以一定要寫期初存貨。\(v \ge 0\) 就保證不缺貨。</p></div>
+</section>
+<section class="st" id="ex-s6" data-s="s6">
+<h3><span class="bd">整備</span>x 和 y 的連結，不能用新的 M</h3><p class="lead">題目沒有給 M，要用給定符號算出來。</p>
+<p>一般寫法是 \(x_{ikt} \le My_{ikt}\)。但規定「只能用給定的符號」，所以 \(M\) 要換掉。</p>
+<div class="task"><p class="tl">換你做</p><p>工廠 i 第 t 月，產品 k 最多能做幾件？</p><div class="opts"><button class="op" data-ok="0" data-h="Hᵢₜ 是小時，不是件數。檢查單位。">Hᵢₜ 件</button><button class="op" data-ok="1" data-h="對。小時 ÷（小時／件）= 件。">Hᵢₜ ÷ aₖ 件</button><button class="op" data-ok="0" data-h="可以先做起來存，會超過當月需求；而且還有很多倉庫。">dⱼₖₜ 件</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden>$$x_{ikt} \le \frac{H_{it}}{a_k}y_{ikt}\quad\text{或}\quad a_kx_{ikt} \le H_{it}y_{ikt},\quad \forall i, k, t$$<p>這個 \(M\) 有根據，而且是單看工時能得到的最小值。</p></div>
+</section>
+<section class="st" id="ex-s7" data-s="s7">
+<h3><span class="bd">檢查</span>範圍，再數一數有幾條</h3><p class="lead">條數 = ∀ 的下標個數相乘。</p>
+<p>最後補上範圍：\(x_{ikt}, s_{ijkt}, v_{jkt} \ge 0\)，\(y_{ikt} \in \{0,1\}\)。</p>
+<div class="task"><p class="tl">換你做</p><p>2 間工廠、4 個倉庫、3 種產品、6 個月：</p><p class='eq'>工時限制：2 × 6 = <input class="in" autocomplete="off" autocapitalize="off" data-a="12" data-h="2 × 6" style="width:4ch" aria-label="填入答案"> 條<br>倉庫平衡：4 × 3 × 6 = <input class="in" autocomplete="off" autocapitalize="off" data-a="72" data-h="4 × 3 × 6" style="width:4ch" aria-label="填入答案"> 條<br>sᵢⱼₖₜ：2 × 4 × 3 × 6 = <input class="in" autocomplete="off" autocapitalize="off" data-a="144" data-h="2 × 4 × 3 × 6" style="width:4ch" aria-label="填入答案"> 個</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>數條數可以抓錯：如果工時限制你算出 36 條，表示 \(k\) 沒有加總。</p></div>
+<p class="small muted">驗證：<code>verify/w7_1.py</code>（用隨機小例子，和另一種寫法比對最佳值）。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<h3>4.1 下標檢查法</h3>
+<p>每一條限制裡，<strong>每個下標只能有一種身分</strong>：</p>
+<ol>
+<li>在 \(\sum\) 下面，被加總；或</li>
+<li>在最後面的 \(\forall\)。</li>
+</ol>
+<p>兩個都沒有，是漏寫；兩個都有，是寫錯。左右兩邊沒加總的下標，都要出現在 \(\forall\) 裡。</p>
+
+<h3>4.2 題目的話 → 限制的樣子</h3>
+<div class="tw"><table>
+<tr><th>題目說</th><th>樣子</th></tr>
+<tr><td>每台機器每天最多……</td><td>\(\sum_{\text{工作}}(\cdots) \le \text{能力}_{it},\ \forall i, t\)</td></tr>
+<tr><td>每個需求都要滿足</td><td>\(\sum_{\text{來源}}(\cdots) \ge d_{jt},\ \forall j, t\)</td></tr>
+<tr><td>剩下的留到下一期</td><td>\(\text{上期} + \text{進} = \text{出} + \text{本期},\ \forall t\)，加上期初值</td></tr>
+<tr><td>每人每天最多一班</td><td>\(\sum_s x_{nds} \le 1,\ \forall n, d\)</td></tr>
+<tr><td>比例至少 \(q\)</td><td>\(\sum_i a_ix_i \ge q\sum_i x_i\)（兩邊乘開，才是線性）</td></tr>
+<tr><td>只算某一群</td><td>\(\sum_{i \in I_g}\)，\(I_g\) 是給定的子集合</td></tr>
+<tr><td>連續兩天不能都……</td><td>\(x_{d} + x_{d+1} \le 1,\ d = 1..D-1\)（注意最後一個下標）</td></tr>
+</table></div>
+
+<h3>4.3 三種證明的樣子</h3>
+<div class="tw"><table>
+<tr><th>要證明</th><th>怎麼寫</th></tr>
+<tr><td>\(S\) 是<strong>凸集</strong></td><td>任取 \(x, y \in S\)、\(\lambda \in [0,1]\)，令 \(z = \lambda x + (1-\lambda)y\)，<strong>逐條</strong>檢查 \(z\) 滿足 \(S\) 的條件</td></tr>
+<tr><td><strong>弱對偶</strong></td><td>從一邊的目標開始，用一次限制、一次變號條件，接到另一邊的目標</td></tr>
+<tr><td>最佳值的<strong>不等式</strong></td><td>用已知的解造一個<strong>可行解</strong>（常用凸組合），再用「最佳值不會比任何可行解差」</td></tr>
+</table></div>
+<p>第三種的關鍵：max 問題中，造出可行解 \(z\)，就有「最佳值 \(\ge c^{\mathsf T}z\)」。min 問題則是「最佳值 \(\le c^{\mathsf T}z\)」。</p>
+
+<h3>4.4 證明寫法的扣分點</h3>
+<ul>
+<li>用到 \(\lambda \ge 0\) 和 \(1 - \lambda \ge 0\)（乘上不等式，方向不變），<strong>要寫出來</strong>。</li>
+<li>弱對偶用到 \(x \ge 0\) 和 \(y \ge 0\)，每一步都要寫理由。</li>
+<li>不能用一個例子證明「所有」。但要說「不一定」，一個反例就夠。</li>
+<li>不能從要證明的結論開始推。</li>
+</ul>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：三個證明</h2>
+<div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="題目 A　最佳解的集合是凸集">A</a><a href="#se-s2" aria-label="題目 B　弱對偶：有等式限制">B1</a><a href="#se-s3" aria-label="題目 B　目標值相等，就都是最佳">B2</a><a href="#se-s4" aria-label="題目 C　用凸組合造可行解">C</a></nav>
+<div class="tb" data-s="s0" hidden><h3>題目 A</h3><p>\(P = \{x : Ax \le b,\ x \ge 0\}\)。\(\max\{c^{\mathsf T}x : x \in P\}\) 的最佳值是 \(z^*\)，最佳解的集合是</p>$$S = \{x \in P : c^{\mathsf T}x = z^*\}$$<p>證明 \(S\) 是凸集。</p></div><div class="tb" data-s="s1" hidden><h3>題目 B</h3>$$\begin{aligned}\max\ & c^{\mathsf T}x \\ & Ax \le b,\ \ Dx = d,\ \ x \ge 0\end{aligned}$$<p>對偶：</p>$$\begin{aligned}\min\ & b^{\mathsf T}y + d^{\mathsf T}w \\ & A^{\mathsf T}y + D^{\mathsf T}w \ge c \\ & y \ge 0,\ \ w\ \text{自由}\end{aligned}$$<p>證明弱對偶；再證明：兩邊目標值相等，就都是最佳。</p></div><div class="tb" data-s="s3" hidden><h3>題目 C</h3><p>對每個 \(b\)，令</p>$$v(b) = \max\{c^{\mathsf T}x : Ax \le b,\ x \ge 0\}$$<p>假設用到的 \(b\) 都有最佳解。證明：對任何 \(b^1, b^2\) 和 \(\lambda \in [0, 1]\)，</p>$$v(\lambda b^1 + (1-\lambda)b^2) \ge \lambda v(b^1) + (1-\lambda)v(b^2)$$</div></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">題目 A</span>最佳解的集合是凸集</h3><p class="lead">三件事都要檢查：Az ≤ b、z ≥ 0、目標值。</p>
+<p>任取 \(x, y \in S\)、\(\lambda \in [0, 1]\)，令 \(z = \lambda x + (1-\lambda)y\)。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>Az = λAx + (1−λ)Ay <select class="in" data-a="≤" data-h="Ax ≤ b、Ay ≤ b。" aria-label="選擇"><option value="">?</option><option>≤</option><option>≥</option><option>=</option></select> λb + (1−λ)b = b　（<select class="in" data-a="λ 和 1−λ 都 ≥ 0" data-h="不等式乘上什麼樣的數，方向不變？" aria-label="選擇"><option value="">?</option><option>λ 和 1−λ 都 ≥ 0</option><option>b ≥ 0</option><option>A ≥ 0</option></select>）<br>z ≥ 0　（<select class="in" data-a="兩個非負向量的非負組合" data-h="還沒證明 z 是最佳解。" aria-label="選擇"><option value="">?</option><option>兩個非負向量的非負組合</option><option>因為 z 是最佳解</option></select>）<br>cᵀz = λcᵀx + (1−λ)cᵀy = λz* + (1−λ)z* = <select class="in" data-a="z*" data-h="λ + (1 − λ) = 1。" aria-label="選擇"><option value="">?</option><option>z*</option><option>2z*</option><option>λz*</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>三件都成立，所以 \(z \in S\)，\(S\) 是凸集。∎</p><p><strong>推論</strong>：LP 有兩個不同的最佳解，就有無限多個（W0-2 的多重最適解）。</p></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">題目 B</span>弱對偶：有等式限制</h3><p class="lead">從 cᵀx 開始，一步一步變大。</p>
+<p>任取原問題可行解 \(x\)、對偶可行解 \((y, w)\)。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>cᵀx ≤ (Aᵀy + Dᵀw)ᵀx　（<select class="in" data-a="對偶限制，而且 x ≥ 0" data-h="把 c 換成比較大的 Aᵀy + Dᵀw，要乘上什麼非負的東西？" aria-label="選擇"><option value="">?</option><option>對偶限制，而且 x ≥ 0</option><option>原限制，而且 y ≥ 0</option><option>w 是自由變數</option></select>）<br>= yᵀAx + wᵀDx<br>≤ yᵀb + wᵀd　（<select class="in" data-a="Ax ≤ b、y ≥ 0，還有 Dx = d" data-h="第一項用不等式，第二項用等式。" aria-label="選擇"><option value="">?</option><option>Ax ≤ b、y ≥ 0，還有 Dx = d</option><option>x ≥ 0</option><option>y 和 w 都 ≥ 0</option></select>）</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>所以 \(c^{\mathsf T}x \le b^{\mathsf T}y + d^{\mathsf T}w\)。∎</p><p>\(w\) 沒有正負限制也可以，因為 \(Dx = d\) 是等式，\(w^{\mathsf T}Dx\) 剛好等於 \(w^{\mathsf T}d\)。這就是「等式限制對應自由變數」的原因。</p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">題目 B</span>目標值相等，就都是最佳</h3><p class="lead">拿任何別的可行解來比。</p>
+<p>設 \(\bar x\) 和 \((\bar y, \bar w)\) 可行，而且 \(c^{\mathsf T}\bar x = b^{\mathsf T}\bar y + d^{\mathsf T}\bar w\)。</p>
+<div class="task"><p class="tl">換你做</p><p>任取原問題的可行解 \(x\)：</p><p class='eq'>cᵀx <select class="in" data-a="≤" data-h="用 B1 的弱對偶。" aria-label="選擇"><option value="">?</option><option>≤</option><option>≥</option><option>=</option></select> \(b^{\mathsf T}\bar y + d^{\mathsf T}\bar w\) = <select class="in" data-a="x̄ 的目標值" data-h="題目假設兩邊相等。" aria-label="選擇"><option value="">?</option><option>x̄ 的目標值</option><option>x 的目標值</option><option>0</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>所以沒有任何可行解比 \(\bar x\) 好，\(\bar x\) 是最佳解。對偶同理：任取對偶可行解 \((y, w)\)，\(b^{\mathsf T}y + d^{\mathsf T}w \ge c^{\mathsf T}\bar x = b^{\mathsf T}\bar y + d^{\mathsf T}\bar w\)。∎</p></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">題目 C</span>用凸組合造可行解</h3><p class="lead">先拿兩個最佳解，再混合。</p>
+<p>設 \(x^1, x^2\) 是右手邊 \(b^1, b^2\) 時的最佳解。令 \(z = \lambda x^1 + (1-\lambda)x^2\)。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>Az = λAx¹ + (1−λ)Ax² ≤ <select class="in" data-a="λb¹ + (1−λ)b²" data-h="Ax¹ ≤ b¹，Ax² ≤ b²。" aria-label="選擇"><option value="">?</option><option>λb¹ + (1−λ)b²</option><option>b¹ + b²</option><option>b¹</option></select>，且 z ≥ 0<br>所以右手邊是 λb¹ + (1−λ)b² 時，z 是<select class="in" data-a="可行解" data-h="只檢查了限制。" aria-label="選擇"><option value="">?</option><option>可行解</option><option>最佳解</option></select><br>v(λb¹ + (1−λ)b²) <select class="in" data-a="≥" data-h="max 的最佳值，不會比任何可行解小。" aria-label="選擇"><option value="">?</option><option>≥</option><option>≤</option><option>=</option></select> cᵀz = λv(b¹) + (1−λ)v(b²)</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>∎ 這個結論的意思：\(v(b)\) 是<strong>凹函數</strong>。資源越多，多一單位的價值不會變大。W4-2 的參數分析圖，斜率越來越小，就是這個原因。</p></div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做。</p>
+<div class="q" id="p1"><p class="qh">練習 1　找下標錯誤<span class="tag">易</span></p>
+<p>用例題的符號。每條限制有一個錯，找出來並改正。</p><ol><li>每個月，所有工廠做的產品 \(k\) 總量：\(\sum_{i} x_{ikt} \le 500,\ \forall i, k, t\)。</li><li>工時：\(\sum_{k}\sum_{t} a_kx_{ikt} \le H_{it},\ \forall i\)。</li><li>倉庫平衡：\(v_{jkt} + \sum_i s_{ijkt} = d_{jkt} + v_{jk,t+1},\ \forall j, k,\ t = 1..T\)（\(v_{jkt}\) 是月<strong>底</strong>存貨）。</li></ol>
+<details><summary>答案</summary><div class="body">
+<ol><li>\(i\) 已經加總，不能又放在 \(\forall\)。改成 \(\forall k, t\)。</li><li>右邊有 \(t\)，左邊卻把 \(t\) 加總掉。改成 \(\sum_k a_kx_{ikt} \le H_{it},\ \forall i, t\)。</li><li>月底存貨，期初應該是上個月底。改成 \(v_{jk,t-1} + \sum_i s_{ijkt} = d_{jkt} + v_{jkt}\)，加上 \(v_{jk0} = 0\)。原式在 \(t = T\) 時還會用到不存在的 \(v_{jk,T+1}\)。</li></ol>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2　排課<span class="tag">中</span></p>
+<p>只用下面的符號寫出模型。</p><p>\(C\) 課程、\(R\) 教室、\(T\) 時段、\(P\) 老師的集合；\(C_p \subseteq C\) 是老師 \(p\) 教的課；\(n_c\) 是課程 \(c\) 的人數；\(q_r\) 是教室 \(r\) 的座位；\(h_c\) 是課程 \(c\) 每週要上的時段數；\(w_{ct}\) 是課程 \(c\) 排在時段 \(t\) 的滿意度；\(x_{crt} = 1\) 表示課程 \(c\) 在時段 \(t\) 用教室 \(r\)。</p><p>要求：總滿意度最大；每門課排滿 \(h_c\) 個時段；同一教室同一時段最多一門課；同一門課同一時段最多用一間教室；老師同一時段最多教一門課；座位要夠。</p>
+<details><summary>答案</summary><div class="body">
+$$\begin{aligned}\max\ \ & \sum_{c \in C}\sum_{r \in R}\sum_{t \in T} w_{ct}x_{crt} \\ \text{s.t.}\ \ & \sum_{r}\sum_{t} x_{crt} = h_c, && \forall c \\ & \sum_{c} x_{crt} \le 1, && \forall r, t \\ & \sum_{r} x_{crt} \le 1, && \forall c, t \\ & \sum_{c \in C_p}\sum_{r} x_{crt} \le 1, && \forall p, t \\ & n_cx_{crt} \le q_r, && \forall c, r, t \\ & x_{crt} \in \{0, 1\}\end{aligned}$$<p>如果每門課都有老師，第 3 條可以由第 4 條推出來，寫了也不扣分。座位限制也可以寫成：\(n_c &gt; q_r\) 的 \((c, r)\)，\(x_{crt} = 0\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　證明：交集與聯集<span class="tag">中</span></p>
+<p>(a) 證明：兩個凸集 \(S_1, S_2\) 的交集是凸集。<br>(b) 用 (a) 說明 \(\{x : Ax \le b,\ x \ge 0\}\) 是凸集。可以直接用「半空間 \(\{x : a^{\mathsf T}x \le \beta\}\) 是凸集」。<br>(c) 聯集也是凸集嗎？證明，或舉反例。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 任取 \(x, y \in S_1 \cap S_2\)、\(\lambda \in [0, 1]\)，令 \(z = \lambda x + (1-\lambda)y\)。\(x, y \in S_1\)，\(S_1\) 是凸集，所以 \(z \in S_1\)。同理 \(z \in S_2\)。所以 \(z \in S_1 \cap S_2\)。∎</p><p>(b) 每一列 \(a_i^{\mathsf T}x \le b_i\) 是半空間；\(x_j \ge 0\) 就是 \(-x_j \le 0\)，也是半空間。集合是這有限個半空間的交集。重複用 (a)，就是凸集。∎</p><p>(c) 不一定。\(S_1 = [0, 1]\)、\(S_2 = [2, 3]\)：1 和 2 都在聯集裡，但中點 1.5 不在。</p><p>和 W6 的關係：「二選一」的可行域是聯集，通常不是凸集，所以要用 0-1 變數。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+<div class="q" id="p4"><p class="qh">練習 4　證明：互補鬆弛<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>原問題 \(\max\{c^{\mathsf T}x : Ax \le b,\ x \ge 0\}\)。\(\bar x\) 和 \(\bar y\) 分別是原問題和對偶問題的可行解，而且</p>$$\bar y^{\mathsf T}(b - A\bar x) = 0,\qquad (A^{\mathsf T}\bar y - c)^{\mathsf T}\bar x = 0$$<p>(a) 證明 \(\bar x, \bar y\) 都是最佳解。(b) 證明：如果原問題無界，對偶就沒有可行解。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 第一式：\(b^{\mathsf T}\bar y = \bar y^{\mathsf T}A\bar x\)。第二式：\(\bar y^{\mathsf T}A\bar x = c^{\mathsf T}\bar x\)。所以 \(c^{\mathsf T}\bar x = b^{\mathsf T}\bar y\)。</p><p>任取原問題可行解 \(x\)，由弱對偶 \(c^{\mathsf T}x \le b^{\mathsf T}\bar y = c^{\mathsf T}\bar x\)，所以 \(\bar x\) 最佳。任取對偶可行解 \(y\)，\(b^{\mathsf T}y \ge c^{\mathsf T}\bar x = b^{\mathsf T}\bar y\)，所以 \(\bar y\) 最佳。∎</p><p>(b) 反證。假設對偶有可行解 \(y\)。由弱對偶，所有可行的 \(x\) 都有 \(c^{\mathsf T}x \le b^{\mathsf T}y\)，原問題有上界，和無界矛盾。∎</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　Nurse rostering<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+<p>A hospital plans shifts for the nurses in set \(N\) over days \(d = 1, \dots, D\). Each day has three shifts \(s \in \{1, 2, 3\}\) (morning, evening, night). Use <strong>only</strong> the following notation.</p>
+<ul><li>\(r_{ds}\): number of nurses required on day \(d\), shift \(s\).</li><li>\(c_{ns}\): cost of assigning nurse \(n\) to a shift of type \(s\).</li><li>\(g\): penalty for each missing nurse in a shift.</li><li>\(W\): maximum number of working days for each nurse.</li><li>\(N_0 \subseteq N\): senior nurses.</li><li>\(x_{nds} = 1\) if nurse \(n\) works shift \(s\) on day \(d\); 0 otherwise.</li><li>\(u_{ds} \ge 0\): number of missing nurses on day \(d\), shift \(s\).</li></ul>
+<p>Requirements: (i) each nurse works at most one shift per day; (ii) a nurse who works a night shift cannot work the morning or evening shift on the next day; (iii) each shift has at least one senior nurse; (iv) no nurse works more than three night shifts in any seven consecutive days (\(D \ge 7\)). Formulate a model that minimizes the total cost.</p>
+<details><summary>答案與評分重點</summary><div class="body">
+$$\begin{aligned}\min\ \ & \sum_{n \in N}\sum_{d=1}^{D}\sum_{s=1}^{3} c_{ns}x_{nds} + g\sum_{d=1}^{D}\sum_{s=1}^{3} u_{ds} \\ \text{s.t.}\ \ & \sum_{n \in N} x_{nds} + u_{ds} \ge r_{ds}, && \forall d, s \\ & \sum_{s=1}^{3} x_{nds} \le 1, && \forall n, d && (\text{i}) \\ & x_{nd3} + x_{n,d+1,1} + x_{n,d+1,2} \le 1, && \forall n,\ d = 1..D-1 && (\text{ii}) \\ & \sum_{n \in N_0} x_{nds} \ge 1, && \forall d, s && (\text{iii}) \\ & \sum_{d'=d}^{d+6} x_{nd'3} \le 3, && \forall n,\ d = 1..D-6 && (\text{iv}) \\ & \sum_{d=1}^{D}\sum_{s=1}^{3} x_{nds} \le W, && \forall n \\ & x_{nds} \in \{0, 1\},\ u_{ds} \ge 0\end{aligned}$$
+<p>（ii）可以寫成一條，因為 (i) 已經保證隔天的早班和晚班不會同時是 1。分成兩條也對。</p>
+<p>評分重點：目標兩項和下標（4）；需求加缺額（4）；(i) 和 \(W\)（4）；(ii) 的下標到 \(D-1\)（3）；(iii) 只加總 \(N_0\)（2）；(iv) 的範圍到 \(D-6\)（3）。滿分 20。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：同一個下標，又加總又 ∀</span>
+<p>\(\sum_{k} a_kx_{ikt} \le H_{it},\ \forall i, k, t\)。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>\(k\) 已經加總，左邊沒有「某一個 \(k\)」。寫完每一條，用手指比：每個下標，不是在 \(\sum\)，就是在 \(\forall\)。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：自己加新的符號</span>
+<p>題目說只能用給定符號，答案卻出現 \(M\)、\(p_j\)，或沒有定義的變數。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>先用給定參數算出 \(M\)（例如 \(\tfrac{H_{it}}{a_k}\)）。真的需要新變數，而題目允許時，要先寫清楚意思和範圍。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：證明只檢查一半</span>
+<p>證明 \(\{x : Ax \le b,\ x \ge 0\}\) 是凸集，只寫了 \(Az \le b\) 就結束。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>集合有幾個條件，就要檢查幾個。\(z \ge 0\) 也要寫。最佳解的集合還要檢查目標值。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1　只用給定符號建模</p>
+<p>計時 12 分鐘。只用下面的符號，寫出總成本最小的模型。</p><p>便當公司有中央廚房 \(i \in I\)、學校 \(j \in J\)、菜色 \(k \in K\)、上課日 \(t = 1..T\)。\(d_{jt}\)：學校 \(j\) 第 \(t\) 天需要的便當數。\(P_{it}\)：廚房 \(i\) 第 \(t\) 天最多做幾個便當。\(c_k\)：菜色 \(k\) 每個便當的成本。\(r_{ij}\)：每個便當的運費。\(x_{ijkt}\)：從 \(i\) 送到 \(j\) 的菜色 \(k\) 便當數。\(y_{jkt} = 1\) 表示學校 \(j\) 第 \(t\) 天吃菜色 \(k\)。</p><p>規定：每校每天只吃一種菜色，數量剛好；同一所學校，不能連續兩天吃同一種菜色。</p>
+<details><summary>答案與詳解</summary><div class="body">
+$$\begin{aligned}\min\ \ & \sum_{i,j,k,t}(c_k + r_{ij})x_{ijkt} \\ \text{s.t.}\ \ & \sum_{k} y_{jkt} = 1, && \forall j, t \\ & \sum_{i} x_{ijkt} = d_{jt}y_{jkt}, && \forall j, k, t \\ & \sum_{j}\sum_{k} x_{ijkt} \le P_{it}, && \forall i, t \\ & y_{jkt} + y_{jk,t+1} \le 1, && \forall j, k,\ t = 1..T-1 \\ & x_{ijkt} \ge 0,\ y_{jkt} \in \{0, 1\}\end{aligned}$$<p>第 2 條同時處理「需求」和「沒選就不能送」，不用 \(M\)。便當數可以再加上「整數」。</p><p>常見錯法：最後一條寫到 \(t = T\)；第 2 條寫成 \(\sum_i\sum_k x_{ijkt} = d_{jt}\)，沒有和 \(y\) 連起來。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>判斷對錯，錯的要說明。</p><p>(a) \(\sum_{j} x_{ij} \le b_i,\ \forall i\) 在 \(|I| = 5, |J| = 8\) 時有 40 條。<br>(b) 比例限制 \(\tfrac{x_1}{x_1 + x_2} \ge 0.3\)（\(x_1 + x_2 &gt; 0\)）可以改寫成線性限制。<br>(c) 要證明某個不等式對所有可行解成立，算三個例子都對就可以。<br>(d) 整數規劃的可行解集合一定是凸集。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。\(j\) 加總了，只有 5 條。<br>(b) <strong>對</strong>。\(x_1 \ge 0.3(x_1 + x_2)\)，也就是 \(0.7x_1 - 0.3x_2 \ge 0\)。<br>(c) <strong>錯</strong>。例子不能證明「所有」。<br>(d) <strong>錯</strong>。0 和 1 是整數，0.5 不是。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3　證明題</p>
+<p>計時 10 分鐘。\(\bar x\) 是 \(\min\{c^{\mathsf T}x : Ax \ge b,\ x \ge 0\}\) 的最佳解；目標係數改成 \(c'\) 以後，最佳解是 \(x'\)。證明：</p>$$(c' - c)^{\mathsf T}(x' - \bar x) \le 0$$<p>並用一句話說明它的意思。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>目標改變，可行域不變，所以 \(\bar x\) 和 \(x'\) 在兩個問題都可行。</p><p>\(\bar x\) 對 \(c\) 最佳：\(c^{\mathsf T}\bar x \le c^{\mathsf T}x'\)，所以 \(c^{\mathsf T}(x' - \bar x) \ge 0\)。</p><p>\(x'\) 對 \(c'\) 最佳：\(c'^{\mathsf T}x' \le c'^{\mathsf T}\bar x\)，所以 \(c'^{\mathsf T}(x' - \bar x) \le 0\)。</p><p>兩式相減：\((c' - c)^{\mathsf T}(x' - \bar x) \le 0\)。∎</p><p>意思：如果只有一個成本變高，那個變數的用量不會增加。</p>
+</div></details>
+</div>
+
+<p>下一節是 LP 主線的階段測驗，要一次坐滿 100 分鐘。先把 W0 到 W6 的判準看一遍，再<a href="w7-2.html">到 W7-2 →</a></p>
+<div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w6-2.html">← W6-2</a><a href="../index.html">目錄</a><a href="w7-2.html">W7-2 →</a></nav>
+</main>
+</body>
+</html>
