@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W5-2 指派、轉運與目標規劃</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w5-2">
+<nav class="topnav"><a href="w5-1.html">← W5-1</a><a href="../index.html">目錄</a></nav>
+<h1>W5-2　指派、轉運與目標規劃</h1>
+<p class="sub">第一部分 LP 主線．第 5 週第 2 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘獨立練習、自測和本週混合題當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a><a href="#mix">混合</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能用<strong>匈牙利法</strong>（Hungarian method）解指派問題，包括極大化和人數不相等。</li>
+<li>能把<strong>轉運問題</strong>化成運輸表。</li>
+<li>能用偏差變數寫<strong>目標規劃</strong>（goal programming）模型。</li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>先自己寫答案，再打開核對。</p>
+<div class="q" id="pre1"><p class="qh">回顧 1（W5-1）</p>
+<p>5 個供給點、5 個需求點的平衡運輸問題，基變數有幾個？如果每個供給和需求都是 1，不是 0 的分配有幾個？</p>
+<details><summary>答案</summary><div class="body">
+<p>基變數 \(5 + 5 - 1 = 9\) 個，不是 0 的只有 5 個。所以有 4 個基變數是 0，高度退化，用 MODI 很不方便。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2（W5-1）</p>
+<p>工廠 1 那一列的成本都加 5，最佳分配會變嗎？為什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>不會。每個可行解的成本都增加同樣的數 \(5s_1\)。今天的方法就是一直用這件事。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3（W1-2）</p>
+<p>\(x_1 + x_2 \ge 10\) 改成等式，要加還是減一個非負變數？那個變數的意思是什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>減去剩餘變數：\(x_1 + x_2 - e = 10\)，\(e\) 是超過 10 的量。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：四位外送員</h2>
+<div class="intro"><p>四位外送員、四張訂單，每人送一張。表中是需要的時間（分鐘）。怎麼分配，總時間最少？</p>
+<div class="tw"><table class="hm" data-hm="h" data-raw="1"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>6</td><td>5</td><td>12</td><td>2</td></tr><tr><th>員 2</th><td>10</td><td>10</td><td>8</td><td>2</td></tr><tr><th>員 3</th><td>11</td><td>3</td><td>7</td><td>4</td></tr><tr><th>員 4</th><td>6</td><td>15</td><td>10</td><td>9</td></tr></tbody></table></div>
+<p>這是<strong>指派問題</strong>（assignment problem）：供給和需求都是 1 的運輸問題。可能的分配有 \(4! = 24\) 種，人多的時候不可能一一列出。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-s1" aria-label="想法　把矩陣變簡單，答案不變">1</a><a href="#ex-s2" aria-label="減列　每列減去該列的最小值">2</a><a href="#ex-s3" aria-label="減欄　每欄再減去該欄的最小值">3</a><a href="#ex-s4" aria-label="檢查　能不能選出 4 個 0？">4</a><a href="#ex-s5" aria-label="調整　做出新的 0">5</a><a href="#ex-s6" aria-label="選 0　選出 4 個 0">6</a><a href="#ex-s7" aria-label="檢查　回到原來的時間">7</a></nav>
+<div class="tb" data-s="s0" hidden><h3>時間（分鐘）</h3><div class="tw"><table class="hm" data-hm="h" data-raw="1"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>6</td><td>5</td><td>12</td><td>2</td></tr><tr><th>員 2</th><td>10</td><td>10</td><td>8</td><td>2</td></tr><tr><th>員 3</th><td>11</td><td>3</td><td>7</td><td>4</td></tr><tr><th>員 4</th><td>6</td><td>15</td><td>10</td><td>9</td></tr></tbody></table></div></div><div class="tb" data-s="s2" hidden><h3>每列減完</h3><div class="tw"><table class="hm" data-hm="h"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>4</td><td>3</td><td>10</td><td>0</td></tr><tr><th>員 2</th><td>8</td><td>8</td><td>6</td><td>0</td></tr><tr><th>員 3</th><td>8</td><td>0</td><td>4</td><td>1</td></tr><tr><th>員 4</th><td>0</td><td>9</td><td>4</td><td>3</td></tr></tbody></table></div></div><div class="tb" data-s="s3" hidden><h3>列、欄都減完</h3><div class="tw"><table class="hm" data-hm="h"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>4</td><td>3</td><td>6</td><td>0</td></tr><tr><th>員 2</th><td>8</td><td>8</td><td>2</td><td>0</td></tr><tr><th>員 3</th><td>8</td><td>0</td><td>0</td><td>1</td></tr><tr><th>員 4</th><td>0</td><td>9</td><td>0</td><td>3</td></tr></tbody></table></div></div><div class="tb" data-s="s4" hidden><h3>畫線（有底色）</h3><div class="tw"><table class="hm" data-hm="h" data-cov="2,3|3"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>4</td><td>3</td><td>6</td><td class="cov">0</td></tr><tr><th>員 2</th><td>8</td><td>8</td><td>2</td><td class="cov">0</td></tr><tr><th>員 3</th><td class="cov">8</td><td class="cov">0</td><td class="cov">0</td><td class="dbl">1</td></tr><tr><th>員 4</th><td class="cov">0</td><td class="cov">9</td><td class="cov">0</td><td class="dbl">3</td></tr></tbody></table></div></div><div class="tb" data-s="s5" hidden><h3>調整以後</h3><div class="tw"><table class="hm" data-hm="h"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>2</td><td>1</td><td>4</td><td>0</td></tr><tr><th>員 2</th><td>6</td><td>6</td><td>0</td><td>0</td></tr><tr><th>員 3</th><td>8</td><td>0</td><td>0</td><td>3</td></tr><tr><th>員 4</th><td>0</td><td>9</td><td>0</td><td>5</td></tr></tbody></table></div></div><div class="tb" data-s="s6" hidden><h3>原來的時間</h3><div class="tw"><table class="hm" data-hm="h" data-raw="1" data-star="3,2,1,0"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>6</td><td>5</td><td>12</td><td class="star">2</td></tr><tr><th>員 2</th><td>10</td><td>10</td><td class="star">8</td><td>2</td></tr><tr><th>員 3</th><td>11</td><td class="star">3</td><td>7</td><td>4</td></tr><tr><th>員 4</th><td class="star">6</td><td>15</td><td>10</td><td>9</td></tr></tbody></table></div></div></aside>
+<div class="flow">
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">想法</span>把矩陣變簡單，答案不變</h3><p class="lead">目標：做出很多 0，再從 0 裡面選。</p>
+<p>每一列一定剛好選一格。所以外送員 1 的四個時間都減 2，不管選哪一格，總時間都少 2，<strong>最佳的分配不變</strong>。每一欄也一樣。</p>
+<div class="task"><p class="tl">換你做</p><p>如果矩陣裡都是 ≥ 0 的數，又能選到 4 個 0（不同列、不同欄），這個分配一定是最佳嗎？</p><div class="opts"><button class="op" data-ok="1" data-h="對。總和是 0，不可能更小。">一定</button><button class="op" data-ok="0" data-h="所有數都 ≥ 0，總和最小就是 0，而我們已經做到 0 了。">不一定</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>所以方法是：一直減，直到可以選出 4 個 0。</p></div>
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">減列</span>每列減去該列的最小值</h3><p class="lead">每位外送員，最快也要這麼久。</p>
+<div class="task"><p class="tl">換你做</p><p>四列的最小值：</p><p class='eq'><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="6, 5, 12, 2 的最小" style="width:4ch" aria-label="填入答案">　<input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="10, 10, 8, 2 的最小" style="width:4ch" aria-label="填入答案">　<input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="11, 3, 7, 4 的最小" style="width:4ch" aria-label="填入答案">　<input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="6, 15, 10, 9 的最小" style="width:4ch" aria-label="填入答案"><br>合計 <input class="in" autocomplete="off" autocapitalize="off" data-a="13" data-h="2 + 2 + 3 + 6" style="width:4ch" aria-label="填入答案"></p><p>減完以後，填前兩列：</p><div class="tw"><table class="hm" data-hm="h"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="6 − 2" style="width:3ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="5 − 2" style="width:3ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="10" data-h="12 − 2" style="width:3ch" aria-label="填入答案"></td><td>0</td></tr><tr><th>員 2</th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="8" data-h="10 − 2" style="width:3ch" aria-label="填入答案"></td><td>8</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="8 − 2" style="width:3ch" aria-label="填入答案"></td><td>0</td></tr><tr><th>員 3</th><td>8</td><td>0</td><td>4</td><td>1</td></tr><tr><th>員 4</th><td>0</td><td>9</td><td>4</td><td>3</td></tr></tbody></table></div><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>目前知道：總時間至少 13 分鐘。</p></div>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">減欄</span>每欄再減去該欄的最小值</h3><p class="lead">已經有 0 的欄，不用動。</p>
+<div class="task"><p class="tl">換你做</p><p>四欄的最小值：</p><p class='eq'><input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="4, 8, 8, 0 的最小" style="width:4ch" aria-label="填入答案">　<input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="3, 8, 0, 9 的最小" style="width:4ch" aria-label="填入答案">　<input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="10, 6, 4, 4 的最小" style="width:4ch" aria-label="填入答案">　<input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="0, 0, 1, 3 的最小" style="width:4ch" aria-label="填入答案"></p><div class="tw"><table class="hm" data-hm="h"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>4</td><td>3</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="10 − 4" style="width:3ch" aria-label="填入答案"></td><td>0</td></tr><tr><th>員 2</th><td>8</td><td>8</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="6 − 4" style="width:3ch" aria-label="填入答案"></td><td>0</td></tr><tr><th>員 3</th><td>8</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="4 − 4" style="width:3ch" aria-label="填入答案"></td><td>1</td></tr><tr><th>員 4</th><td>0</td><td>9</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="4 − 4" style="width:3ch" aria-label="填入答案"></td><td>3</td></tr></tbody></table></div><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>下界變成 \(13 + 4 = 17\)。</p></div>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">檢查</span>能不能選出 4 個 0？</h3><p class="lead">用最少的線蓋住所有的 0。線不到 4 條，就選不出來。</p>
+<p>員 1 和員 2 都只有訂單 4 是 0，兩人搶同一張，所以選不出 4 個。</p>
+<p class="demo">有系統地畫線：</p>
+<div class="work"><ol>
+<li>先選盡量多的 0，不同列、不同欄：（員1, 單4）、（員3, 單2）、（員4, 單1），3 個。</li>
+<li>沒選到 0 的列打勾：員 2。</li>
+<li>打勾的列裡有 0 的欄，打勾：單 4。</li>
+<li>打勾的欄裡，被選的 0 所在的列，打勾：員 1。重複 3、4 到沒有新的。</li>
+<li><strong>沒打勾的列、打勾的欄，畫線</strong>：員 3、員 4、單 4。</li>
+</ol></div>
+<div class="task"><p class="tl">換你做</p><div class="tw"><table class="hm" data-hm="h" data-cov="2,3|3"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>4</td><td>3</td><td>6</td><td class="cov">0</td></tr><tr><th>員 2</th><td>8</td><td>8</td><td>2</td><td class="cov">0</td></tr><tr><th>員 3</th><td class="cov">8</td><td class="cov">0</td><td class="cov">0</td><td class="dbl">1</td></tr><tr><th>員 4</th><td class="cov">0</td><td class="cov">9</td><td class="cov">0</td><td class="dbl">3</td></tr></tbody></table></div><p class='eq'>線的數目 = <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="2 列 1 欄" style="width:4ch" aria-label="填入答案">，比 4 <select class="in" data-a="少" data-h="3 和 4 比" aria-label="選擇"><option value="">?</option><option>少</option><option>一樣</option></select>，所以還要調整。</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>線數一定等於能選到的獨立 0 的最大個數（König 定理）。</p></div>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">調整</span>做出新的 0</h3><p class="lead">沒蓋住的減，兩條線交叉的加，其他不變。</p>
+<p>沒蓋住的格子在員 1、員 2 的單 1 到單 3：4, 3, 6, 8, 8, 2。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>最小值 = <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="4, 3, 6, 8, 8, 2 的最小" style="width:4ch" aria-label="填入答案"></p><p>沒蓋住的減 2，交叉的（員 3、員 4 的單 4）加 2：</p><div class="tw"><table class="hm" data-hm="h"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="4 − 2" style="width:3ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="3 − 2" style="width:3ch" aria-label="填入答案"></td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="6 − 2" style="width:3ch" aria-label="填入答案"></td><td>0</td></tr><tr><th>員 2</th><td>6</td><td>6</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="2 − 2" style="width:3ch" aria-label="填入答案"></td><td>0</td></tr><tr><th>員 3</th><td>8</td><td>0</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="交叉：1 + 2" style="width:3ch" aria-label="填入答案"></td></tr><tr><th>員 4</th><td>0</td><td>9</td><td>0</td><td><input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="交叉：3 + 2" style="width:3ch" aria-label="填入答案"></td></tr></tbody></table></div><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>新的 0 在（員2, 單3）。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">沒畫線的列都減 2，畫線的欄都加 2。交叉的格子只有加，沒蓋住的只有減，其他剛好抵消。都是整列、整欄加減，所以最佳分配不變。</p><p class="when">最小值要從「沒蓋住」的格子找。用到被蓋住的數，會出現負數，前面的理由就不成立。</p></div></details>
+</section>
+<section class="st" id="ex-s6" data-s="s6">
+<h3><span class="bd">選 0</span>選出 4 個 0</h3><p class="lead">先選只有一個 0 的列或欄。</p>
+<div class="task"><p class="tl">換你做</p><p>員 1 只有一個 0：</p><p class='eq'>員 1 → 單 <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="第 1 列的 0" style="width:4ch" aria-label="填入答案"><br>員 2 不能再選單 4 → 單 <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="第 2 列另一個 0" style="width:4ch" aria-label="填入答案"><br>員 3 不能再選單 3 → 單 <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="第 3 列另一個 0" style="width:4ch" aria-label="填入答案"><br>員 4 → 單 <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="剩下的" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><div class="tw"><table class="hm" data-hm="h" data-star="3,2,1,0"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>2</td><td>1</td><td>4</td><td class="star">0</td></tr><tr><th>員 2</th><td>6</td><td>6</td><td class="star">0</td><td>0</td></tr><tr><th>員 3</th><td>8</td><td class="star">0</td><td>0</td><td>3</td></tr><tr><th>員 4</th><td class="star">0</td><td>9</td><td>0</td><td>5</td></tr></tbody></table></div></div>
+</section>
+<section class="st" id="ex-s7" data-s="s7">
+<h3><span class="bd">檢查</span>回到原來的時間</h3><p class="lead">答案一定要用原來的數字算。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>總時間 = 2 + 8 + 3 + 6 = <input class="in" autocomplete="off" autocapitalize="off" data-a="19" data-h="加起來" style="width:4ch" aria-label="填入答案"><br>下界：17 + 2 × (4 − 3) = <input class="in" autocomplete="off" autocapitalize="off" data-a="19" data-h="每次調整，下界增加：最小值 × (n − 線數)" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>總時間等於下界，所以是最佳。減去的數就是對偶變數 \(u_i\) 和 \(v_j\)，這就是強對偶。</p></div>
+<p class="small muted">驗證：<code>verify/w5_2.py</code>（24 種分配全部窮舉核對）。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<h3>4.1 匈牙利法的步驟</h3>
+<ol>
+<li>每列減最小值，每欄再減最小值。</li>
+<li>用最少的線蓋住所有的 0。線數 \(= n\)：選出 \(n\) 個獨立的 0，完成。</li>
+<li>線數 \(&lt; n\)：找沒蓋住的最小值 \(k\)。沒蓋住的減 \(k\)，交叉的加 \(k\)，回到 2。</li>
+</ol>
+<p class="key-p">為什麼會停：每次調整，減去的總數增加 \(k(n - \text{線數}) &gt; 0\)。成本是整數時，每次至少增加 1，而它不會超過最佳成本。</p>
+
+<h3>4.2 變化題</h3>
+<div class="tw"><table>
+<tr><th>情況</th><th>做法</th></tr>
+<tr><td>極大化（利潤、分數）</td><td>用「全部的最大值 − 每個數」換成損失，再做極小化。最後用<strong>原來的利潤</strong>算總和</td></tr>
+<tr><td>人比工作多</td><td>加虛擬工作，成本 0。分到虛擬工作的人，就是沒有工作</td></tr>
+<tr><td>工作比人多</td><td>加虛擬的人，成本 0。分給虛擬的人的工作，就是沒人做</td></tr>
+<tr><td>某人不能做某工作</td><td>成本填 \(M\)</td></tr>
+<tr><td>某工作一定要有人做</td><td>虛擬的人做這個工作，成本填 \(M\)</td></tr>
+</table></div>
+<p>極大化又不平衡時，先補虛擬的（利潤 0），再換成損失。這樣虛擬那一格的損失就是最大值，不會寫錯。</p>
+
+<h3>4.3 轉運問題</h3>
+<p><strong>轉運問題</strong>（transshipment problem）：貨可以先到中間的倉庫，再送出去。化成運輸表的方法：</p>
+<ul>
+<li>倉庫<strong>同時是供給點，也是需求點</strong>，供給和需求都設成 \(B\) = 總運量。</li>
+<li>倉庫到自己的成本是 0，意思是「沒有經過這個倉庫的量」。</li>
+<li>不能走的路線填 \(M\)。</li>
+</ul>
+<p><strong>也可以直接寫成 LP</strong>：令 \(x_{ij}\) 是從 \(i\) 到 \(j\) 的運量，每個點一條流量平衡式：</p>
+$$\sum_j x_{ij} - \sum_j x_{ji} = \begin{cases}s_i & i\text{ 是供給點}\\ -d_i & i\text{ 是需求點}\\ 0 & i\text{ 是轉運點}\end{cases}$$
+<p>路線有容量限制時，再加 \(x_{ij} \le u_{ij}\)。這就是一般的最小成本網路流模型。</p>
+
+<h3>4.4 目標規劃</h3>
+<p>一般的限制是一定要滿足的<strong>硬限制</strong>。「希望達到，做不到也可以」的叫<strong>目標</strong>。每個目標加兩個<strong>偏差變數</strong>（deviation variables）：</p>
+$$(\text{實際值}) + d^- - d^+ = \text{目標值},\qquad d^-, d^+ \ge 0$$
+<div class="tw"><table>
+<tr><th>希望</th><th>最小化</th></tr>
+<tr><td>至少達到（利潤、產量）</td><td>\(d^-\)（不足的量）</td></tr>
+<tr><td>不要超過（加班、預算）</td><td>\(d^+\)（超過的量）</td></tr>
+<tr><td>剛好等於</td><td>\(d^- + d^+\)</td></tr>
+</table></div>
+<p>有好幾個目標時：</p>
+<ul>
+<li><strong>優先順序法</strong>（preemptive）：先把第 1 個目標的偏差做到最小，固定下來，再處理第 2 個。寫成 \(\min P_1d_1^- + P_2d_2^+\)，\(P_1 \gg P_2\)。</li>
+<li><strong>加權法</strong>（weighted）：\(\min w_1d_1^- + w_2d_2^+\)，一次解完。權重要考慮單位。</li>
+</ul>
+<p>最佳解中，\(d^-\) 和 \(d^+\) 不會同時是正的（只要它們在目標式的係數和是正的）：兩個同時減去較小的那個，等式仍然成立，目標值更小。</p>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：轉運和目標規劃</h2>
+<div class="intro"><p>先讀 4.3 和 4.4，再做這兩個小例題。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="轉運　倉庫既是供給，也是需求">1</a><a href="#se-s2" aria-label="轉運　讀懂答案">2</a><a href="#se-s3" aria-label="目標規劃　寫偏差變數">3</a><a href="#se-s4" aria-label="目標規劃　利潤優先">4</a><a href="#se-s5" aria-label="目標規劃　換成工時優先">5</a></nav>
+<div class="tb" data-s="s0" hidden><h3>轉運問題</h3><p>兩個工廠供給 60、40，兩家店需求 45、55。可以直送，也可以經過倉庫。單位成本：</p>
+<div class="tw"><table class="data"><tr><th></th><th>倉 1</th><th>倉 2</th><th>店 1</th><th>店 2</th></tr><tr><th>廠 1</th><td>9</td><td>3</td><td>8</td><td>13</td></tr><tr><th>廠 2</th><td>3</td><td>5</td><td>11</td><td>12</td></tr><tr><th>倉 1</th><td></td><td>—</td><td>3</td><td>6</td></tr><tr><th>倉 2</th><td>—</td><td></td><td>7</td><td>5</td></tr></table></div><p>倉庫之間不能互運。</p></div><div class="tb" data-s="s2" hidden><h3>工坊的目標</h3><p>書架 \(x_1\)、小桌 \(x_2\)。一定要遵守：</p>$$\begin{aligned}& x_1 + x_2 \le 8\ (\text{木材}) \\ & x_2 \le 6\ (\text{需求}) \\ & x_1, x_2 \ge 0\end{aligned}$$<p>希望做到：</p><ol><li>利潤 \(4x_1 + 3x_2\) 至少 30 千元。</li><li>工時 \(2x_1 + x_2\) 不超過 12（超過要加班）。</li></ol><div class="graph" data-alt="可行域與兩個候選解 (4,4)、(6,2)" data-graph='{"x": [0, 9], "y": [0, 9], "c": [4, 3], "dir": "max", "cons": [[1, 1, 8, "<=", ""], [0, 1, 6, "<=", ""]], "names": ["", ""], "corners": [], "corner": "", "path": [[4, 4, ""], [6, 2, ""]]}'></div></div></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">轉運</span>倉庫既是供給，也是需求</h3><p class="lead">B = 總運量。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>B = 60 + 40 = <input class="in" autocomplete="off" autocapitalize="off" data-a="100" data-h="總供給" style="width:4ch" aria-label="填入答案"><br>倉庫 1 的供給 = <input class="in" autocomplete="off" autocapitalize="off" data-a="100" data-h="就是 B" style="width:4ch" aria-label="填入答案">，倉庫 1 的需求 = <input class="in" autocomplete="off" autocapitalize="off" data-a="100" data-h="也是 B" style="width:4ch" aria-label="填入答案"><br>倉庫 1 → 倉庫 1 的成本 = <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="表示沒有經過倉庫，不用錢。" style="width:4ch" aria-label="填入答案"><br>倉庫 1 → 倉庫 2 的成本 = <select class="in" data-a="M" data-h="題目說倉庫之間不能互運。" aria-label="選擇"><option value="">?</option><option>0</option><option>5</option><option>M</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><div class="tw"><table class="tp" data-tp="ts"><thead><tr><th></th><th>倉 1</th><th>倉 2</th><th>店 1</th><th>店 2</th><th>供給</th></tr></thead><tbody><tr><th>廠 1</th><td data-ij="0,0"><span class="tc">9</span></td><td data-ij="0,1"><span class="tc">3</span></td><td data-ij="0,2"><span class="tc">8</span></td><td data-ij="0,3"><span class="tc">13</span></td><td class="sm">60</td></tr><tr><th>廠 2</th><td data-ij="1,0"><span class="tc">3</span></td><td data-ij="1,1"><span class="tc">5</span></td><td data-ij="1,2"><span class="tc">11</span></td><td data-ij="1,3"><span class="tc">12</span></td><td class="sm">40</td></tr><tr><th>倉 1</th><td data-ij="2,0"><span class="tc">0</span></td><td data-ij="2,1"><span class="tc"><i>M</i></span></td><td data-ij="2,2"><span class="tc">3</span></td><td data-ij="2,3"><span class="tc">6</span></td><td class="sm">100</td></tr><tr><th>倉 2</th><td data-ij="3,0"><span class="tc"><i>M</i></span></td><td data-ij="3,1"><span class="tc">0</span></td><td data-ij="3,2"><span class="tc">7</span></td><td data-ij="3,3"><span class="tc">5</span></td><td class="sm">100</td></tr><tr><th>需求</th><td class="sm">100</td><td class="sm">100</td><td class="sm">45</td><td class="sm">55</td><td class="sm">300</td></tr></tbody></table></div><p>這就是普通的 4×4 運輸問題，用 Vogel 和 MODI 解。</p></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">轉運</span>讀懂答案</h3><p class="lead">倉庫自己那一格，要從 B 扣掉。</p>
+<p>最佳分配：</p>
+<div class="tw"><table class="tp" data-tp="ts"><thead><tr><th></th><th>倉 1</th><th>倉 2</th><th>店 1</th><th>店 2</th><th>供給</th></tr></thead><tbody><tr><th>廠 1</th><td data-ij="0,0"><span class="tc">9</span></td><td data-ij="0,1" data-x="55"><span class="tc">3</span><b>55</b></td><td data-ij="0,2" data-x="5"><span class="tc">8</span><b>5</b></td><td data-ij="0,3"><span class="tc">13</span></td><td class="sm">60</td></tr><tr><th>廠 2</th><td data-ij="1,0" data-x="40"><span class="tc">3</span><b>40</b></td><td data-ij="1,1"><span class="tc">5</span></td><td data-ij="1,2"><span class="tc">11</span></td><td data-ij="1,3"><span class="tc">12</span></td><td class="sm">40</td></tr><tr><th>倉 1</th><td data-ij="2,0" data-x="60"><span class="tc">0</span><b>60</b></td><td data-ij="2,1"><span class="tc"><i>M</i></span></td><td data-ij="2,2" data-x="40"><span class="tc">3</span><b>40</b></td><td data-ij="2,3"><span class="tc">6</span></td><td class="sm">100</td></tr><tr><th>倉 2</th><td data-ij="3,0"><span class="tc"><i>M</i></span></td><td data-ij="3,1" data-x="45"><span class="tc">0</span><b>45</b></td><td data-ij="3,2"><span class="tc">7</span></td><td data-ij="3,3" data-x="55"><span class="tc">5</span><b>55</b></td><td class="sm">100</td></tr><tr><th>需求</th><td class="sm">100</td><td class="sm">100</td><td class="sm">45</td><td class="sm">55</td><td class="sm">300</td></tr></tbody></table></div>
+<div class="task"><p class="tl">換你做</p><p class='eq'>經過倉庫 1 的量 = 100 − 60 = <input class="in" autocomplete="off" autocapitalize="off" data-a="40" data-h="對角線的 60 是沒用到的" style="width:4ch" aria-label="填入答案"><br>經過倉庫 2 的量 = 100 − 45 = <input class="in" autocomplete="off" autocapitalize="off" data-a="55" data-h="對角線的 45 是沒用到的" style="width:4ch" aria-label="填入答案"><br>工廠 1 直送店 1 的量 = <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="看（廠 1, 店 1）" style="width:4ch" aria-label="填入答案"><br>總成本 = 165 + 40 + 120 + 120 + 275 = <input class="in" autocomplete="off" autocapitalize="off" data-a="720" data-h="加起來" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>路線：廠 1 → 倉 2 → 店 2（55）、廠 1 → 店 1（5）、廠 2 → 倉 1 → 店 1（40）。</p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">目標規劃</span>寫偏差變數</h3><p class="lead">先看希望「至少」還是「不超過」。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>利潤：4x₁ + 3x₂ + d₁⁻ − d₁⁺ = <input class="in" autocomplete="off" autocapitalize="off" data-a="30" data-h="利潤的目標值" style="width:4ch" aria-label="填入答案">，要最小化 <select class="in" data-a="d₁⁻" data-h="利潤怕不足。" aria-label="選擇"><option value="">?</option><option>d₁⁻</option><option>d₁⁺</option></select><br>工時：2x₁ + x₂ + d₂⁻ − d₂⁺ = <input class="in" autocomplete="off" autocapitalize="off" data-a="12" data-h="工時的目標值" style="width:4ch" aria-label="填入答案">，要最小化 <select class="in" data-a="d₂⁺" data-h="工時怕超過。" aria-label="選擇"><option value="">?</option><option>d₂⁻</option><option>d₂⁺</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>木材和需求是硬限制，照原來的寫法，不加偏差變數。</p></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">目標規劃</span>利潤優先</h3><p class="lead">先讓 d₁⁻ 最小，再讓 d₂⁺ 最小。</p>
+<p>先看利潤做不做得到：木材用完時 \(x_2 = 8 - x_1\)，利潤是 \(24 + x_1\)。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>24 + x₁ ≥ 30　→　x₁ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="30 − 24" style="width:4ch" aria-label="填入答案">，所以 d₁⁻ 可以是 <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="利潤目標做得到" style="width:4ch" aria-label="填入答案"><br>在這些點中工時最少的是 (6, 2)，工時 <input class="in" autocomplete="off" autocapitalize="off" data-a="14" data-h="2×6 + 2" style="width:4ch" aria-label="填入答案">，d₂⁺ = <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="14 − 12" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>答案：書架 6、小桌 2，利潤剛好 30，加班 2 小時。</p><p>為什麼是 \((6, 2)\)：工時 \(= (4x_1 + 3x_2) - 2(x_1 + x_2) \ge 30 - 2 \times 8 = 14\)，等號在利潤 30、木材 8 時成立。</p></div>
+</section>
+<section class="st" id="se-s5" data-s="s5">
+<h3><span class="bd">目標規劃</span>換成工時優先</h3><p class="lead">順序不同，答案就不同。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>工時不超過 12 時，最大利潤是 <input class="in" autocomplete="off" autocapitalize="off" data-a="28" data-h="這就是 W1 的工坊題" style="width:4ch" aria-label="填入答案">，在 (4, 4)<br>d₂⁺ = 0，d₁⁻ = <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="30 − 28" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>兩個都合理，看老闆重視哪一個。這是<strong>決策</strong>，不是數學能決定的。</p><p>加權法 \(\min w_1d_1^- + w_2d_2^+\)：\(w_1 &gt; w_2\) 會得到 \((6, 2)\)，\(w_1 &lt; w_2\) 會得到 \((4, 4)\)。權重相等時，兩點之間都一樣好。</p></div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做。</p>
+<div class="q" id="p1"><p class="qh">練習 1　匈牙利法<span class="tag">易</span></p>
+<p>三人三工作，成本如下，求最小總成本的分配。</p><div class="tw"><table class="hm" data-hm="h1" data-raw="1"><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th></tr></thead><tbody><tr><th>人 1</th><td>13</td><td>7</td><td>8</td></tr><tr><th>人 2</th><td>11</td><td>12</td><td>9</td></tr><tr><th>人 3</th><td>14</td><td>3</td><td>6</td></tr></tbody></table></div>
+<details><summary>答案</summary><div class="body">
+<div class="tw"><table class="hm" data-hm="h1" data-raw="1"><caption>每列減最小值</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>減去</th></tr></thead><tbody><tr><th>人 1</th><td>13</td><td>7</td><td>8</td><td>7</td></tr><tr><th>人 2</th><td>11</td><td>12</td><td>9</td><td>9</td></tr><tr><th>人 3</th><td>14</td><td>3</td><td>6</td><td>3</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="h1"><caption>每欄減最小值</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th></tr></thead><tbody><tr><th>人 1</th><td>6</td><td>0</td><td>1</td></tr><tr><th>人 2</th><td>2</td><td>3</td><td>0</td></tr><tr><th>人 3</th><td>11</td><td>0</td><td>3</td></tr><tr><th>減去</th><td>2</td><td>0</td><td>0</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="h1" data-cov="1|1"><caption>2 條線蓋住所有的 0（有底色），少於 3；沒蓋住的最小值是 1</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th></tr></thead><tbody><tr><th>人 1</th><td>4</td><td class="cov">0</td><td>1</td></tr><tr><th>人 2</th><td class="cov">0</td><td class="dbl">3</td><td class="cov">0</td></tr><tr><th>人 3</th><td>9</td><td class="cov">0</td><td>3</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="h1" data-star="2,0,1"><caption>3 個不同列、不同欄的 0</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th></tr></thead><tbody><tr><th>人 1</th><td>3</td><td>0</td><td class="star">0</td></tr><tr><th>人 2</th><td class="star">0</td><td>4</td><td>0</td></tr><tr><th>人 3</th><td>8</td><td class="star">0</td><td>2</td></tr></tbody></table></div><p>人 1 → 工作 3、人 2 → 工作 1、人 3 → 工作 2，總成本 \(8 + 11 + 3 = 22\)。下界：列減 \(7 + 9 + 3 = 19\)，欄減 2，調整 \(1 \times (3 - 2) = 1\)，合計 22 ✓。</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2　極大化、不平衡<span class="tag">中</span></p>
+<p>四位工讀生、三個攤位，每個攤位要一人。表中是預估營業額（千元）。求營業額最大的分配。誰沒有排到？</p><div class="tw "><table><thead><tr><th></th><th>攤位 1</th><th>攤位 2</th><th>攤位 3</th></tr></thead><tbody><tr><th>工讀生 1</th><td>12</td><td>16</td><td>17</td></tr><tr><th>工讀生 2</th><td>9</td><td>11</td><td>6</td></tr><tr><th>工讀生 3</th><td>7</td><td>9</td><td>12</td></tr><tr><th>工讀生 4</th><td>11</td><td>17</td><td>5</td></tr></tbody></table></div>
+<details><summary>答案</summary><div class="body">
+<p>加虛擬攤位（營業額 0），再用最大值 17 減每個數：</p><div class="tw"><table class="hm" data-hm="x1" data-raw="1"><caption>每列減最小值</caption><thead><tr><th></th><th>攤 1</th><th>攤 2</th><th>攤 3</th><th>虛擬</th><th>減去</th></tr></thead><tbody><tr><th>生 1</th><td>5</td><td>1</td><td>0</td><td>17</td><td>0</td></tr><tr><th>生 2</th><td>8</td><td>6</td><td>11</td><td>17</td><td>6</td></tr><tr><th>生 3</th><td>10</td><td>8</td><td>5</td><td>17</td><td>5</td></tr><tr><th>生 4</th><td>6</td><td>0</td><td>12</td><td>17</td><td>0</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="x1"><caption>每欄減最小值</caption><thead><tr><th></th><th>攤 1</th><th>攤 2</th><th>攤 3</th><th>虛擬</th></tr></thead><tbody><tr><th>生 1</th><td>5</td><td>1</td><td>0</td><td>17</td></tr><tr><th>生 2</th><td>2</td><td>0</td><td>5</td><td>11</td></tr><tr><th>生 3</th><td>5</td><td>3</td><td>0</td><td>12</td></tr><tr><th>生 4</th><td>6</td><td>0</td><td>12</td><td>17</td></tr><tr><th>減去</th><td>2</td><td>0</td><td>0</td><td>11</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="x1" data-cov="1,3|2"><caption>3 條線蓋住所有的 0（有底色），少於 4；沒蓋住的最小值是 1</caption><thead><tr><th></th><th>攤 1</th><th>攤 2</th><th>攤 3</th><th>虛擬</th></tr></thead><tbody><tr><th>生 1</th><td>3</td><td>1</td><td class="cov">0</td><td>6</td></tr><tr><th>生 2</th><td class="cov">0</td><td class="cov">0</td><td class="dbl">5</td><td class="cov">0</td></tr><tr><th>生 3</th><td>3</td><td>3</td><td class="cov">0</td><td>1</td></tr><tr><th>生 4</th><td class="cov">4</td><td class="cov">0</td><td class="dbl">12</td><td class="cov">6</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="x1" data-star="2,0,3,1"><caption>4 個不同列、不同欄的 0</caption><thead><tr><th></th><th>攤 1</th><th>攤 2</th><th>攤 3</th><th>虛擬</th></tr></thead><tbody><tr><th>生 1</th><td>2</td><td>0</td><td class="star">0</td><td>5</td></tr><tr><th>生 2</th><td class="star">0</td><td>0</td><td>6</td><td>0</td></tr><tr><th>生 3</th><td>2</td><td>2</td><td>0</td><td class="star">0</td></tr><tr><th>生 4</th><td>4</td><td class="star">0</td><td>13</td><td>6</td></tr></tbody></table></div><p>生 1 → 攤 3、生 2 → 攤 1、生 4 → 攤 2，生 3 沒有排到。營業額 \(17 + 9 + 17 = 43\) 千元。</p><p>不是「把每攤最高分的人排進去」這麼簡單：攤位 1 最適合生 1（12），但生 1 去攤 3 更好。</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　目標規劃<span class="tag">中</span></p>
+<p>便當店每天做排骨便當 \(x_1\)、素食便當 \(x_2\)（單位：十個）。包裝人力只夠 \(x_1 + x_2 \le 20\)，這是硬限制。目標依序是：</p><ol><li>利潤 \(5x_1 + 8x_2\) 至少 130。</li><li>蔬菜 \(x_1 + 3x_2\) 不超過 36（超過要臨時加買）。</li></ol><p>(a) 寫出目標規劃模型。(b) 用圖或推理求解。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a)</p>$$\begin{aligned}\min\ \ & P_1d_1^- + P_2d_2^+ \\ \text{s.t.}\ \ & 5x_1 + 8x_2 + d_1^- - d_1^+ = 130 \\ & x_1 + 3x_2 + d_2^- - d_2^+ = 36 \\ & x_1 + x_2 \le 20 \\ & x_1, x_2, d_1^\pm, d_2^\pm \ge 0\end{aligned}$$<p>(b) 第 1 個目標做得到，例如 \((10, 10)\) 的利潤是 130，所以 \(d_1^- = 0\)。</p><p>在利潤 \(\ge 130\)、\(x_1 + x_2 \le 20\) 之中，蔬菜最少的是兩條線的交點 \((10, 10)\)，用量 40，\(d_2^+ = 4\)。</p><p>理由：\(x_1 + 3x_2 = \tfrac23(5x_1 + 8x_2) - \tfrac73(x_1 + x_2) \ge \tfrac23 \times 130 - \tfrac73 \times 20 = 40\)。也可以把三個角點 \((10, 10)\)、\((0, 20)\)、\((0, 16.25)\) 代入比較：40、60、48.75。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+<div class="q" id="p4"><p class="qh">練習 4　轉運問題<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>和半完成例題同樣的供給（60、40）和需求（45、55），倉庫之間不能互運。成本改成：</p><div class="tw "><table><thead><tr><th></th><th>倉 1</th><th>倉 2</th><th>店 1</th><th>店 2</th></tr></thead><tbody><tr><th>廠 1</th><td>2</td><td>3</td><td>8</td><td>10</td></tr><tr><th>廠 2</th><td>9</td><td>8</td><td>10</td><td>16</td></tr><tr><th>倉 1</th><td></td><td>—</td><td>5</td><td>8</td></tr><tr><th>倉 2</th><td>—</td><td></td><td>7</td><td>4</td></tr></tbody></table></div><p>有人提出：廠 1 送倉 1 五單位、送倉 2 五十五單位；廠 2 直送店 1 四十單位；倉 1 送店 1 五單位；倉 2 送店 2 五十五單位。</p><p>(a) 寫成運輸表，填入這個分配。(b) 用 MODI 檢查是不是最佳。(c) 總成本是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a)(b) 倉庫的對角線填 \(100 - 5 = 95\) 和 \(100 - 55 = 45\)：</p><div class="tw"><table class="tp" data-tp="ts2" data-st=1><thead><tr><th></th><th>倉 1</th><th>倉 2</th><th>店 1</th><th>店 2</th><th>供給</th><th><i>u<sub>i</sub></i></th></tr></thead><tbody><tr><th>廠 1</th><td data-ij="0,0" data-x="5"><span class="tc">2</span><b>5</b></td><td data-ij="0,1" data-x="55"><span class="tc">3</span><b>55</b></td><td data-ij="0,2" data-rc="1" class="nb"><span class="tc">8</span><span class="rc">(1)</span></td><td data-ij="0,3" data-rc="3" class="nb"><span class="tc">10</span><span class="rc">(3)</span></td><td class="sm">60</td><td class="sm" data-u="0">0</td></tr><tr><th>廠 2</th><td data-ij="1,0" data-rc="4" class="nb"><span class="tc">9</span><span class="rc">(4)</span></td><td data-ij="1,1" data-rc="2" class="nb"><span class="tc">8</span><span class="rc">(2)</span></td><td data-ij="1,2" data-x="40"><span class="tc">10</span><b>40</b></td><td data-ij="1,3" data-rc="6" class="nb"><span class="tc">16</span><span class="rc">(6)</span></td><td class="sm">40</td><td class="sm" data-u="3">3</td></tr><tr><th>倉 1</th><td data-ij="2,0" data-x="95"><span class="tc">0</span><b>95</b></td><td data-ij="2,1" class="nb"><span class="tc"><i>M</i></span><span class="rc">(大)</span></td><td data-ij="2,2" data-x="5"><span class="tc">5</span><b>5</b></td><td data-ij="2,3" data-rc="3" class="nb"><span class="tc">8</span><span class="rc">(3)</span></td><td class="sm">100</td><td class="sm" data-u="-2">−2</td></tr><tr><th>倉 2</th><td data-ij="3,0" class="nb"><span class="tc"><i>M</i></span><span class="rc">(大)</span></td><td data-ij="3,1" data-x="45"><span class="tc">0</span><b>45</b></td><td data-ij="3,2" data-rc="3" class="nb"><span class="tc">7</span><span class="rc">(3)</span></td><td data-ij="3,3" data-x="55"><span class="tc">4</span><b>55</b></td><td class="sm">100</td><td class="sm" data-u="-3">−3</td></tr><tr><th>需求</th><td class="sm">100</td><td class="sm">100</td><td class="sm">45</td><td class="sm">55</td><td class="sm">300</td><td class=sm></td></tr><tr><th><i>v<sub>j</sub></i></th><td class="sm" data-v="2">2</td><td class="sm" data-v="3">3</td><td class="sm" data-v="7">7</td><td class="sm" data-v="7">7</td><td class=sm></td><td class=sm></td></tr></tbody></table></div><p>7 個基變數，檢驗數都 \(\ge 0\)（\(M\) 的格子一定很大），所以是最佳。</p><p>(c) \(10 + 165 + 400 + 25 + 220 = 820\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　極大化與證明<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+<p>(a) 證明：指派問題的成本矩陣中，某一列的每個數都減去同一個常數 \(k\)，最佳分配不變。<br>(b) 用匈牙利法求下面的<strong>最大</strong>總利潤。</p><div class="tw "><table><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td>8</td><td>11</td><td>14</td><td>10</td></tr><tr><th>人 2</th><td>17</td><td>9</td><td>9</td><td>8</td></tr><tr><th>人 3</th><td>18</td><td>5</td><td>18</td><td>13</td></tr><tr><th>人 4</th><td>17</td><td>17</td><td>15</td><td>19</td></tr></tbody></table></div><p>(c) 不用重算：如果人 2 每個工作的利潤都增加 4，最佳分配和總利潤怎麼變？</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 設第 \(r\) 列減去 \(k\)。任何可行分配 \(x\) 滿足 \(\sum_j x_{rj} = 1\)，所以新的總成本是</p>$$\sum_{i,j}c_{ij}x_{ij} - k\sum_j x_{rj} = \sum_{i,j}c_{ij}x_{ij} - k$$<p>每個可行分配都剛好少 \(k\)，大小順序不變，所以最佳分配不變。∎</p><p>(b) 用最大值 19 減每個數：</p><div class="tw"><table class="hm" data-hm="x2" data-raw="1"><caption>每列減最小值</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th><th>減去</th></tr></thead><tbody><tr><th>人 1</th><td>11</td><td>8</td><td>5</td><td>9</td><td>5</td></tr><tr><th>人 2</th><td>2</td><td>10</td><td>10</td><td>11</td><td>2</td></tr><tr><th>人 3</th><td>1</td><td>14</td><td>1</td><td>6</td><td>1</td></tr><tr><th>人 4</th><td>2</td><td>2</td><td>4</td><td>0</td><td>0</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="x2"><caption>每欄減最小值</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td>6</td><td>3</td><td>0</td><td>4</td></tr><tr><th>人 2</th><td>0</td><td>8</td><td>8</td><td>9</td></tr><tr><th>人 3</th><td>0</td><td>13</td><td>0</td><td>5</td></tr><tr><th>人 4</th><td>2</td><td>2</td><td>4</td><td>0</td></tr><tr><th>減去</th><td>0</td><td>2</td><td>0</td><td>0</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="x2" data-cov="3|0,2"><caption>3 條線蓋住所有的 0（有底色），少於 4；沒蓋住的最小值是 1</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td class="cov">6</td><td>1</td><td class="cov">0</td><td>4</td></tr><tr><th>人 2</th><td class="cov">0</td><td>6</td><td class="cov">8</td><td>9</td></tr><tr><th>人 3</th><td class="cov">0</td><td>11</td><td class="cov">0</td><td>5</td></tr><tr><th>人 4</th><td class="dbl">2</td><td class="cov">0</td><td class="dbl">4</td><td class="cov">0</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="x2" data-star="1,0,2,3"><caption>4 個不同列、不同欄的 0</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td>6</td><td class="star">0</td><td>0</td><td>3</td></tr><tr><th>人 2</th><td class="star">0</td><td>5</td><td>8</td><td>8</td></tr><tr><th>人 3</th><td>0</td><td>10</td><td class="star">0</td><td>4</td></tr><tr><th>人 4</th><td>3</td><td>0</td><td>5</td><td class="star">0</td></tr></tbody></table></div><p>人 1 → 工作 2、人 2 → 工作 1、人 3 → 工作 3、人 4 → 工作 4。總利潤 \(11 + 17 + 18 + 19 = 65\)。</p><p>(c) 利潤加 4，換成的損失就減 4。由 (a)（\(k = 4\)），分配不變，總利潤 69。</p><p>評分重點：(a) 要用到「每列剛好選一格」；(b) 最後要換回原來的利潤。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：調整時，忘記交叉的格子要加</span>
+<div class="tw"><table class="hm" data-hm="h" data-raw="bad"><thead><tr><th></th><th>單 1</th><th>單 2</th><th>單 3</th><th>單 4</th></tr></thead><tbody><tr><th>員 1</th><td>2</td><td>1</td><td>4</td><td>0</td></tr><tr><th>員 2</th><td>6</td><td>6</td><td>0</td><td>0</td></tr><tr><th>員 3</th><td>8</td><td>0</td><td>0</td><td>1</td></tr><tr><th>員 4</th><td>0</td><td>9</td><td>0</td><td>3</td></tr></tbody></table></div><p>沒蓋住的都減 2，其他不動。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>這樣不等於整列、整欄加減，最佳分配可能改變。被兩條線蓋住的格子要加 2。檢查方法：任選兩列兩欄，\(a + d - b - c\) 的值調整前後要一樣。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：極大化直接每列減最大值，忘了變號</span>
+<p>利潤 \(12, 16, 17, 0\)，減去 17 得到 \(-5, -1, 0, -17\)，就開始找 0。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>匈牙利法要求所有的數都 \(\ge 0\)。應該用「最大值 − 每個數」：\(5, 1, 0, 17\)。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：偏差變數選錯邊</span>
+<p>「利潤至少 30，所以最小化 \(d_1^+\)。」</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>\(d^+\) 是<strong>超過</strong>的量。利潤超過是好事，不用懲罰。先用一句中文說「我怕它太多，還是太少」，再選變數。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1</p>
+<p>計時 12 分鐘。求最小總成本的分配。</p><div class="tw"><table class="hm" data-hm="h2" data-raw="1"><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td>7</td><td>3</td><td>6</td><td>3</td></tr><tr><th>人 2</th><td>12</td><td>8</td><td>3</td><td>9</td></tr><tr><th>人 3</th><td>10</td><td>6</td><td>3</td><td>10</td></tr><tr><th>人 4</th><td>13</td><td>7</td><td>12</td><td>14</td></tr></tbody></table></div>
+<details><summary>答案與詳解</summary><div class="body">
+<div class="tw"><table class="hm" data-hm="h2" data-raw="1"><caption>每列減最小值</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th><th>減去</th></tr></thead><tbody><tr><th>人 1</th><td>7</td><td>3</td><td>6</td><td>3</td><td>3</td></tr><tr><th>人 2</th><td>12</td><td>8</td><td>3</td><td>9</td><td>3</td></tr><tr><th>人 3</th><td>10</td><td>6</td><td>3</td><td>10</td><td>3</td></tr><tr><th>人 4</th><td>13</td><td>7</td><td>12</td><td>14</td><td>7</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="h2"><caption>每欄減最小值</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td>4</td><td>0</td><td>3</td><td>0</td></tr><tr><th>人 2</th><td>9</td><td>5</td><td>0</td><td>6</td></tr><tr><th>人 3</th><td>7</td><td>3</td><td>0</td><td>7</td></tr><tr><th>人 4</th><td>6</td><td>0</td><td>5</td><td>7</td></tr><tr><th>減去</th><td>4</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="h2" data-cov="0,3|2"><caption>3 條線蓋住所有的 0（有底色），少於 4；沒蓋住的最小值是 3</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td class="cov">0</td><td class="cov">0</td><td class="dbl">3</td><td class="cov">0</td></tr><tr><th>人 2</th><td>5</td><td>5</td><td class="cov">0</td><td>6</td></tr><tr><th>人 3</th><td>3</td><td>3</td><td class="cov">0</td><td>7</td></tr><tr><th>人 4</th><td class="cov">2</td><td class="cov">0</td><td class="dbl">5</td><td class="cov">7</td></tr></tbody></table></div><div class="tw"><table class="hm" data-hm="h2" data-star="3,2,0,1"><caption>4 個不同列、不同欄的 0</caption><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td>0</td><td>0</td><td>6</td><td class="star">0</td></tr><tr><th>人 2</th><td>2</td><td>2</td><td class="star">0</td><td>3</td></tr><tr><th>人 3</th><td class="star">0</td><td>0</td><td>0</td><td>4</td></tr><tr><th>人 4</th><td>2</td><td class="star">0</td><td>8</td><td>7</td></tr></tbody></table></div><p>人 1 → 工作 4、人 2 → 工作 3、人 3 → 工作 1、人 4 → 工作 2，總成本 \(3 + 3 + 10 + 7 = 23\)。</p><p>最少的線，畫法可能不只一種，中間的矩陣和調整次數也可能不同，但最後的總成本一定是 23。</p><p>常見錯法：調整後沒有重新數線，就直接選 0。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>判斷對錯，錯的要說明。</p><p>(a) 指派問題是運輸問題的特例。<br>(b) 成本矩陣的每個數都乘 2，最佳分配不變。<br>(c) 某一列減去最小值後，總成本的最佳值不變。<br>(d) 轉運問題中，倉庫的供給和需求設成比總運量大的數，答案也不會錯。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>對</strong>。供給和需求都是 1。<br>(b) <strong>對</strong>。每個分配的總成本都乘 2，順序不變。<br>(c) <strong>錯</strong>。最佳<strong>分配</strong>不變，最佳<strong>值</strong>少了那個最小值。<br>(d) <strong>對</strong>。多出來的量留在對角線，成本 0。（太小就會錯，會限制倉庫的流量。）</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3　建立目標規劃模型</p>
+<p>學校要用 \(x_1\) 萬元買設備、\(x_2\) 萬元辦活動。硬限制是總額不超過 100 萬元。目標依序是：(1) 受益人數 \(3x_1 + 5x_2\) 至少 400；(2) 設備剛好 40 萬元；(3) 活動不超過 50 萬元。寫出優先順序的目標規劃模型。</p>
+<details><summary>答案與詳解</summary><div class="body">
+$$\begin{aligned}\min\ \ & P_1d_1^- + P_2(d_2^- + d_2^+) + P_3d_3^+ \\ \text{s.t.}\ \ & 3x_1 + 5x_2 + d_1^- - d_1^+ = 400 \\ & x_1 + d_2^- - d_2^+ = 40 \\ & x_2 + d_3^- - d_3^+ = 50 \\ & x_1 + x_2 \le 100 \\ & x_1, x_2, d_i^-, d_i^+ \ge 0,\quad i = 1, 2, 3\end{aligned}$$<p>常見錯法：把「剛好 40」只寫一個偏差；把硬限制也加上偏差變數。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="mix">
+<h2>本週混合題（課後）</h2>
+<p>W0 到 W5 混在一起。每題的<strong>第一問一律是：該用什麼方法？為什麼？</strong></p>
+<div class="q" id="m1"><p class="qh">混合 1　運輸、指派，還是一般 LP？</p>
+<p>(a) 5 位老師教 5 門課，每人一門，給偏好分數。<br>(b) 3 個倉庫供貨給 6 家店，每家店的需求不同。<br>(c) 同 (b)，但每個倉庫的貨有兩種，共用同一輛卡車的載重。<br>(d) 6 個月的生產計畫，正常班和加班，可以存貨。<br>(e) 同 (d)，但每做一單位要用 2 種原料，原料每月有限。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 指派，匈牙利法（分數是極大化）。<br>(b) 運輸，Vogel + MODI。<br>(c) <strong>一般 LP</strong>。載重限制把兩種貨綁在一起，不再是「每列、每欄的和」。<br>(d) 運輸表（生產排程）。<br>(e) <strong>一般 LP</strong>。多了原料限制。</p><p>判斷方法：每個變數是不是剛好出現在一條供給、一條需求限制裡，係數都是 1？是，才是運輸問題。</p>
+</div></details>
+</div>
+
+<div class="q" id="m2"><p class="qh">混合 2　建模：醫院排班</p>
+<p>一天分成 6 個時段（每段 4 小時），第 \(t\) 個時段至少需要 \(r_t\) 位護理師。每個人從某個時段開始，連續上 2 個時段。每天的安排都一樣，所以第 6 時段開始的人，會上到第二天的第 1 時段。用 \(x_t\)（第 \(t\) 時段開始上班的人數）寫出人數最少的模型。這是運輸問題嗎？</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p><strong>方法</strong>：一般 LP（人數應該是整數，W6 會正式處理）。</p>$$\begin{aligned}\min\ \ & \sum_{t=1}^{6}x_t \\ \text{s.t.}\ \ & x_6 + x_1 \ge r_1 \\ & x_{t-1} + x_t \ge r_t, && t = 2, \dots, 6 \\ & x_t \ge 0, && t = 1, \dots, 6\end{aligned}$$<p>不是運輸問題：每個變數出現在兩條<strong>需求</strong>限制，沒有供給限制。</p><p>評分重點：第 1 個時段要接到第 6 個；第 \(t\) 時段在場的人包括前一段開始的人。</p>
+</div></details>
+</div>
+
+<div class="q" id="m3"><p class="qh">混合 3　證明題</p>
+<p>平衡的運輸問題，\(s_i, d_j \ge 0\)，\(\sum s_i = \sum d_j = T &gt; 0\)，成本 \(c_{ij}\) 是任意實數。證明它一定有最佳解。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：LP 只有三種結果，排除無可行解和無界。</p><p>有可行解：\(x_{ij} = \dfrac{s_id_j}T\)（W5-1 練習 5）。</p><p>不會無界：由 \(\sum_j x_{ij} = s_i\) 和 \(x_{ij} \ge 0\)，得 \(0 \le x_{ij} \le s_i\)。所以 \(\sum c_{ij}x_{ij} \ge -\sum_{i,j}|c_{ij}|s_i\)，有下界。</p><p>有可行解、又不是無界，所以有最佳解（W1-2）。∎</p>
+</div></details>
+</div>
+
+<div class="q" id="m4"><p class="qh">混合 4　運輸問題的敏感度</p>
+<p>W5-1 例題的最佳表：</p><div class="tw"><table class="tp" data-tp="a" data-st=1><thead><tr><th></th><th>賣 1</th><th>賣 2</th><th>賣 3</th><th>賣 4</th><th>供給</th><th><i>u<sub>i</sub></i></th></tr></thead><tbody><tr><th>廠 1</th><td data-ij="0,0" data-x="20"><span class="tc">8</span><b>20</b></td><td data-ij="0,1" data-x="5"><span class="tc">4</span><b>5</b></td><td data-ij="0,2" data-x="20"><span class="tc">2</span><b>20</b></td><td data-ij="0,3" data-rc="4" class="nb"><span class="tc">6</span><span class="rc">(4)</span></td><td class="sm">45</td><td class="sm" data-u="0">0</td></tr><tr><th>廠 2</th><td data-ij="1,0" data-rc="3" class="nb"><span class="tc">11</span><span class="rc">(3)</span></td><td data-ij="1,1" data-x="10"><span class="tc">4</span><b>10</b></td><td data-ij="1,2" data-rc="2" class="nb"><span class="tc">4</span><span class="rc">(2)</span></td><td data-ij="1,3" data-x="10"><span class="tc">2</span><b>10</b></td><td class="sm">20</td><td class="sm" data-u="0">0</td></tr><tr><th>廠 3</th><td data-ij="2,0" data-x="35"><span class="tc">9</span><b>35</b></td><td data-ij="2,1" data-rc="7" class="nb"><span class="tc">12</span><span class="rc">(7)</span></td><td data-ij="2,2" data-rc="1" class="nb"><span class="tc">4</span><span class="rc">(1)</span></td><td data-ij="2,3" data-rc="9" class="nb"><span class="tc">12</span><span class="rc">(9)</span></td><td class="sm">35</td><td class="sm" data-u="1">1</td></tr><tr><th>需求</th><td class="sm">55</td><td class="sm">15</td><td class="sm">20</td><td class="sm">10</td><td class="sm">100</td><td class=sm></td></tr><tr><th><i>v<sub>j</sub></i></th><td class="sm" data-v="8">8</td><td class="sm" data-v="4">4</td><td class="sm" data-v="2">2</td><td class="sm" data-v="2">2</td><td class=sm></td><td class=sm></td></tr></tbody></table></div><p>(a) （廠 2, 賣 1）的成本要降到多少以下，才會用到這條路線？<br>(b) 廠 3 的供給和賣 3 的需求同時多 1 箱，總成本增加多少？（基變數不變）<br>(c) (b) 的答案為什麼比（廠 3, 賣 3）的直接運費 4 還低？</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：對偶變數，不用重算。</p><p>(a) 檢驗數是 3，所以要低於 \(11 - 3 = 8\)。</p><p>(b) \(u_3 + v_3 = 1 + 2 = 3\)。</p><p>(c) 廠 3 多 1 箱給賣 1（+9），廠 1 就少給賣 1 一箱（−8），改給賣 3（+2），合計 3。繞一圈比直接送便宜，這也是為什麼（廠 3, 賣 3）的檢驗數是 1。</p>
+</div></details>
+</div>
+
+<div class="q" id="m5"><p class="qh">混合 5　不重算，證明最佳</p>
+<p>自測 1 的成本矩陣，有人給你分配：人 1 → 4、人 2 → 3、人 3 → 1、人 4 → 2，還有兩組數：</p>$$u = (3,\ 6,\ 6,\ 7),\quad v = (4,\ 0,\ -3,\ 0)$$<p>用它們證明這個分配是最佳。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：指派問題是運輸問題，用 W5-1 練習 5(c) 的條件。</p><p>逐格檢查 \(u_i + v_j \le c_{ij}\)。\(u_i + v_j\) 的表：</p><div class="tw "><table><thead><tr><th></th><th>工作 1</th><th>工作 2</th><th>工作 3</th><th>工作 4</th></tr></thead><tbody><tr><th>人 1</th><td>7</td><td>3</td><td>0</td><td>3</td></tr><tr><th>人 2</th><td>10</td><td>6</td><td>3</td><td>6</td></tr><tr><th>人 3</th><td>10</td><td>6</td><td>3</td><td>6</td></tr><tr><th>人 4</th><td>11</td><td>7</td><td>4</td><td>7</td></tr></tbody></table></div><p>和成本比較，每格都不超過；被選的四格是 \(3, 3, 10, 7\)，剛好相等。所以分配最佳，總成本 \(\sum u_i + \sum v_j = 22 + (1) = 23\) ✓。</p>
+</div></details>
+</div>
+
+<h2 style="margin-top:3rem">9. 本週達成判準</h2><div class="criterion"><p>用 Vogel 法加 MODI，正確解完一題 3×4 的運輸問題。</p></div><p>用 W5-1 自測 1 計時檢查（20 分鐘）。做到了，就回到<a href="../index.html">目錄</a>把 W5-2 打勾。如果還做不到：Vogel 算錯，重做 W5-1 練習 1；迴圈找錯，重做 W5-1 練習 2，並重看 W5-1 的 4.3。</p><p class="small muted">運輸表由 <code>verify/check_tp.py</code> 逐格檢查；指派問題用窮舉核對；轉運、目標規劃用 linprog 核對。</p><div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w5-1.html">← W5-1</a><a href="../index.html">目錄</a></nav>
+</main>
+</body>
+</html>
