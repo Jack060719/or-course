@@ -166,3 +166,20 @@ button:disabled { opacity: .35; cursor: default; }
 .mxs { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; }
 .sx .dr th, .sx .dr td { border-top: 1px solid var(--muted); border-left: 0; color: var(--muted); font-size: .92em; }
 pre.code { background: var(--soft); border-radius: 8px; padding: .8rem 1rem; overflow-x: auto; font-size: .86rem; line-height: 1.55; }
+/* 運輸表、指派矩陣 */
+.tp { border-collapse: collapse; }
+.tp td { position: relative; min-width: 3.4rem; height: 2.7rem; text-align: center; padding: .95rem .3rem .2rem; border: 1px solid var(--line); vertical-align: bottom; }
+.tp td .tc { position: absolute; top: .12rem; right: .3rem; font-size: .74rem; color: var(--muted); }
+.tp td .pm { position: absolute; top: .05rem; left: .3rem; font-weight: 700; color: var(--iso); }
+.tp td .rc { color: var(--muted); font-size: .85em; }
+.tp td.nb.neg .rc { color: var(--iso); font-weight: 700; }
+.tp td.ent { box-shadow: inset 0 0 0 2px var(--iso); }
+.tp td.off { opacity: .38; }
+.tp td.sm, .tp th { border: 1px solid var(--line); padding: .3rem .45rem; text-align: center; vertical-align: middle; white-space: nowrap; }
+.tp td b { font-size: 1.05em; }
+.tp input.in { min-height: 1.9rem; }
+.hm { border-collapse: collapse; }
+.hm td, .hm th { min-width: 2.6rem; height: 2.3rem; text-align: center; border: 1px solid var(--line); padding: .2rem .4rem; }
+.hm td.cov { background: var(--soft); }
+.hm td.dbl { background: var(--pin, #ffe28a); color: #222; }
+.hm td.star { box-shadow: inset 0 0 0 2px var(--iso); font-weight: 700; }

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W4-1 敏感度分析：目標係數與右手邊</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w4-1">
+<nav class="topnav"><a href="w3-2.html">← W3-2</a><a href="../index.html">目錄</a><a href="w4-2.html">W4-2 →</a></nav>
+<h1>W4-1　敏感度分析：目標係數與右手邊</h1>
+<p class="sub">第一部分 LP 主線．第 4 週第 1 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能從最終表算出<strong>目標係數</strong> \(c_j\) 的允許範圍（基變數和非基變數）。</li>
+<li>能算出<strong>右手邊</strong> \(b_i\) 的允許範圍，並寫出範圍內的新解和新的 \(z\)。</li>
+</ol>
+<p>這類問題叫<strong>敏感度分析</strong>（sensitivity analysis）：數字改了一點，答案還能用嗎？</p>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>先自己寫答案，再打開核對。</p>
+<div class="q" id="pre1"><p class="qh">回顧 1（W2-1）</p>
+<p>一個基底是最佳基底，要滿足哪兩個條件？哪一個會用到 \(b\)？哪一個會用到 \(c\)？</p>
+<details><summary>答案</summary><div class="body">
+<p>可行：\(B^{-1}b \ge 0\)，用到 \(b\)。最佳：\(c_B^{\mathsf T}B^{-1}A_j - c_j \ge 0\)，用到 \(c\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2（W3-2）</p>
+<p>烘焙坊題，麵粉的影子價格是 2 百元。這句話的完整意思是什麼？有什麼限制？</p>
+<details><summary>答案</summary><div class="body">
+<p>麵粉多 1 公斤，最佳利潤增加 2 百元。只在最佳的基變數不變的範圍內成立（麵粉 10 到 20 公斤）。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3（W3-1）</p>
+<p>max 問題的最終表，\(s_2\) 的目標列是 4，第 2 條限制是 \(\le 34\)。對偶解 \(y_2\) 是多少？對 \(z\) 貢獻多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(y_2 = 4\)，貢獻 \(4 \times 34 = 136\)。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：數字改了，還要重算嗎？</h2>
+<div class="intro"><p>工坊的最佳解是書架 4、小桌 4。但是利潤 4 千元是估計的，木材 8 單位也可能變動。每改一次都重算太慢。</p>
+<p>關鍵是 W2 的一句話：<strong>只改 \(c\)，不影響可行性；只改 \(b\)，不影響目標列。</strong>所以只要檢查一半。</p>
+<div class="map three"><div><b>改 c</b><span>點不動，z 變</span><i>檢查目標列 ≥ 0</i></div><div><b>改 b</b><span>點會動，y 不變</span><i>檢查 RHS ≥ 0</i></div><div><b>超出範圍</b><span>基變數要換</span><i>繼續做樞軸運算</i></div></div></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-s1" aria-label="改 c：看圖　轉動目標線">1</a><a href="#ex-s2" aria-label="改 c：用表　把改變量加進目標列">2</a><a href="#ex-s3" aria-label="改 c：用表　解出範圍">3</a><a href="#ex-s4" aria-label="改 c：用表　換你算 c₂">4</a><a href="#ex-s5" aria-label="改 b：看圖　平移限制線">5</a><a href="#ex-s6" aria-label="改 b：用表　RHS 加上 δ 倍的 s₁ 欄">6</a><a href="#ex-s7" aria-label="改 b：用表　換你算工時和名額">7</a><a href="#ex-s8" aria-label="超出範圍　範圍外，表還能用嗎？">8</a></nav>
+<h3>工坊的最終表</h3><div class="mdl"><div class="mr" data-keep data-s=""><span>目標</span><span class="m">\(\max\ z = 4x_1 + 3x_2\)</span></div><div class="mr" data-keep data-s=""><span><i class=sw style=border-color:var(--l1)></i>木材</span><span class="m">\(x_1 + x_2 \le 8\)</span></div><div class="mr" data-keep data-s=""><span><i class=sw style=border-color:var(--l2)></i>工時</span><span class="m">\(2x_1 + x_2 \le 12\)</span></div><div class="mr" data-keep data-s=""><span><i class=sw style=border-color:var(--l3)></i>小桌需求</span><span class="m">\(x_2 \le 6\)</span></div></div><div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>2</td><td>1</td><td>0</td><td>28</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>2</td><td>−1</td><td>0</td><td>4</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>−1</td><td>1</td><td>0</td><td>4</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>0</td><td>−2</td><td>1</td><td>1</td><td>2</td></tr></tbody></table></div><div class="graph" data-alt="工坊可行域，最佳解在 (4,4)" data-graph='{"x": [0, 9], "y": [0, 9], "c": [4, 3], "dir": "max", "cons": [[1, 1, 8, "<=", ""], [2, 1, 12, "<=", ""], [0, 1, 6, "<=", ""]], "names": ["", "", ""], "corners": [[0, 0], [6, 0], [4, 4], [2, 6], [0, 6]], "corner": "", "path": [[4, 4, ""]]}'></div></aside>
+<div class="flow">
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">改 c：看圖</span>轉動目標線</h3><p class="lead">角點不動，只有斜率在變。</p>
+<p>最佳點 \((4, 4)\) 夾在木材線（斜率 \(-1\)）和工時線（斜率 \(-2\)）之間。目標線 \(c_1x_1 + 3x_2 = z\) 的斜率是 \(-\tfrac{c_1}3\)。</p>
+<p>只要目標線的斜率在兩條線之間，\((4, 4)\) 就一直是最佳：</p>
+$$-2 \le -\frac{c_1}{3} \le -1$$
+<div class="task"><p class="tl">換你做</p><p class='eq'><input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="由 c₁/3 ≥ 1" style="width:4ch" aria-label="填入答案"> ≤ c₁ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="由 c₁/3 ≤ 2" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>書架利潤在 3 到 6 千元之間，產量都不用改。變數多的時候畫不出圖，要用單形表算，下一步開始。</p></div>
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">改 c：用表</span>把改變量加進目標列</h3><p class="lead">c₁ 變成 4 + δ，目標列加上 δ 倍的 x₁ 列。</p>
+<p class="demo">先看我做。</p>
+<div class="work"><p>目標列的公式是 \(c_B^{\mathsf T}B^{-1}A_j - c_j\)。\(x_1\) 是基變數，\(c_B\) 裡 \(x_1\) 那一格多了 \(\delta\)，所以每一欄都多了</p>
+$$\delta \times (x_1\text{ 列的那一格})$$
+<p>\(x_1\) 列的非基變數是 \(s_1: -1\)、\(s_2: 1\)。新的目標列：</p>
+$$s_1:\ 2 + \delta \times (-1),\qquad s_2:\ 1 + \delta \times 1$$</div>
+<p>（\(x_1\) 自己那一欄：多了 \(\delta \times 1\)，但 \(-c_1\) 也變了 \(-\delta\)，剛好抵消，還是 0。）</p>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">c 只出現在目標列。基變數的係數會經過 B⁻¹ 影響每一欄，所以要用那一整列。</p><p class="when">只能一次改一個係數。同時改好幾個，見 4.3。</p></div></details>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">改 c：用表</span>解出範圍</h3><p class="lead">每個非基變數的目標列都要 ≥ 0。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>2 − δ ≥ 0　→　δ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="移項" style="width:4ch" aria-label="填入答案"><br>1 + δ ≥ 0　→　δ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="移項" style="width:4ch" aria-label="填入答案"><br>c₁ = 4 + δ，所以 <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="4 − 1" style="width:4ch" aria-label="填入答案"> ≤ c₁ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="4 + 2" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>和圖上看到的一樣。範圍內，產量不變，利潤是 \(z = 28 + 4\delta\)（因為 \(x_1 = 4\)）。</p></div>
+<details class="fold th"><summary>先想一下：c₁ 剛好等於 6 時，會怎樣？</summary><div class="body"><p>\(\delta = 2\)，\(s_1\) 的目標列是 0。目標線和工時線平行，\((4, 4)\) 和 \((6, 0)\) 之間都是最佳解：多重最適解。超過 6，\(s_1\) 的目標列變負，要讓它進入，走到 \((6, 0)\)。</p></div></details>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">改 c：用表</span>換你算 c₂</h3><p class="lead">這次用 x₂ 列。</p>
+<div class="task"><p class="tl">換你做</p><p>\(c_2 = 3 + \delta\)，\(x_2\) 列的 \(s_1, s_2\) 是 \(2, -1\)：</p><p class='eq'>s₁：2 + <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="x₂ 列，s₁ 那一格" style="width:4ch" aria-label="填入答案"> δ ≥ 0<br>s₂：1 + ( <input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="x₂ 列，s₂ 那一格" style="width:4ch" aria-label="填入答案"> ) δ ≥ 0<br><input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="δ ≥ −1，3 − 1" style="width:4ch" aria-label="填入答案"> ≤ c₂ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="δ ≤ 1，3 + 1" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>用圖檢查：\(1 \le \tfrac4{c_2} \le 2\)，所以 \(2 \le c_2 \le 4\)。✓</p></div>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">改 b：看圖</span>平移限制線</h3><p class="lead">角點跟著移動，但還是同樣兩條線的交點。</p>
+<p>木材從 8 變成 \(b_1\)。最佳點仍然是木材線和工時線的交點：</p>
+$$x_1 + x_2 = b_1,\quad 2x_1 + x_2 = 12$$<p>兩式相減，得 \(x_1 = 12 - b_1\)，再代回得 \(x_2 = 2b_1 - 12\)。</p>
+<div class="task"><p class="tl">換你做</p><p>\(b_1 = 9\) 時：</p><p class='eq'>x₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="12 − 9" style="width:4ch" aria-label="填入答案">　x₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="2 × 9 − 12" style="width:4ch" aria-label="填入答案">　z = <input class="in" autocomplete="off" autocapitalize="off" data-a="30" data-h="4 × 3 + 3 × 6" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(x_2\) 剛好到 6，碰到小桌需求的上限。木材再多，這個交點就跑到可行域外面了。</p></div>
+</section>
+<section class="st" id="ex-s6" data-s="s6">
+<h3><span class="bd">改 b：用表</span>RHS 加上 δ 倍的 s₁ 欄</h3><p class="lead">新的 RHS = B⁻¹(b + 改變量)</p>
+<p>\(b_1 = 8 + \delta\)，改變的是 \((\delta, 0, 0)^{\mathsf T}\)。左乘 \(B^{-1}\)，等於 \(\delta\) 乘以 \(B^{-1}\) 的第 1 欄，也就是 <strong>\(s_1\) 那一欄</strong>：</p>
+$$\begin{bmatrix}x_2\\x_1\\s_3\end{bmatrix} = \begin{bmatrix}4\\4\\2\end{bmatrix} + \delta\begin{bmatrix}2\\-1\\-2\end{bmatrix} \ge 0$$
+<div class="task"><p class="tl">換你做</p><p class='eq'>x₂：4 + 2δ ≥ 0　→　δ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="-2" data-h="−4 ÷ 2" style="width:4ch" aria-label="填入答案"><br>x₁：4 − δ ≥ 0　→　δ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="4 ÷ 1" style="width:4ch" aria-label="填入答案"><br>s₃：2 − 2δ ≥ 0　→　δ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="2 ÷ 2" style="width:4ch" aria-label="填入答案"><br>取最緊的：<input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="8 − 2" style="width:4ch" aria-label="填入答案"> ≤ b₁ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="9" data-h="8 + 1" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>上界由 \(s_3\) 決定，就是步驟 5 看到的「小桌到 6 張」。</p><p>範圍內：影子價格 \(y_1 = 2\) 不變，\(z = 28 + 2\delta\)；但是<strong>產量會變</strong>，\(x_1 = 4 - \delta\)、\(x_2 = 4 + 2\delta\)。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">b 只出現在 RHS。目標列沒變，所以只要 RHS 還是 ≥ 0，這個基底就仍然最佳。</p><p class="when">限制式是 ≥ 時，e 的欄是 B⁻¹ 那一欄的負值，要先變號，或直接用 −δ。</p></div></details>
+</section>
+<section class="st" id="ex-s7" data-s="s7">
+<h3><span class="bd">改 b：用表</span>換你算工時和名額</h3><p class="lead">工時看 s₂ 欄，名額看 s₃ 欄。</p>
+<div class="task"><p class="tl">換你做</p><p>工時 \(b_2 = 12 + \delta\)，\(s_2\) 欄是 \((-1, 1, 1)\)：</p><p class='eq'>4 − δ ≥ 0、4 + δ ≥ 0、2 + δ ≥ 0<br><input class="in" autocomplete="off" autocapitalize="off" data-a="10" data-h="12 − 2，最緊的下界是 δ ≥ −2" style="width:4ch" aria-label="填入答案"> ≤ b₂ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="16" data-h="12 + 4" style="width:4ch" aria-label="填入答案"></p><p>小桌需求（名額）\(b_3 = 6 + \delta\)，\(s_3\) 欄是 \((0, 0, 1)\)：</p><p class='eq'>b₃ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="2 + δ ≥ 0，6 − 2" style="width:4ch" aria-label="填入答案">，沒有上限</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>名額本來就有剩（\(s_3 = 2\)），再多也不影響。少到 4 以下，才會限制到小桌。</p></div>
+</section>
+<section class="st" id="ex-s8" data-s="s8">
+<h3><span class="bd">超出範圍</span>範圍外，表還能用嗎？</h3><p class="lead">看哪一半壞掉。</p>
+<div class="task"><p class="tl">換你做</p><p>木材變成 10（超出 9）。這時的單形表會怎樣？</p><div class="opts"><button class="op" data-ok="0" data-h="目標列沒有用到 b，不會變。">目標列出現負的，RHS 沒問題</button><button class="op" data-ok="1" data-h="對。s₃ = 2 − 2×2 = −2。">RHS 出現負的，目標列沒問題</button><button class="op" data-ok="0" data-h="只改 b，只會影響 RHS。">兩邊都壞了</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>改 \(c\) 超出範圍：目標列有負的，RHS 正常 → 用<strong>一般單形法</strong>繼續做。</p><p>改 \(b\) 超出範圍：RHS 有負的，目標列正常 → 一般單形法不能用，要用<strong>對偶單形法</strong>。下一節教。</p></div>
+<p class="small muted">驗證：<code>verify/w4_1.py</code>（範圍的兩端和外側，都用 linprog 重新求解核對）。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<h3>4.1 四種計算，一張表</h3>
+<p>以下假設 max 問題、最終表是最佳表。\(\bar c_j\) 是目標列第 \(j\) 欄，\(\bar b\) 是 RHS。</p>
+<div class="tw"><table>
+<tr><th>改什麼</th><th>條件</th><th>範圍內</th></tr>
+<tr><td>\(c_j\)，\(x_j\) 是<strong>非基變數</strong></td><td>\(\bar c_j - \delta \ge 0\)，所以 \(c_j\) 最多增加 \(\bar c_j\)，減少沒有限制</td><td>解不變，\(z\) 也不變</td></tr>
+<tr><td>\(c_j\)，\(x_j\) 是<strong>基變數</strong></td><td>每個非基變數 \(k\)：\(\bar c_k + \delta \times (x_j\text{ 列第 }k\text{ 格}) \ge 0\)</td><td>解不變，\(z\) 增加 \(\delta x_j^*\)</td></tr>
+<tr><td>\(b_i\)</td><td>\(\bar b + \delta \times (s_i\text{ 欄}) \ge 0\)</td><td>\(y\) 不變，\(z\) 增加 \(\delta y_i\)，<strong>解會變</strong></td></tr>
+<tr><td>\(A_j\)，\(x_j\) 是<strong>非基變數</strong></td><td>\(y^{\mathsf T}(\text{新的 }A_j) - c_j \ge 0\)</td><td>解不變，\(z\) 也不變</td></tr>
+</table></div>
+<p>基變數的 \(A_j\) 改了，\(B\) 就變了，\(B^{-1}\) 要重算，沒有簡單的公式。</p>
+
+<h3>4.2 min 問題怎麼辦</h3>
+<p>講義的 min 問題都先改成 \(\max w = -z\)。目標係數從 \(c_j\) 變成 \(c_j + \delta\)，在 \(w\) 裡是<strong>減少</strong> \(\delta\)。所以 4.1 的<strong>前兩列</strong>（改 \(c_j\)）把 \(\delta\) 換成 \(-\delta\)：</p>
+<ul>
+<li>非基變數：\(\bar c_j + \delta \ge 0\)，\(c_j\) 最多<strong>減少</strong> \(\bar c_j\)，增加沒有限制。（成本變更高，更不會用它。）</li>
+<li>基變數：\(\bar c_k - \delta \times (x_j\text{ 列第 }k\text{ 格}) \ge 0\)。</li>
+</ul>
+<p>後兩列不是這樣改：</p>
+<ul>
+<li>\(b_i\)：和 max、min 無關，只看限制的方向。\(\le\) 用 \(s_i\) 欄；\(\ge\) 用 \(e_i\) 欄的<strong>負值</strong>。</li>
+<li>\(A_j\)：如果 \(y\) 是原來 min 問題的對偶解，條件是 \(y^{\mathsf T}A_j \le c_j\)。</li>
+</ul>
+
+<h3>4.3 同時改好幾個：100% 規則</h3>
+<p>每個係數各算「改變量 ÷ 那個方向允許的最大改變量」。如果全部加起來 \(\le 100\%\)，最佳的基變數保證不變。\(c\) 和 \(b\) 分開算，不能混在一起。</p>
+<p><strong>為什麼</strong>：以 \(c\) 為例。「讓目前的解仍然最佳」的 \(c\) 所成的集合，是由線性不等式圍出來的，所以是<strong>凸集</strong>。每個係數單獨改到極限的點都在裡面，加起來 \(\le 100\%\) 的改變，就是這些點和「原來的 \(c\)」的凸組合，也在裡面。如果某個方向沒有限制，那一項算 0%。</p>
+<p><strong>超過 100% 不代表一定會變</strong>，只是不保證，要代入條件重新檢查。</p>
+
+<h3>4.4 退化時要小心</h3>
+<p>如果最終表退化（有基變數是 0），同一個最佳解有好幾個基底，每個基底算出的範圍不同。算出來的是「<strong>這個基底</strong>仍然最佳」的範圍，最佳解實際上不變的範圍可能更大。軟體的敏感度報表也是這個意思。</p>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：烘焙坊</h2>
+<div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="步驟 1　非基變數：蛋糕的利潤 c₃">1</a><a href="#se-s2" aria-label="步驟 2　基變數：吐司的利潤 c₁">2</a><a href="#se-s3" aria-label="步驟 3　右手邊：烤箱 b₂">3</a><a href="#se-s4" aria-label="步驟 4　範圍內，直接寫新的解">4</a></nav>
+<h3>烘焙坊（W3-2）</h3>$$\begin{aligned}\max\ \ & z = 5x_1+7x_2+8x_3 \\ \text{s.t.}\ \ & x_1+2x_2+x_3 \le 14 \\ & x_1+x_2+3x_3 \le 10 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>最終表：</p><div class="tw sxw "><table class="sx" data-lp="k1" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>3</td><td>2</td><td>3</td><td>58</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−2</td><td>1</td><td>−1</td><td>4</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>5</td><td>−1</td><td>2</td><td>6</td></tr></tbody></table></div></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">步驟 1</span>非基變數：蛋糕的利潤 c₃</h3><p class="lead">只要看它自己那一格。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>目標列 x₃ = 3 − δ ≥ 0　→　c₃ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="11" data-h="8 + 3" style="width:4ch" aria-label="填入答案"><br>c₃ 變成 1 時，最佳解<select class="in" data-a="不變" data-h="非基變數利潤變少，更不會做它。" aria-label="選擇"><option value="">?</option><option>不變</option><option>會變</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>和 W3-2 的結論相同：蛋糕的利潤要超過 11 才值得做。</p></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">步驟 2</span>基變數：吐司的利潤 c₁</h3><p class="lead">用 x₁ 列：x₃ 是 5，s₁ 是 −1，s₂ 是 2。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>x₃：3 + 5δ ≥ 0　→　δ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="-3/5" data-h="−3 ÷ 5" style="width:4ch" aria-label="填入答案"><br>s₁：2 − δ ≥ 0　→　δ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="2 ÷ 1" style="width:4ch" aria-label="填入答案"><br>s₂：3 + 2δ ≥ 0　→　δ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="-3/2" data-h="−3 ÷ 2" style="width:4ch" aria-label="填入答案"><br><input class="in" autocomplete="off" autocapitalize="off" data-a="22/5" data-h="兩個下界取比較緊的 −3/5，5 − 3/5" style="width:4ch" aria-label="填入答案"> ≤ c₁ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="7" data-h="5 + 2" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>不要漏掉 \(x_3\) 那一欄。它也是非基變數，而且這裡就是它決定下界。</p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">步驟 3</span>右手邊：烤箱 b₂</h3><p class="lead">用 s₂ 欄：x₂ 列 −1，x₁ 列 2。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>x₂：4 − δ ≥ 0　→　δ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="4 ÷ 1" style="width:4ch" aria-label="填入答案"><br>x₁：6 + 2δ ≥ 0　→　δ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="-3" data-h="−6 ÷ 2" style="width:4ch" aria-label="填入答案"><br><input class="in" autocomplete="off" autocapitalize="off" data-a="7" data-h="10 − 3" style="width:4ch" aria-label="填入答案"> ≤ b₂ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="14" data-h="10 + 4" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>烤箱在 7 到 14 小時之間，每小時的影子價格都是 3 百元。</p></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">步驟 4</span>範圍內，直接寫新的解</h3><p class="lead">不用重算單形表。</p>
+<div class="task"><p class="tl">換你做</p><p>烤箱變成 12 小時（\(\delta = 2\)）：</p><p class='eq'>x₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="4 − 2" style="width:4ch" aria-label="填入答案">　x₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="10" data-h="6 + 2 × 2" style="width:4ch" aria-label="填入答案">　z = <input class="in" autocomplete="off" autocapitalize="off" data-a="64" data-h="58 + 3 × 2" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>檢查：\(5 \times 10 + 7 \times 2 = 64\) ✓；麵粉 \(10 + 4 = 14\) ✓；烤箱 \(10 + 2 = 12\) ✓。</p></div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做。</p>
+<div class="q" id="p1"><p class="qh">練習 1　四個範圍<span class="tag">易</span></p>
+$$\begin{aligned}\max\ \ & z = 5x_1+7x_2 \\ \text{s.t.}\ \ & 2x_1+2x_2 \le 40 \\ & x_1+2x_2 \le 36 \\ & x_1, x_2 \ge 0\end{aligned}$$<p>最終表：</p><div class="tw sxw "><table class="sx" data-lp="p1" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>3/2</td><td>2</td><td>132</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>1</td><td>−1</td><td>4</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−1/2</td><td>1</td><td>16</td></tr></tbody></table></div><p>求 \(c_1, c_2, b_1, b_2\) 的允許範圍。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(c_1\)：\(\tfrac32 + \delta \ge 0\)、\(2 - \delta \ge 0\) → \(\tfrac72 \le c_1 \le 7\)。</p><p>\(c_2\)：\(\tfrac32 - \tfrac12\delta \ge 0\)、\(2 + \delta \ge 0\) → \(5 \le c_2 \le 10\)。</p><p>\(b_1\)（\(s_1\) 欄是 \(1, -\tfrac12\)）：\(4 + \delta \ge 0\)、\(16 - \tfrac12\delta \ge 0\) → \(36 \le b_1 \le 72\)。</p><p>\(b_2\)（\(s_2\) 欄是 \(-1, 1\)）：\(4 - \delta \ge 0\)、\(16 + \delta \ge 0\) → \(20 \le b_2 \le 40\)。</p><p>用斜率檢查 \(c_1\)：兩條限制線的斜率是 \(-1\) 和 \(-\tfrac12\)，所以 \(\tfrac12 \le \tfrac{c_1}7 \le 1\)。✓</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2　非基變數和基變數<span class="tag">中</span></p>
+$$\begin{aligned}\max\ \ & z = 2x_1+7x_2+4x_3 \\ \text{s.t.}\ \ & 3x_1+2x_2+x_3 \le 18 \\ & 4x_1+x_2+x_3 \le 12 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>最終表（W1-1 半完成例題）：</p><div class="tw sxw "><table class="sx" data-lp="fe" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>11</td><td>0</td><td>0</td><td>3</td><td>1</td><td>66</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>−1</td><td>1</td><td>0</td><td>1</td><td>−1</td><td>6</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>5</td><td>0</td><td>1</td><td>−1</td><td>2</td><td>6</td></tr></tbody></table></div><p>(a) 產品 1 的利潤要多少，才值得生產？(b) \(c_3\) 的範圍？(c) 利潤改成 \(c_3 = 5\)，最佳解和 \(z\) 是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(x_1\) 是非基變數，目標列是 11。\(c_1 &gt; 2 + 11 = 13\) 才值得。</p><p>(b) \(x_3\) 列的 \(x_1, s_1, s_2\) 是 \(5, -1, 2\)：\(11 + 5\delta \ge 0\)、\(3 - \delta \ge 0\)、\(1 + 2\delta \ge 0\) → \(-\tfrac12 \le \delta \le 3\)，\(\tfrac72 \le c_3 \le 7\)。</p><p>(c) 5 在範圍內，解不變：\((0, 6, 6)\)，\(z = 66 + 1 \times 6 = 72\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　min 問題<span class="tag">中</span></p>
+$$\begin{aligned}\min\ \ & z = 2x_1+3x_2 \\ \text{s.t.}\ \ & x_1+x_2 \ge 4 \\ & x_1+3x_2 \ge 6 \\ & x_1, x_2 \ge 0\end{aligned}$$<p>最終表（\(\max w = -z\)，人工變數已刪）：</p><div class="tw sxw "><table class="sx" data-lp="bm" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="e1"><i>e</i><sub>1</sub></th><th data-n="e2"><i>e</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>w</i></th><td>0</td><td>0</td><td>3/2</td><td>1/2</td><td>−9</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>1/2</td><td>−1/2</td><td>1</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>−3/2</td><td>1/2</td><td>3</td></tr></tbody></table></div><p>(a) 求 \(c_1\) 的範圍，並用圖的斜率檢查。(b) 求 \(b_1\) 的範圍。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) min 問題，用 4.2：\(x_1\) 列的 \(e_1, e_2\) 是 \(-\tfrac32, \tfrac12\)。\(\tfrac32 + \tfrac32\delta \ge 0\)、\(\tfrac12 - \tfrac12\delta \ge 0\) → \(-1 \le \delta \le 1\)，\(1 \le c_1 \le 3\)。</p><p>斜率檢查：限制線斜率 \(-1\) 和 \(-\tfrac13\)，\(\tfrac13 \le \tfrac{c_1}3 \le 1\) ✓。</p><p>(b) \(e_1\) 的欄是 \((\tfrac12, -\tfrac32)\)，\(B^{-1}\) 的第 1 欄是它的負值 \((-\tfrac12, \tfrac32)\)。\(x_2 = 1 - \tfrac12\delta \ge 0\)、\(x_1 = 3 + \tfrac32\delta \ge 0\) → \(-2 \le \delta \le 2\)，\(2 \le b_1 \le 6\)。</p><p>檢查 \(b_1 = 6\)：\(x_1 = 6, x_2 = 0\)，兩條線在 \((6, 0)\) 相交 ✓。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+<div class="q" id="p4"><p class="qh">練習 4　同時改兩個<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>工坊題，書架利潤從 4 變成 5，小桌利潤從 3 變成 \(3.4\)。</p><p>(a) 用 100% 規則判斷。(b) 如果改成書架 \(5.5\)、小桌 \(3.5\)，100% 規則怎麼說？實際上最佳解有沒有變？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 書架增加 1，允許 2，占 50%。小桌增加 \(0.4\)，允許 1，占 40%。合計 90%，最佳解仍是 \((4, 4)\)，\(z = 20 + 13.6 = 33.6\)。</p><p>(b) \(\tfrac{1.5}2 + \tfrac{0.5}1 = 75\% + 50\% = 125\%\)，超過 100%，規則<strong>不能保證</strong>。直接檢查斜率：\(1 \le \tfrac{5.5}{3.5} \approx 1.57 \le 2\)，成立，所以最佳解其實<strong>沒有變</strong>，\(z = 22 + 14 = 36\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　完整的敏感度分析<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+$$\begin{aligned}\max\ \ & z = 4x_1+2x_2+5x_3 \\ \text{s.t.}\ \ & 4x_2+x_3 \le 17 \\ & 2x_1+3x_2+2x_3 \le 24 \\ & x_1+x_2+2x_3 \le 14 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>最終表：</p><div class="tw sxw "><table class="sx" data-lp="v4" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>7/2</td><td>0</td><td>0</td><td>3/2</td><td>1</td><td>50</td></tr><tr data-b="s1"><th><i>s</i><sub>1</sub></th><td>0</td><td>9/2</td><td>0</td><td>1</td><td>1/2</td><td>−1</td><td>15</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>2</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>10</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>0</td><td>−1/2</td><td>1</td><td>0</td><td>−1/2</td><td>1</td><td>2</td></tr></tbody></table></div><p>(a) 三種資源的影子價格。<br>(b) \(b_2\) 的允許範圍，並把 \(z\) 寫成 \(b_2\) 的函數。<br>(c) \(c_1\) 的允許範圍。<br>(d) \(x_2\) 的欄改成 \((4, 1, 1)^{\mathsf T}\)，\(c_2\) 仍是 2，最佳解會變嗎？<br>(e) \(b_2 = 26\) 時的最佳解。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(y = (0, \tfrac32, 1)\)。</p><p>(b) \(s_2\) 欄 \((\tfrac12, 1, -\tfrac12)\)：\(15 + \tfrac12\delta \ge 0\)、\(10 + \delta \ge 0\)、\(2 - \tfrac12\delta \ge 0\) → \(-10 \le \delta \le 4\)，\(14 \le b_2 \le 28\)。\(z = 50 + \tfrac32(b_2 - 24) = 14 + \tfrac32b_2\)。</p><p>(c) \(x_1\) 列的 \(x_2, s_2, s_3\) 是 \(2, 1, -1\)：\(\tfrac72 + 2\delta \ge 0\)、\(\tfrac32 + \delta \ge 0\)、\(1 - \delta \ge 0\) → \(-\tfrac32 \le \delta \le 1\)，\(\tfrac52 \le c_1 \le 5\)。</p><p>(d) \(x_2\) 是非基變數：\(y^{\mathsf T}A_2 - c_2 = 0 + \tfrac32 + 1 - 2 = \tfrac12 \ge 0\)，不變。</p><p>(e) \(\delta = 2\)，在範圍內。\(s_1 = 16\)、\(x_1 = 12\)、\(x_3 = 1\)，最佳解 \((12, 0, 1)\)，\(z = 53\)。檢查：\(48 + 5 = 53\) ✓。</p><p>評分重點：(c) 三個非基變數都要檢查；(e) 要先確認在範圍內。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：基變數的 c 改了，只檢查自己那一格</span>
+<p>「\(x_1\) 的目標列是 0，\(c_1\) 變成 \(4 + \delta\)，所以只要 \(0 - \delta \ge 0\)。」</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>那是<strong>非基變數</strong>的算法。基變數的 \(c\) 會影響所有非基變數的目標列，要用那一整<strong>列</strong>。先問：這個變數是不是基變數？</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：改 b 之後，以為最佳解不變</span>
+<p>「\(b_1 = 9\) 在範圍內，所以最佳解還是 \((4, 4)\)。」</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>不變的是<strong>基變數是誰</strong>，還有影子價格。基變數的<strong>值</strong>會變：\((3, 6)\)。改 \(c\) 時，解才真的不變。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：行和列看錯</span>
+<p>求 \(b_1\) 的範圍，用了 \(x_1\) 列；求 \(c_1\) 的範圍，用了 \(s_1\) 欄。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>改 \(b_i\)：RHS 是一<strong>欄</strong>，所以加的是 \(s_i\) 那一<strong>欄</strong>。改 \(c_j\)：目標列是一<strong>列</strong>，所以加的是 \(x_j\) 那一<strong>列</strong>。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1</p>
+$$\begin{aligned}\max\ \ & z = 3x_1+9x_2+5x_3 \\ \text{s.t.}\ \ & 2x_2+x_3 \le 22 \\ & 3x_1+x_3 \le 7 \\ & x_1+2x_2+x_3 \le 23 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>最終表：</p><div class="tw sxw "><table class="sx" data-lp="r5" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>0</td><td>3</td><td>1/2</td><td>3/2</td><td>104</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>0</td><td>−1</td><td>0</td><td>1</td><td>1</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>0</td><td>−1</td><td>−1/2</td><td>3/2</td><td>9</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>0</td><td>0</td><td>1</td><td>3</td><td>1</td><td>−3</td><td>4</td></tr></tbody></table></div><p>(a) \(c_2\) 的範圍。(b) \(b_1\) 的範圍。(c) \(b_1 = 21\) 時的最佳解和 \(z\)。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>(a) \(x_2\) 列的 \(s_1, s_2, s_3\) 是 \(-1, -\tfrac12, \tfrac32\)：\(3 - \delta \ge 0\)、\(\tfrac12 - \tfrac12\delta \ge 0\)、\(\tfrac32 + \tfrac32\delta \ge 0\) → \(-1 \le \delta \le 1\)，\(8 \le c_2 \le 10\)。</p><p>(b) \(s_1\) 欄 \((-1, -1, 3)\)：\(1 - \delta \ge 0\)、\(9 - \delta \ge 0\)、\(4 + 3\delta \ge 0\) → \(-\tfrac43 \le \delta \le 1\)，\(\tfrac{62}3 \le b_1 \le 23\)。</p><p>(c) \(\delta = -1\)，在範圍內：\(x = (2, 10, 1)\)，\(z = 104 - 3 = 101\)。檢查：\(6 + 90 + 5 = 101\) ✓。</p><p>常見錯法：(b) 只看第一個不等式。每一列都要檢查，再取最緊的。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>判斷對錯，錯的要說明。（max 問題，最佳表沒有退化。）</p><p>(a) 非基變數的 \(c_j\) 減少，最佳解不變。<br>(b) 某資源有剩，它的 \(b_i\) 增加再多，最佳解都不變。<br>(c) \(c_j\) 在允許範圍內改變，\(z\) 一定不變。<br>(d) 兩個 \(c_j\) 都在各自的範圍內，最佳解就一定不變。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>對</strong>。<br>(b) <strong>對</strong>。\(s_i\) 是基變數，\(s_i\) 欄只有自己那一列是 1，增加只會讓 \(s_i\) 變大。<br>(c) <strong>錯</strong>。如果 \(x_j\) 是基變數，\(z\) 會改變 \(\delta x_j^*\)。解不變，不是 \(z\) 不變。<br>(d) <strong>錯</strong>。範圍是<strong>一次改一個</strong>算出來的。同時改，要用 100% 規則或重新檢查。例如工坊題 \(c_1 = 6\)、\(c_2 = 2\)，各自在範圍邊界上，但斜率比 3 超過 2，最佳解變成 \((6, 0)\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3</p>
+<p>不看講義，說明為什麼「只改 \(b\)、而且新的 RHS 仍然 \(\ge 0\)」時，原來的基底一定還是最佳基底。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>目標列是 \(c_B^{\mathsf T}B^{-1}A_j - c_j\)，裡面沒有 \(b\)，所以仍然都 \(\ge 0\)。RHS 是 \(B^{-1}b_{\text{新}} \ge 0\)，所以可行。兩個條件都成立，由 W2-2 混合 4，這個基本解最佳。</p><p>也可以用對偶說：\(y\) 仍然對偶可行，而且 \(z = y^{\mathsf T}b_{\text{新}}\) 兩邊相等。</p>
+</div></details>
+</div>
+
+<p>下一節：RHS 變成負的，怎麼繼續做？<a href="w4-2.html">到 W4-2 →</a></p>
+<div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w3-2.html">← W3-2</a><a href="../index.html">目錄</a><a href="w4-2.html">W4-2 →</a></nav>
+</main>
+</body>
+</html>
