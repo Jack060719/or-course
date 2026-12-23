@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W3-2 互補鬆弛、影子價格、DEA</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w3-2">
+<nav class="topnav"><a href="w3-1.html">← W3-1</a><a href="../index.html">目錄</a></nav>
+<h1>W3-2　互補鬆弛、影子價格、DEA</h1>
+<p class="sub">第一部分 LP 主線．第 3 週第 2 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘獨立練習、自測和本週混合題當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a><a href="#mix">混合</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能用<strong>互補鬆弛</strong>（complementary slackness），由對偶解求出原問題的解，或反過來；能檢查一組解是不是最佳。</li>
+<li>能解釋<strong>影子價格</strong>（shadow price）的經濟意義，以及什麼時候不能用。</li>
+<li>能寫出 DEA 的 CCR 模型和它的對偶，並說明兩者的關係。</li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>先自己寫答案，再打開核對。</p>
+<div class="q" id="pre1"><p class="qh">回顧 1（W3-1）</p>
+<p>原問題是 min，有一條 \(\ge\)、一條 \(=\)，變數都 \(\ge 0\)。對偶變數的符號和對偶限制的方向各是什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\ge\)（min 的正常方向）→ \(y \ge 0\)；\(=\) → \(y\) 自由。\(x \ge 0\) → 對偶限制是 \(\le\)（對偶是 max）。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2（W3-1）</p>
+<p>弱對偶的不等式鏈 \(c^{\mathsf T}x \le y^{\mathsf T}Ax \le y^{\mathsf T}b\)，兩個不等號各用到什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>第一個：\(A^{\mathsf T}y \ge c\) 和 \(x \ge 0\)。第二個：\(Ax \le b\) 和 \(y \ge 0\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3（W1-1）</p>
+<p>最佳解中，某條 \(\le\) 限制的鬆弛變數是 5。這條資源再多給 1 單位，利潤會變嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>不會。本來就剩 5 單位沒用完，再多也用不到。這個想法今天會變成公式。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：為什麼不做蛋糕？</h2>
+<div class="intro"><p>一家烘焙坊每天有 14 公斤麵粉、10 小時烤箱，做吐司、可頌、蛋糕。每批的用量和利潤如下。利潤的單位是百元，<strong>已經扣掉平常的材料成本</strong>：</p>
+<div class="tw"><table><tr><th></th><th>吐司 \(x_1\)</th><th>可頌 \(x_2\)</th><th>蛋糕 \(x_3\)</th><th>現有</th></tr>
+<tr><th>麵粉（公斤）</th><td>1</td><td>2</td><td>1</td><td>14</td></tr>
+<tr><th>烤箱（小時）</th><td>1</td><td>1</td><td>3</td><td>10</td></tr>
+<tr><th>利潤（百元）</th><td>5</td><td>7</td><td>8</td><td></td></tr></table></div>
+<p>蛋糕的利潤最高，最佳解卻<strong>完全不做蛋糕</strong>。為什麼？用對偶來看，答案很清楚。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-s1" aria-label="步驟 1　寫出對偶">1</a><a href="#ex-s2" aria-label="步驟 2　解對偶">2</a><a href="#ex-s3" aria-label="步驟 3　互補鬆弛：對偶沒綁緊 → x = 0">3</a><a href="#ex-s4" aria-label="步驟 4　y > 0 → 原限制綁緊">4</a><a href="#ex-s5" aria-label="步驟 5　用同樣的方法，檢查別人的答案">5</a><a href="#ex-s6" aria-label="影子價格　多 1 公斤麵粉，值多少？">6</a><a href="#ex-s7" aria-label="影子價格　不能一直買">7</a><a href="#ex-s8" aria-label="影子價格　蛋糕要賺多少，才值得做？">8</a></nav>
+<h3>原問題</h3>$$\begin{aligned}\max\ \ & z = 5x_1+7x_2+8x_3 \\ \text{s.t.}\ \ & x_1+2x_2+x_3 \le 14 \\ & x_1+x_2+3x_3 \le 10 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<div class="tb" data-s="s1" hidden><h3>對偶問題</h3>$$\begin{aligned}\min\ \ & w = 14y_1+10y_2 \\ \text{s.t.}\ \ & y_1+y_2 \ge 5 \\ & 2y_1+y_2 \ge 7 \\ & y_1+3y_2 \ge 8 \\ & y_1, y_2 \ge 0\end{aligned}$$</div><div class="tb" data-s="s6" hidden><h3>對偶問題</h3>$$\begin{aligned}\min\ \ & w = 14y_1+10y_2 \\ \text{s.t.}\ \ & y_1+y_2 \ge 5 \\ & 2y_1+y_2 \ge 7 \\ & y_1+3y_2 \ge 8 \\ & y_1, y_2 \ge 0\end{aligned}$$<p>\(x^* = (6, 4, 0)\)，\(y^* = (2, 3)\)，\(z = w = 58\)</p></div><div class="graph" data-alt="對偶問題的可行域，角點 (0,7)、(2,3)、(3.5,1.5)、(8,0)" data-graph='{"x": [0, 9], "y": [0, 8], "c": [14, 10], "dir": "min", "lab": ["y₁", "y₂"], "cons": [[1, 1, 5, ">=", "s1"], [2, 1, 7, ">=", "s1"], [1, 3, 8, ">=", "s1"]], "names": ["", "", ""], "corners": [[0, 7], [2, 3], [3.5, 1.5], [8, 0]], "corner": "s2"}'></div></aside>
+<div class="flow">
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">步驟 1</span>寫出對偶</h3><p class="lead">y₁ 是麵粉的單價，y₂ 是烤箱的單價。</p>
+<div class="task"><p class="tl">換你做</p><p>每個產品一條限制：材料的總價，至少要等於利潤。</p><p class='eq'>吐司：y₁ + y₂ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="吐司的利潤" style="width:4ch" aria-label="填入答案"><br>可頌：<input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="可頌用 2 公斤麵粉。" style="width:4ch" aria-label="填入答案"> y₁ + y₂ ≥ 7<br>蛋糕：y₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="蛋糕用 3 小時烤箱。" style="width:4ch" aria-label="填入答案"> y₂ ≥ 8</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>目標是 \(\min w = 14y_1 + 10y_2\)。左邊的圖就是這三條線。</p></div>
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">步驟 2</span>解對偶</h3><p class="lead">只有 2 個變數，用圖解法。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>(0, 7)：<input class="in" autocomplete="off" autocapitalize="off" data-a="70" data-h="10 × 7" style="width:4ch" aria-label="填入答案">　(2, 3)：<input class="in" autocomplete="off" autocapitalize="off" data-a="58" data-h="14 × 2 + 10 × 3" style="width:4ch" aria-label="填入答案"><br>(3.5, 1.5)：<input class="in" autocomplete="off" autocapitalize="off" data-a="64" data-h="14 × 3.5 + 10 × 1.5" style="width:4ch" aria-label="填入答案">　(8, 0)：<input class="in" autocomplete="off" autocapitalize="off" data-a="112" data-h="14 × 8" style="width:4ch" aria-label="填入答案"><br>最佳：y₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="選最小的角點。" style="width:4ch" aria-label="填入答案">　y₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="選最小的角點。" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(w = 58\)。由強對偶，原問題的最佳利潤也是 58。但是 \(x\) 是多少？</p></div>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">步驟 3</span>互補鬆弛：對偶沒綁緊 → x = 0</h3><p class="lead">材料比利潤還貴的產品，不做。</p>
+<div class="task"><p class="tl">換你做</p><p>把 \((2, 3)\) 代入三條對偶限制：</p><p class='eq'>吐司：2 + 3 = <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="2 + 3" style="width:4ch" aria-label="填入答案">，利潤 5，<select class="in" data-a="綁緊" data-h="左右相等嗎？" aria-label="選擇"><option value="">?</option><option>綁緊</option><option>有剩</option></select><br>可頌：4 + 3 = <input class="in" autocomplete="off" autocapitalize="off" data-a="7" data-h="4 + 3" style="width:4ch" aria-label="填入答案">，利潤 7，<select class="in" data-a="綁緊" data-h="左右相等嗎？" aria-label="選擇"><option value="">?</option><option>綁緊</option><option>有剩</option></select><br>蛋糕：2 + 9 = <input class="in" autocomplete="off" autocapitalize="off" data-a="11" data-h="2 + 9" style="width:4ch" aria-label="填入答案">，利潤 8，<select class="in" data-a="有剩" data-h="左邊比右邊大。" aria-label="選擇"><option value="">?</option><option>綁緊</option><option>有剩</option></select></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>做一批蛋糕，要用掉值 11 的材料，只賺 8。所以<strong>蛋糕不做</strong>：\(x_3 = 0\)。蛋糕利潤最高，但它太占烤箱。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">弱對偶的不等式鏈，在最佳解時全部變成等號。每一項「材料價 − 利潤」乘以 x 都是 ≥ 0，加起來是 0，所以每一項都是 0。</p><p class="when">只有兩邊都是最佳解時才成立。隨便一組可行的 x、y，不會滿足互補鬆弛。</p></div></details>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">步驟 4</span>y > 0 → 原限制綁緊</h3><p class="lead">有價格的資源，一定用完。</p>
+<p>\(y_1 = 2 &gt; 0\)，麵粉要用完；\(y_2 = 3 &gt; 0\)，烤箱也要用完。加上 \(x_3 = 0\)：</p>
+$$x_1 + 2x_2 = 14,\quad x_1 + x_2 = 10$$
+<div class="task"><p class="tl">換你做</p><p class='eq'>x₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="兩式相減：14 − 10" style="width:4ch" aria-label="填入答案">　x₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="10 − 4" style="width:4ch" aria-label="填入答案">　x₃ = <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="蛋糕不做。" style="width:4ch" aria-label="填入答案"><br>z = 5×6 + 7×4 = <input class="in" autocomplete="off" autocapitalize="off" data-a="58" data-h="30 + 28" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(z = 58 = w\)。只解了一個二變數的圖，加上一組聯立方程式，就得到三變數問題的最佳解。</p></div>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">步驟 5</span>用同樣的方法，檢查別人的答案</h3><p class="lead">先假設它最佳，用互補鬆弛求 y，再看 y 合不合格。</p>
+<p>有人說：蛋糕最賺，所以最佳解是 \((4, 0, 2)\)，利潤 36。先看：麵粉用 6（剩 8），烤箱用 10（用完）。</p>
+<div class="task"><p class="tl">換你做</p><p>如果它最佳，互補鬆弛要求：</p><p class='eq'>麵粉有剩 → y₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="沒用完的資源，價格是 0。" style="width:4ch" aria-label="填入答案"><br>x₁ > 0 → 吐司綁緊：y₁ + y₂ = 5 → y₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="5 − 0" style="width:4ch" aria-label="填入答案"><br>x₃ > 0 → 蛋糕綁緊：y₁ + 3y₂ 要等於 8，實際是 <input class="in" autocomplete="off" autocapitalize="off" data-a="15" data-h="0 + 3 × 5" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(15 \ne 8\)，矛盾。沒有任何 \(y\) 能配合，所以 \((4, 0, 2)\) <strong>不是</strong>最佳解。</p></div>
+</section>
+<section class="st" id="ex-s6" data-s="s6">
+<h3><span class="bd">影子價格</span>多 1 公斤麵粉，值多少？</h3><p class="lead">yᵢ 就是第 i 種資源的影子價格。</p>
+<p>\(z = w = 14y_1 + 10y_2\)。麵粉從 14 變成 15，只要最佳的 \(y\) 不變，\(z\) 就增加 \(y_1\)。</p>
+<div class="task"><p class="tl">換你做</p><p>麵粉 15 公斤，烤箱還是 10 小時。兩樣都用完：\(x_1 + 2x_2 = 15\)，\(x_1 + x_2 = 10\)。</p><p class='eq'>x₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="15 − 10" style="width:4ch" aria-label="填入答案">　x₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="5" data-h="10 − 5" style="width:4ch" aria-label="填入答案"><br>z = 5×5 + 7×5 = <input class="in" autocomplete="off" autocapitalize="off" data-a="60" data-h="25 + 35" style="width:4ch" aria-label="填入答案">，增加了 <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="60 − 58" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>增加 2，正是 \(y_1\)。所以麵粉的<strong>影子價格</strong>是每公斤 2 百元：<strong>多付</strong>的價錢低於 2 百元，加買就划算。</p></div>
+</section>
+<section class="st" id="ex-s7" data-s="s7">
+<h3><span class="bd">影子價格</span>不能一直買</h3><p class="lead">影子價格只在一個範圍內有效。</p>
+<p>麵粉是 \(b_1\) 時，兩樣都用完的解是 \(x_2 = b_1 - 10\)、\(x_1 = 20 - b_1\)。</p>
+<div class="task"><p class="tl">換你做</p><p>\(x_1, x_2\) 都要 \(\ge 0\)，所以：</p><p class='eq'><input class="in" autocomplete="off" autocapitalize="off" data-a="10" data-h="x₂ ≥ 0" style="width:4ch" aria-label="填入答案"> ≤ b₁ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="20" data-h="x₁ ≥ 0" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>麵粉在 10 到 20 公斤之間，每公斤都值 2 百元。超過 20 公斤，烤箱已經不夠用，再多麵粉也做不出東西，影子價格變成 0。</p><p>W4 會有系統地算這個範圍。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">範圍內最佳的基變數不變，y = c_Bᵀ B⁻¹ 就不變。</p><p class="when">一次改很多、或好幾個資源同時改，要先確認基底有沒有變。退化時，增加和減少的影子價格可能不同。</p></div></details>
+</section>
+<section class="st" id="ex-s8" data-s="s8">
+<h3><span class="bd">影子價格</span>蛋糕要賺多少，才值得做？</h3><p class="lead">材料的價值，就是最低門檻。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>蛋糕用掉的材料，值 2×1 + 3×3 = <input class="in" autocomplete="off" autocapitalize="off" data-a="11" data-h="2 + 9" style="width:4ch" aria-label="填入答案"><br>現在的利潤是 8，至少要再增加 <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="11 − 8" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><div class="tw sxw "><table class="sx" data-lp="k1" data-mode=""><caption>原問題的最終表</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>3</td><td>2</td><td>3</td><td>58</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−2</td><td>1</td><td>−1</td><td>4</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>5</td><td>−1</td><td>2</td><td>6</td></tr></tbody></table></div><p>看 \(x_3\) 的目標列，正好是 3。目標列的意思就是「材料的價值 − 利潤」，英文叫 reduced cost，中文常譯為<strong>縮減成本</strong>。</p><p>利潤剛好是 11 時，做不做都一樣（多重最適解）；超過 11，蛋糕就該進入。</p></div>
+<p class="small muted">驗證：<code>verify/w3_2.py</code>。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<h3>4.1 互補鬆弛定理</h3>
+<p class="key-p"><strong>定理</strong>：原問題 \(\max c^{\mathsf T}x\)，\(Ax \le b\)，\(x \ge 0\)，對偶 \(\min b^{\mathsf T}y\)，\(A^{\mathsf T}y \ge c\)，\(y \ge 0\)。設 \(x\)、\(y\) 分別可行，則兩個都最佳，若且唯若：</p>
+$$y_i\,(b_i - a_i^{\mathsf T}x) = 0\ \ \forall i,\qquad x_j\,(A_j^{\mathsf T}y - c_j) = 0\ \ \forall j$$
+<p>\(a_i^{\mathsf T}\) 是 \(A\) 的第 \(i\) 列，\(A_j\) 是第 \(j\) 欄。白話：</p>
+<ul>
+<li>資源有剩 → 價格是 0。價格 \(&gt; 0\) → 資源用完。</li>
+<li>材料價 \(&gt;\) 利潤 → 不做。有做 → 材料價 \(=\) 利潤。</li>
+</ul>
+<p><strong>證明</strong>：寫出弱對偶的差距：</p>
+$$b^{\mathsf T}y - c^{\mathsf T}x = \sum_i y_i(b_i - a_i^{\mathsf T}x) + \sum_j x_j(A_j^{\mathsf T}y - c_j)$$
+<p>（展開後，兩個 \(y^{\mathsf T}Ax\) 互相抵消。）因為 \(x\)、\(y\) 可行，右邊每一項都 \(\ge 0\)。</p>
+<p>（⇐）每一項都是 0，差距是 0，由弱對偶，兩個都最佳。（⇒）兩個都最佳，由強對偶，差距是 0；每一項都 \(\ge 0\) 而總和是 0，所以每一項都是 0。∎</p>
+<p><strong>不能反過來推</strong>：「資源用完」不代表「價格 \(&gt; 0\)」，兩個可以同時是 0（退化或多重最適解時會發生）。</p>
+
+<h3>4.2 兩種用法</h3>
+<div class="tw"><table>
+<tr><th>已知</th><th>步驟</th></tr>
+<tr><td>對偶最佳解 \(y^*\)，求 \(x^*\)</td><td>(1) 沒綁緊的對偶限制 → 那個 \(x_j = 0\)。(2) \(y_i \ne 0\) → 第 \(i\) 條變成等式。(3) 解聯立方程式。(4) 檢查 \(x\) 可行</td></tr>
+<tr><td>一個可行解 \(x\)，問是不是最佳</td><td>(1) 沒綁緊的原限制 → 那個 \(y_i = 0\)。(2) \(x_j \ne 0\) → 第 \(j\) 條對偶限制變成等式。(3) 解出 \(y\)。(4) <strong>檢查 \(y\) 是不是對偶可行</strong>：可行就是最佳，不可行就不是</td></tr>
+</table></div>
+<p>等式限制和自由變數沒有「鬆弛」，互補條件自動成立。但是那些<strong>等式本身一定要放進聯立方程式</strong>：原題的 \(=\) 限制，還有自由變數對應的對偶等式。</p>
+<p>第二種用法的「不可行就不是最佳」，要求解出的 \(y\) 是<strong>唯一</strong>的候選。如果 \(y\) 有很多組，只要有一組可行，\(x\) 就是最佳。</p>
+
+<h3>4.3 影子價格</h3>
+<p class="key-p">第 \(i\) 條限制的<strong>影子價格</strong>，是 \(b_i\) 增加 1 單位時，最佳目標值的改變量，等於對偶最佳解的 \(y_i\)（在基底不變的範圍內）。</p>
+<ul>
+<li><strong>單位</strong>：目標的單位 ÷ 資源的單位。例題是「百元／公斤」。</li>
+<li><strong>和市價比較</strong>：如果利潤 \(c_j\) 還沒有扣掉這種資源的成本，影子價格要和<strong>總價</strong>比；如果已經扣掉了，影子價格是<strong>多付</strong>的上限。</li>
+<li><strong>正負號</strong>：max 問題的 \(\ge\) 限制，影子價格 \(\le 0\)，因為要求越高，利潤越低。min 問題的 \(\ge\) 限制，影子價格 \(\ge 0\)，表示要求提高 1 單位，成本增加多少。</li>
+</ul>
+
+<h3>4.4 DEA 的 CCR 模型</h3>
+<p><strong>資料包絡分析</strong>（data envelopment analysis，DEA）比較許多單位的效率，每個單位叫 <strong>DMU</strong>（decision making unit，決策單位）。第 \(j\) 個 DMU 用投入 \(x_{ij}\)（\(i = 1..m\)），得到產出 \(y_{rj}\)（\(r = 1..s\)）。注意：<strong>這裡的 \(x, y\) 是資料，不是變數。</strong></p>
+<p><strong>想法</strong>：效率 =（產出的加權和）÷（投入的加權和）。權重 \(u_r, v_i\) 讓被評估的 DMU \(o\) 自己選，選對自己最有利的，但同一組權重下，誰的效率都不能超過 1：</p>
+$$\max\ \frac{\sum_r u_ry_{ro}}{\sum_i v_ix_{io}}\quad \text{s.t.}\quad \frac{\sum_r u_ry_{rj}}{\sum_i v_ix_{ij}} \le 1\ \ \forall j,\quad u, v \ge 0$$
+<p>這是分式，不是 LP。但分子分母同乘一個正數，比值不變，所以可以規定分母等於 1：</p>
+<div class="tw"><table>
+<tr><th>乘數形式（multiplier form）</th><th>包絡形式（envelopment form）</th></tr>
+<tr><td>\(\begin{aligned}\max\ & \textstyle\sum_r u_ry_{ro} \\ \text{s.t.}\ & \textstyle\sum_i v_ix_{io} = 1 \\ & \textstyle\sum_r u_ry_{rj} - \sum_i v_ix_{ij} \le 0,\ \forall j \\ & u_r, v_i \ge 0\end{aligned}\)</td><td>\(\begin{aligned}\min\ & \theta \\ \text{s.t.}\ & \textstyle\sum_j \lambda_jx_{ij} \le \theta x_{io},\ \forall i \\ & \textstyle\sum_j \lambda_jy_{rj} \ge y_{ro},\ \forall r \\ & \lambda_j \ge 0,\ \theta\ \text{自由}\end{aligned}\)</td></tr>
+<tr><td>變數 \(u, v\) 是權重</td><td>變數 \(\lambda\) 是各個 DMU（包括自己）的組合比例</td></tr>
+</table></div>
+<p>兩個互為<strong>對偶</strong>：等式「\(= 1\)」對應自由變數 \(\theta\)，每個 DMU 的那一條對應 \(\lambda_j \ge 0\)。由強對偶，兩邊的最佳值一樣，就是效率值。</p>
+<p><strong>包絡形式的意思</strong>：用所有的 DMU（包括自己）混出一個「產出不比我少」的虛擬單位，它的投入最少可以是我的幾倍？那個倍數就是 \(\theta\)。用自己當組合（\(\lambda_o = 1\)）就有 \(\theta = 1\)，所以最佳的 \(\theta \le 1\)。</p>
+<p class="small">投入導向 CCR 假設規模報酬固定。\(\theta = 1\)，而且<strong>每一組</strong>最佳解的鬆弛都是 0，才是完全有效率；\(\theta = 1\)、但有某組最佳解還有鬆弛，叫弱效率（weak efficiency）。專題要用到時再細看。</p>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：DEA 就是一對對偶</h2>
+<div class="intro"><p>四家分店來客一樣多，哪一家最浪費？先讀 4.4 的兩個形式，再把數字填進去。</p></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="步驟 1　乘數形式：D 幫自己選權重">1</a><a href="#se-s2" aria-label="步驟 2　包絡形式：混出一家更省的店">2</a><a href="#se-s3" aria-label="步驟 3　看圖求 θ">3</a><a href="#se-s4" aria-label="步驟 4　用互補鬆弛找權重，檢查答案">4</a></nav>
+<h3>四家分店</h3><div class="tw"><table class="data"><tr><th>分店</th><th>員工（人）</th><th>空間（10 坪）</th><th>來客（百人）</th></tr><tr><th>A</th><td>2</td><td>6</td><td>1</td></tr><tr><th>B</th><td>3</td><td>3</td><td>1</td></tr><tr><th>C</th><td>6</td><td>2</td><td>1</td></tr><tr><th>D</th><td>4</td><td>6</td><td>1</td></tr></table></div><p>評估 D 的效率。</p><figure class="small"><svg viewBox="0 0 310 280" role="img" aria-label="四家分店的投入。A、B、C 在效率前緣上，D 在前緣右上方，往原點縮到 D′" style="width:18rem;max-width:100%"><polygon points="98.0,12.0 98.0,46.0 132.0,148.0 234.0,182.0 288.4,182.0 288.4,12.0" style="fill:var(--accent);opacity:.18"/><line x1="30.0" y1="250.0" x2="288.4" y2="250.0" style="stroke:var(--muted);stroke-width:1.4"/><line x1="30.0" y1="250.0" x2="30.0" y2="12.0" style="stroke:var(--muted);stroke-width:1.4"/><line x1="98.0" y1="12.0" x2="98.0" y2="46.0" style="stroke:var(--l1);stroke-width:2.4"/><line x1="98.0" y1="46.0" x2="132.0" y2="148.0" style="stroke:var(--l1);stroke-width:2.4"/><line x1="132.0" y1="148.0" x2="234.0" y2="182.0" style="stroke:var(--l1);stroke-width:2.4"/><line x1="234.0" y1="182.0" x2="288.4" y2="182.0" style="stroke:var(--l1);stroke-width:2.4"/><line x1="30.0" y1="250.0" x2="166.0" y2="46.0" style="stroke:var(--iso);stroke-width:1.8;stroke-dasharray:6 4"/><circle cx="98.0" cy="46.0" r="4.5" style="fill:var(--fg)"/><circle cx="132.0" cy="148.0" r="4.5" style="fill:var(--fg)"/><circle cx="234.0" cy="182.0" r="4.5" style="fill:var(--fg)"/><circle cx="166.0" cy="46.0" r="6" style="fill:var(--iso)"/><circle cx="120.7" cy="114.0" r="5" style="fill:var(--iso)"/><text x="104.0" y="40.0" style="fill:var(--fg);font-size:14px">A (2, 6)</text><text x="140.0" y="146.0" style="fill:var(--fg);font-size:14px">B (3, 3)</text><text x="224.0" y="173.0" style="fill:var(--fg);font-size:14px">C (6, 2)</text><text x="175.0" y="50.0" style="fill:var(--fg);font-size:14px">D (4, 6)</text><text x="129.7" y="120.0" style="fill:var(--fg);font-size:14px">D′</text><text x="258.4" y="270.0" style="fill:var(--fg);font-size:14px">員工</text><text x="4.0" y="8.0" style="fill:var(--fg);font-size:14px">空間</text></svg><figcaption>越靠近原點，用的資源越少。藍線是效率前緣</figcaption></figure></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">步驟 1</span>乘數形式：D 幫自己選權重</h3><p class="lead">u 是來客的權重，v₁、v₂ 是員工和空間的權重。</p>
+<div class="task"><p class="tl">換你做</p><p>先規定 D 的投入加權和是 1，再寫每家分店的限制：</p><p class='eq'>max u<br><input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="D 的員工數" style="width:4ch" aria-label="填入答案"> v₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="D 的空間" style="width:4ch" aria-label="填入答案"> v₂ = 1<br>A：u − 2v₁ − <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="A 的空間" style="width:4ch" aria-label="填入答案"> v₂ ≤ 0<br>B：u − <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="B 的員工數" style="width:4ch" aria-label="填入答案"> v₁ − 3v₂ ≤ 0<br>C：u − 6v₁ − 2v₂ ≤ 0<br>D：u − 4v₁ − 6v₂ ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="每家的效率都不能超過 1，移項後右邊是 0。" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(u, v_1, v_2 \ge 0\)。這是 3 個變數的 LP。</p></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">步驟 2</span>包絡形式：混出一家更省的店</h3><p class="lead">寫上面那個 LP 的對偶。</p>
+<div class="task"><p class="tl">換你做</p><p>\(\theta\) 對應「= 1」那條，\(\lambda\) 對應四家分店：</p><p class='eq'>min θ<br>員工：2λ<sub>A</sub> + 3λ<sub>B</sub> + 6λ<sub>C</sub> + 4λ<sub>D</sub> ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="D 的員工數" style="width:4ch" aria-label="填入答案"> θ<br>空間：6λ<sub>A</sub> + 3λ<sub>B</sub> + 2λ<sub>C</sub> + 6λ<sub>D</sub> ≤ <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="D 的空間" style="width:4ch" aria-label="填入答案"> θ<br>來客：λ<sub>A</sub> + λ<sub>B</sub> + λ<sub>C</sub> + λ<sub>D</sub> ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="D 的來客" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>例如 \(v_1\) 那一欄：「= 1」那條的係數是 4，A 到 D 是 \(-2, -3, -6, -4\)，目標係數是 0，所以對偶限制是 \(4\theta - 2\lambda_A - 3\lambda_B - 6\lambda_C - 4\lambda_D \ge 0\)，移項就是上面那條。</p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">步驟 3</span>看圖求 θ</h3><p class="lead">把 D 往原點縮，直到碰到前緣。</p>
+<p>D 縮小成 \((4\theta, 6\theta)\)。碰到的是 A 和 B 之間的線段，那條線是 \(3x_1 + x_2 = 12\)（\(x_1\) 是員工，\(x_2\) 是空間）。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>3 × 4θ + 6θ = <input class="in" autocomplete="off" autocapitalize="off" data-a="18" data-h="12 + 6" style="width:4ch" aria-label="填入答案"> θ = 12　→　θ = <input class="in" autocomplete="off" autocapitalize="off" data-a="2/3" data-h="12 ÷ 18" style="width:4ch" aria-label="填入答案"><br>D′ = ( <input class="in" autocomplete="off" autocapitalize="off" data-a="8/3" data-h="4 × 2/3" style="width:4ch" aria-label="填入答案"> , <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="6 × 2/3" style="width:4ch" aria-label="填入答案"> )</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>D′ 在 A、B 之間：\(\lambda_A(2, 6) + \lambda_B(3, 3) = (\tfrac83, 4)\)，\(\lambda_A + \lambda_B = 1\)，解得 \(\lambda_A = \tfrac13\)、\(\lambda_B = \tfrac23\)。</p><p>白話：把 A 的 \(\tfrac13\) 和 B 的 \(\tfrac23\) 混起來，來客一樣多，但只用 D 的 \(\tfrac23\) 資源。所以 D 的<strong>效率值</strong>是 \(\tfrac23\)，A 和 B 是它的學習對象（參考集合，reference set）。</p></div>
+</section>
+<section class="st" id="se-s4" data-s="s4">
+<h3><span class="bd">步驟 4</span>用互補鬆弛找權重，檢查答案</h3><p class="lead">λ > 0 的分店，限制綁緊。</p>
+<p>\(\lambda_A, \lambda_B &gt; 0\)，所以 A、B 的限制綁緊：\(u = 2v_1 + 6v_2 = 3v_1 + 3v_2\)，得 \(v_1 = 3v_2\)。代入 \(4v_1 + 6v_2 = 1\)：</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>v₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="1/18" data-h="12v₂ + 6v₂ = 1" style="width:4ch" aria-label="填入答案">　v₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="1/6" data-h="3 ÷ 18" style="width:4ch" aria-label="填入答案">　u = <input class="in" autocomplete="off" autocapitalize="off" data-a="2/3" data-h="2 ÷ 6 + 6 ÷ 18" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(u = \tfrac23 = \theta\)，強對偶成立。再檢查沒用到的兩家：C 是 \(6 \times \tfrac16 + 2 \times \tfrac1{18} = \tfrac{10}9 &gt; \tfrac23\)，D 是 \(1 &gt; \tfrac23\)，都有剩，所以 \(\lambda_C = \lambda_D = 0\) ✓。</p><p>這也說明了：<strong>專題軟體算出的 \(\theta\)、\(\lambda\) 和權重，是同一對對偶問題的兩邊。</strong></p></div>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做。</p>
+<div class="q" id="p1"><p class="qh">練習 1　檢查是不是最佳<span class="tag">易</span></p>
+$$\begin{aligned}\max\ \ & z = 4x_1+3x_2 \\ \text{s.t.}\ \ & x_1+x_2 \le 8 \\ & 2x_1+x_2 \le 12 \\ & x_2 \le 6 \\ & x_1, x_2 \ge 0\end{aligned}$$<p>用互補鬆弛檢查：(a) \((6, 0)\)，(b) \((4, 4)\) 是不是最佳解。</p>
+<details><summary>答案</summary><div class="body">
+<p>對偶限制：\(y_1 + 2y_2 \ge 4\)，\(y_1 + y_2 + y_3 \ge 3\)，\(y \ge 0\)。</p><p>(a) 木材用 6（剩 2）→ \(y_1 = 0\)；名額用 0（剩 6）→ \(y_3 = 0\)；\(x_1 &gt; 0\) → \(y_1 + 2y_2 = 4\) → \(y_2 = 2\)。檢查第 2 條：\(0 + 2 + 0 = 2 &lt; 3\)，不可行。所以 \((6, 0)\) <strong>不是</strong>最佳。</p><p>(b) 名額用 4（剩 2）→ \(y_3 = 0\)；\(x_1, x_2 &gt; 0\) → \(y_1 + 2y_2 = 4\)、\(y_1 + y_2 = 3\) → \(y = (2, 1, 0)\)，都 \(\ge 0\)，可行。所以 \((4, 4)\) <strong>是</strong>最佳。</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2　由對偶求原問題<span class="tag">中</span></p>
+$$\begin{aligned}\min\ \ & z = 8x_1+5x_2+12x_3 \\ \text{s.t.}\ \ & 2x_1+x_2+x_3 \ge 11 \\ & x_1+x_2+3x_3 \ge 8 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>用圖解法解對偶，再用互補鬆弛求原問題的最佳解。</p>
+<details><summary>答案</summary><div class="body">
+$$\begin{aligned}\max\ \ & w = 11y_1+8y_2 \\ \text{s.t.}\ \ & 2y_1+y_2 \le 8 \\ & y_1+y_2 \le 5 \\ & y_1+3y_2 \le 12 \\ & y_1, y_2 \ge 0\end{aligned}$$<p>可行域的角點：\((0, 0)\)、\((4, 0)\)、\((3, 2)\)、\((1.5, 3.5)\)、\((0, 4)\)，\(w = 0, 44, 49, 44.5, 32\)。最佳 \(y = (3, 2)\)，\(w = 49\)。</p><p>互補鬆弛：第 3 條 \(3 + 6 = 9 &lt; 12\)，有剩 → \(x_3 = 0\)。\(y_1, y_2 &gt; 0\) → 兩條都綁緊：\(2x_1 + x_2 = 11\)、\(x_1 + x_2 = 8\) → \(x_1 = 3\)、\(x_2 = 5\)。</p><p>最佳解 \((3, 5, 0)\)，\(z = 24 + 25 = 49\)。✓</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　影子價格<span class="tag">中</span></p>
+<p>工廠用包裝（14 單位）和原料（34 單位）做三種產品（W1-1 練習 2 的題目）：</p>$$\begin{aligned}\max\ \ & z = 4x_1+5x_2+4x_3 \\ \text{s.t.}\ \ & x_2+x_3 \le 14 \\ & x_1+x_2+3x_3 \le 34 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<p>最終表：</p><div class="tw sxw "><table class="sx" data-lp="p2" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>9</td><td>1</td><td>4</td><td>150</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>14</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>2</td><td>−1</td><td>1</td><td>20</td></tr></tbody></table></div><p>(a) 兩種資源的影子價格是多少？<br>(b) 有人以每單位 3 的價錢賣原料（利潤尚未扣掉加買的成本），要不要買？<br>(c) 產品 3 的利潤至少要多少，才值得做？<br>(d) 包裝增加 30 單位，利潤會增加 30 嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 包裝 1，原料 4。</p><p>(b) 要。每單位多賺 4，成本 3，淨賺 1。</p><p>(c) 材料價值 \(1 \times 1 + 4 \times 3 = 13\)。現在是 4，要再增加 9，也就是 \(x_3\) 的目標列。</p><p>(d) 不會。基變數的值是 \(x_2 = b_1\)、\(x_1 = 34 - b_1\)，要 \(\ge 0\)，所以只在 \(0 \le b_1 \le 34\) 有效。\(b_1 = 44\) 時已經超出，實際上最佳解變成 \((0, 34, 0)\)，\(z = 170\)，只增加 20。</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+<div class="q" id="p4"><p class="qh">練習 4　DEA<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>半完成例題加入第五家分店 E：員工 5 人、空間 30 坪（也就是 3），來客 1 百人。</p><p>(a) 寫出評估 E 的包絡形式（A 到 E 都放進去）。(b) E 要縮到 B、C 之間的線段，求 \(\theta\) 和 \(\lambda\)。(c) 用互補鬆弛求權重 \(u, v_1, v_2\)，確認 \(u = \theta\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a)</p>$$\begin{aligned}\min\ \ & \theta \\ \text{s.t.}\ \ & 2\lambda_A + 3\lambda_B + 6\lambda_C + 4\lambda_D + 5\lambda_E \le 5\theta \\ & 6\lambda_A + 3\lambda_B + 2\lambda_C + 6\lambda_D + 3\lambda_E \le 3\theta \\ & \lambda_A + \lambda_B + \lambda_C + \lambda_D + \lambda_E \ge 1,\quad \lambda \ge 0\end{aligned}$$<p>(b) B、C 的連線是 \(x_1 + 3x_2 = 12\)。\(5\theta + 9\theta = 12\)，\(\theta = \tfrac67\)。縮小後是 \((\tfrac{30}7, \tfrac{18}7)\)。\(3\lambda_B + 6\lambda_C = \tfrac{30}7\)、\(\lambda_B + \lambda_C = 1\) → \(\lambda_C = \tfrac37\)、\(\lambda_B = \tfrac47\)。</p><p>(c) B、C 綁緊：\(3v_1 + 3v_2 = 6v_1 + 2v_2\) → \(v_2 = 3v_1\)。\(5v_1 + 3v_2 = 1\) → \(v_1 = \tfrac1{14}\)、\(v_2 = \tfrac3{14}\)，\(u = \tfrac{12}{14} = \tfrac67\)。✓</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　證明與應用<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+<p>原問題 \(\min c^{\mathsf T}x\)，\(Ax \ge b\)，\(x \ge 0\)。</p><p>(a) 寫出對偶和互補鬆弛條件。<br>(b) 證明：如果可行的 \(x\)、\(y\) 滿足互補鬆弛，兩個都是最佳解。<br>(c) 用 (b) 證明 \((3, 1)\) 是 \(\min 2x_1 + 3x_2\)，\(x_1 + x_2 \ge 4\)，\(x_1 + 3x_2 \ge 6\)，\(x \ge 0\) 的最佳解。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 對偶：\(\max b^{\mathsf T}y\)，\(A^{\mathsf T}y \le c\)，\(y \ge 0\)。互補鬆弛：\(y_i(a_i^{\mathsf T}x - b_i) = 0\)，\(x_j(c_j - A_j^{\mathsf T}y) = 0\)。</p><p>(b) 把所有條件加起來：</p>$$0 = \sum_i y_i(a_i^{\mathsf T}x - b_i) + \sum_j x_j(c_j - A_j^{\mathsf T}y) = y^{\mathsf T}Ax - b^{\mathsf T}y + c^{\mathsf T}x - x^{\mathsf T}A^{\mathsf T}y = c^{\mathsf T}x - b^{\mathsf T}y$$<p>所以 \(c^{\mathsf T}x = b^{\mathsf T}y\)。任何可行的 \(\bar x\) 由弱對偶有 \(c^{\mathsf T}\bar x \ge b^{\mathsf T}y = c^{\mathsf T}x\)，所以 \(x\) 最佳；\(y\) 同理。∎</p><p>(c) \((3, 1)\) 可行，兩條都綁緊（\(4\) 和 \(6\)）。\(x_1, x_2 &gt; 0\)，所以 \(y_1 + y_2 = 2\)、\(y_1 + 3y_2 = 3\)，解得 \(y = (\tfrac32, \tfrac12) \ge 0\)，對偶可行。互補鬆弛成立，由 (b)，\((3, 1)\) 最佳，\(z = 9\)。</p><p>評分重點：(b) 要說明 \(y^{\mathsf T}Ax\) 為什麼抵消，並引用弱對偶；(c) 要檢查 \(y \ge 0\)。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：把互補鬆弛反過來用</span>
+<p>「麵粉用完了，所以影子價格一定大於 0。」</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>只能由「有剩」推「價格 0」，或由「價格 \(&gt; 0\)」推「用完」。用完而且價格是 0 也可能，例如工坊題如果小桌名額剛好改成 4，名額用完了，但多給名額，利潤還是 28。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：求出 y 就下結論，沒有檢查可行</span>
+<p>檢查 \((6, 0)\) 時，解出 \(y = (0, 2, 0)\)，就說「找到 y 了，所以最佳」。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>互補鬆弛只是用來<strong>找候選的 y</strong>。還要代回每一條對偶限制，並檢查正負號。這裡第 2 條不成立，所以不是最佳。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：影子價格當成市價</span>
+<p>「麵粉的影子價格是 2 百元，所以麵粉一公斤就是賣 2 百元。」</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>影子價格是<strong>對這家店、在現在的產能下</strong>，多 1 公斤的價值。別家店、別的產能，數字都不同。這裡的利潤已經扣掉材料成本，所以它是「最多願意<strong>加價</strong>多少」，不是市場價格。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1　本週判準題</p>
+<p>計時 15 分鐘。</p>$$\begin{aligned}\max\ \ & z = 5x_1+4x_2+2x_3 \\ \text{s.t.}\ \ & x_1+2x_2+x_3 \le 7 \\ & x_1-x_2+2x_3 \ge 8 \\ & 2x_1+x_2-x_3 = 5 \\ & x_1, x_2 \ge 0,\ \ x_3\ \text{自由}\end{aligned}$$<p>(a) 寫出對偶。(b) 用互補鬆弛判斷 \((4, 0, 3)\) 是不是最佳解。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>(a)</p>$$\begin{aligned}\min\ \ & w = 7y_1+8y_2+5y_3 \\ \text{s.t.}\ \ & y_1+y_2+2y_3 \ge 5 \\ & 2y_1-y_2+y_3 \ge 4 \\ & y_1+2y_2-y_3 = 2 \\ & y_1 \ge 0,\ \ y_2 \le 0,\ \ y_3\ \text{自由}\end{aligned}$$<p>(b) 先檢查可行：\(4 + 0 + 3 = 7\)（綁緊）；\(4 - 0 + 6 = 10 \ge 8\)（多 2）；\(8 + 0 - 3 = 5\) ✓。\(z = 20 + 6 = 26\)。</p><p>第 2 條沒綁緊 → \(y_2 = 0\)。\(x_1 &gt; 0\) → \(y_1 + y_2 + 2y_3 = 5\)。\(x_3\) 自由，本來就是等式 → \(y_1 + 2y_2 - y_3 = 2\)。代入 \(y_2 = 0\)：\(y_1 + 2y_3 = 5\)、\(y_1 - y_3 = 2\) → \(y_3 = 1\)、\(y_1 = 3\)。</p><p>檢查對偶可行：\(y_1 = 3 \ge 0\) ✓，\(y_2 = 0 \le 0\) ✓，\(x_2\) 那條 \(2 \times 3 - 0 + 1 = 7 \ge 4\) ✓。所以<strong>是最佳解</strong>。核對 \(w = 21 + 0 + 5 = 26\)。</p><p>常見錯法：\(x_2 = 0\) 就不檢查第 2 條對偶限制。那一條不必是等式，但一定要成立。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>判斷對錯，錯的要說明。（原問題是 max、限制都是 \(\le\)，\(x^*, y^*\) 都是最佳解。）</p><p>(a) \(x_2^* = 0\)，所以第 2 條對偶限制沒有綁緊。<br>(b) 第 1 條限制有剩，所以 \(y_1^* = 0\)。<br>(c) \(y_1^* = 5\)，\(b_1\) 增加 100，利潤一定增加 500。<br>(d) DEA 的效率值，乘數形式和包絡形式算出來一定相同。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。\(x_2^* = 0\) 時，那條可以綁緊也可以不綁緊。<br>(b) <strong>對</strong>。<br>(c) <strong>錯</strong>。只在基底不變的範圍內成立，100 可能超出範圍。<br>(d) <strong>對</strong>。互為對偶，由強對偶，最佳值相等。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3　DEA</p>
+<p>三家店的（員工, 空間）是 P(2, 4)、Q(4, 2)、R(4, 4)，來客都是 1 百人。</p><p>(a) 寫出評估 R 的包絡形式。(b) 求 \(\theta\) 和 \(\lambda\)。(c) R 應該學誰？</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>(a)</p>$$\begin{aligned}\min\ \ & \theta \\ \text{s.t.}\ \ & 2\lambda_P + 4\lambda_Q + 4\lambda_R \le 4\theta \\ & 4\lambda_P + 2\lambda_Q + 4\lambda_R \le 4\theta \\ & \lambda_P + \lambda_Q + \lambda_R \ge 1,\quad \lambda \ge 0\end{aligned}$$<p>(b) P、Q 的連線是 \(x_1 + x_2 = 6\)。\(4\theta + 4\theta = 6\) → \(\theta = \tfrac34\)，縮小後 \((3, 3)\)，是 P、Q 的中點，\(\lambda_P = \lambda_Q = \tfrac12\)。</p><p>證明不能更小：前兩條相加，\(6\lambda_P + 6\lambda_Q + 8\lambda_R \le 8\theta\)，而左邊 \(\ge 6(\lambda_P + \lambda_Q + \lambda_R) \ge 6\)，所以 \(\theta \ge \tfrac34\)。（這就是在用對偶的權重。）</p><p>(c) P 和 Q 各一半。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="mix">
+<h2>本週混合題（課後）</h2>
+<p>W0 到 W3 混在一起。每題的<strong>第一問一律是：該用什麼方法？為什麼？</strong></p>
+<div class="q" id="m1"><p class="qh">混合 1　只選方法，不用算</p>
+<p>(a) 2 條限制、6 個變數的 LP，只有紙筆，求最佳解。<br>(b) 給一個可行解和一個宣稱的最佳值，要證明它最佳。<br>(c) 給最終表，問原題第 1 種資源多 1 單位值多少。<br>(d) 有 \(=\) 限制的 LP，題目規定用單形法。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 寫對偶（2 個變數），用圖解法，再用互補鬆弛找 \(x\)。<br>(b) 找一個對偶可行解，目標值相等就證完（弱對偶）。<br>(c) 讀 \(s_1\) 的目標列，就是影子價格。<br>(d) 兩階段法或大 M 法。題目指定單形法，就不能改用對偶加圖解。</p>
+</div></details>
+</div>
+
+<div class="q" id="m2"><p class="qh">混合 2　建模，再寫對偶</p>
+<p>W2-2 混合 2 的套餐模型：</p>$$\min \sum_j c_jx_j,\quad \sum_j a_{ij}x_j \ge r_i\ (\forall i),\quad x_j \le u_j\ (\forall j),\quad x_j \ge 0$$<p>(a) 寫出對偶，用 \(y_i\) 和 \(v_j\)。(b) \(y_i\)、\(v_j\) 各是什麼意思？(c) \(y_i^* = 0\) 可能代表什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：對照表，min 問題。\(x_j \le u_j\) 也是限制式，要有自己的對偶變數。</p><p>(a)</p>$$\begin{aligned}\max\ \ & \sum_i r_iy_i + \sum_j u_jv_j \\ \text{s.t.}\ \ & \sum_i a_{ij}y_i + v_j \le c_j, && \forall j \\ & y_i \ge 0\ (\forall i),\quad v_j \le 0\ (\forall j)\end{aligned}$$<p>(b) \(y_i\)：第 \(i\) 種營養素的要求提高 1 單位，成本增加多少。\(v_j\)：食材 \(j\) 的上限放寬 1 單位，成本的改變量，不會是正的。</p><p>(c) 那種營養素可能已經超過要求（互補鬆弛），提高一點要求也不花錢。</p>
+</div></details>
+</div>
+
+<div class="q" id="m3"><p class="qh">混合 3　無可行解的證據</p>
+$$\begin{aligned}\max\ \ & z = x_1+x_2 \\ \text{s.t.}\ \ & x_1+x_2 \le 3 \\ & x_1+3x_2 \ge 12 \\ & x_1, x_2 \ge 0\end{aligned}$$<p>這題在 W1-2 自測 3 判斷過是無可行解。(a) 寫出對偶。(b) 證明對偶無界。(c) (b) 為什麼可以當作原問題無可行解的證明？</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：弱對偶的結論。</p><p>(a)</p>$$\begin{aligned}\min\ \ & w = 3y_1+12y_2 \\ \text{s.t.}\ \ & y_1+y_2 \ge 1 \\ & y_1+3y_2 \ge 1 \\ & y_1 \ge 0,\ \ y_2 \le 0\end{aligned}$$<p>(b) 取 \(y = (1 + 3t,\ -t)\)，\(t \ge 0\)。符號符合。\(y_1 + y_2 = 1 + 2t \ge 1\) ✓；\(y_1 + 3y_2 = 1 + 3t - 3t = 1\) ✓。\(w = 3(1 + 3t) - 12t = 3 - 3t \to -\infty\)。</p><p>(c) 如果原問題有可行解 \(x_0\)，弱對偶說每個對偶可行的 \(w \ge z(x_0)\)，\(w\) 不可能掉到 \(-\infty\)。矛盾，所以原問題無可行解。</p>
+</div></details>
+</div>
+
+<div class="q" id="m4"><p class="qh">混合 4　證明題</p>
+<p>\(\max c^{\mathsf T}x\)，\(Ax \le b\)，\(x \ge 0\)。證明：原問題的<strong>每一個</strong>最佳解，和對偶的<strong>每一個</strong>最佳解，都滿足互補鬆弛（不限於單形法同時算出的那一對）。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：用最佳值相等。</p><p>設 \(x\) 是任一個原最佳解，\(y\) 是任一個對偶最佳解。由強對偶，兩個問題的最佳值相等，所以 \(c^{\mathsf T}x = b^{\mathsf T}y\)。代入 4.1 的恆等式：</p>$$0 = \sum_i y_i(b_i - a_i^{\mathsf T}x) + \sum_j x_j(A_j^{\mathsf T}y - c_j)$$<p>兩個都可行，每一項都 \(\ge 0\)，總和是 0，所以每一項都是 0。∎</p><p>實用的地方：知道<strong>一個</strong> \(y^*\)，就能限制<strong>所有</strong>的 \(x^*\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="m5"><p class="qh">混合 5　由最終表看兩邊</p>
+<p>某 max 問題，兩條限制都是 \(\le\)，最終表：</p><div class="tw sxw "><table class="sx" data-lp="v5" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="x3"><i>x</i><sub>3</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>0</td><td>3</td><td>2</td><td>51</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td><td>9</td></tr><tr data-b="x3"><th><i>x</i><sub>3</sub></th><td>1/2</td><td>0</td><td>1</td><td>0</td><td>1/2</td><td>6</td></tr></tbody></table></div><p>(a) 寫出對偶的最佳解和最佳值。(b) 由 \(B\) 求原題的 \(b\)，檢查 \(b^{\mathsf T}y = z\)。(c) \(x_1\) 是非基變數，但第 1 條對偶限制綁緊了，這透露什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：讀目標列，加上 W2-2 的反推。</p><p>(a) \(y = (3, 2)\)，\(w = z = 51\)。</p><p>(b) \(B^{-1} = \begin{bmatrix}1 & 0\\0 & \tfrac12\end{bmatrix}\)，\(B = \begin{bmatrix}1 & 0\\0 & 2\end{bmatrix}\)，\(b = (9, 12)\)。\(27 + 24 = 51\) ✓。</p><p>(c) \(x_1\) 的目標列是 0，就是「材料價 = 利潤」。所以 \(x_1\) 可以是正的而不損失利潤，暗示有<strong>多重最適解</strong>（W2-2 練習 3 驗證過，真的走得到另一個點）。</p>
+</div></details>
+</div>
+
+<h2 style="margin-top:3rem">9. 本週達成判準</h2><div class="criterion"><p>能寫出一個混合 \(\le\)、\(\ge\)、\(=\) 與自由變數的 LP 的對偶，並用互補鬆弛驗證一組解是否最佳。</p></div><p>用自測 1 計時檢查。做到了，就回到<a href="../index.html">目錄</a>把 W3-2 打勾。如果還做不到：對偶寫錯，重做 W3-1 練習 1、2；互補鬆弛不順，重做本節練習 1、2。</p><p class="small muted">本節的對偶問題由 <code>verify/w3_lps.py</code> 產生，原問題和對偶的最佳值分別用 linprog 求解並核對相等；單形表由 <code>verify/w3_2.py</code> 獨立重算。</p><div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w3-1.html">← W3-1</a><a href="../index.html">目錄</a></nav>
+</main>
+</body>
+</html>

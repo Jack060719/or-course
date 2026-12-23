@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>W3-1 對偶問題、弱對偶與強對偶</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="w3-1">
+<nav class="topnav"><a href="w2-2.html">← W2-2</a><a href="../index.html">目錄</a><a href="w3-2.html">W3-2 →</a></nav>
+<h1>W3-1　對偶問題、弱對偶與強對偶</h1>
+<p class="sub">第一部分 LP 主線．第 3 週第 1 節．課內 50 分鐘做到「獨立練習」第 3 題，其餘當課後作業。</p>
+<nav class="chips" aria-label="本節目錄與進度"><a href="#goal">目標</a><a href="#pre">回顧</a><a href="#ex">例題</a><a href="#idea">觀念</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#err">錯誤</a><a href="#test">自測</a></nav>
+<main>
+<section class="sec" id="goal">
+<h2>1. 本節目標</h2>
+<div class="goals">
+<p>學完這一節，你能做到：</p>
+<ol>
+<li>能寫出<strong>任意形式</strong> LP 的<strong>對偶問題</strong>（dual problem），包括 \(\le\)、\(\ge\)、\(=\) 和自由變數混在一起。</li>
+<li>能證明<strong>弱對偶定理</strong>（weak duality），並用它判斷一組解是不是最佳。</li>
+<li>能從最終單形表<strong>直接讀出</strong>對偶問題的最佳解。</li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="pre">
+<h2>2. 回顧 3 題</h2>
+<p>先自己寫答案，再打開核對。</p>
+<div class="q" id="pre1"><p class="qh">回顧 1（W2-1）</p>
+<p>max 問題的單形表，目標列第 \(j\) 欄的公式是什麼？鬆弛變數 \(s_i\) 的目標列等於什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(y^{\mathsf T}A_j - c_j\)，其中 \(y^{\mathsf T} = c_B^{\mathsf T}B^{-1}\)。\(s_i\) 的目標列就是 \(y_i\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre2"><p class="qh">回顧 2（W1-2）</p>
+<p>什麼是無界？什麼是無可行解？單形表上怎麼看？</p>
+<details><summary>答案</summary><div class="body">
+<p>無界：目標可以一直變好，沒有極限；表上某一欄目標列是負的，而且該欄沒有正的係數。無可行解：沒有任何點滿足所有限制；第一階段停下來時 \(r &gt; 0\)。</p>
+</div></details>
+</div>
+
+<div class="q" id="pre3"><p class="qh">回顧 3（W0-2）</p>
+<p>用圖解法求 \(\min 4x_1 + 3x_2\)，\(x_1 + x_2 \ge 3\)，\(x_1 + 2x_2 \ge 4\)，\(x_1, x_2 \ge 0\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>角點是 \((0, 3)\)、\((2, 1)\)、\((4, 0)\)，目標值 9、11、16。最佳解 \((0, 3)\)，值是 9。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec wide" id="ex">
+<h2>3. 完整例題：買下整間工坊要多少錢</h2>
+<div class="intro"><p>工坊題你已經做過三次：最佳解是書架 4、小桌 4，利潤 28 千元。現在換一個人的角度來看<strong>同一組數字</strong>。</p>
+<p>有人想把工坊的木材、工時、小桌需求名額<strong>全部買下來</strong>。他要開什麼價，工坊才願意賣？他自己又想花得越少越好。這個人要解的問題，就是對偶問題。</p>
+<div class="map three"><div><b>工坊</b><span>決定產量 x</span><i>利潤越大越好</i></div><div><b>收購的人</b><span>決定單價 y</span><i>花費越少越好</i></div><div><b>結果</b><span>兩邊的最佳值</span><i>一樣，都是 28</i></div></div></div><div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#ex-s1" aria-label="收購的人　定價不能太低">1</a><a href="#ex-s2" aria-label="收購的人　寫完整個對偶問題">2</a><a href="#ex-s3" aria-label="弱對偶　每組合格的單價，都是利潤的上限">3</a><a href="#ex-s4" aria-label="弱對偶　上限是怎麼來的">4</a><a href="#ex-s5" aria-label="強對偶　最好的單價，單形表早就算好了">5</a><a href="#ex-s6" aria-label="混合形式　≥ 的限制，y 變成 ≤ 0">6</a><a href="#ex-s7" aria-label="混合形式　= 對應自由，自由對應 =">7</a><a href="#ex-s8" aria-label="混合形式　合起來，再檢查">8</a></nav>
+<h3>原問題：工坊</h3><div class="mdl"><div class="mr" data-keep data-s=""><span>利潤</span><span class="m">\(\max\ z = 4x_1 + 3x_2\)</span></div><div class="mr" data-keep data-s=""><span>木材 y₁</span><span class="m">\(x_1 + x_2 \le 8\)</span></div><div class="mr" data-keep data-s=""><span>工時 y₂</span><span class="m">\(2x_1 + x_2 \le 12\)</span></div><div class="mr" data-keep data-s=""><span>小桌需求 y₃</span><span class="m">\(x_2 \le 6\)</span></div><div class="mr" data-keep data-s=""><span>非負</span><span class="m">\(x_1,\ x_2 \ge 0\)</span></div></div><div class="tb" data-s="s2" hidden><h3>對偶問題</h3>$$\begin{aligned}\min\ \ & w = 8y_1+12y_2+6y_3 \\ \text{s.t.}\ \ & y_1+2y_2 \ge 4 \\ & y_1+y_2+y_3 \ge 3 \\ & y_1, y_2, y_3 \ge 0\end{aligned}$$</div><div class="tb" data-s="s5" hidden><h3>對偶問題</h3>$$\begin{aligned}\min\ \ & w = 8y_1+12y_2+6y_3 \\ \text{s.t.}\ \ & y_1+2y_2 \ge 4 \\ & y_1+y_2+y_3 \ge 3 \\ & y_1, y_2, y_3 \ge 0\end{aligned}$$<div class="tw sxw "><table class="sx" data-lp="we" data-mode=""><caption>原問題的最終表</caption><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th data-n="s3"><i>s</i><sub>3</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>2</td><td>1</td><td>0</td><td>28</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>2</td><td>−1</td><td>0</td><td>4</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>−1</td><td>1</td><td>0</td><td>4</td></tr><tr data-b="s3"><th><i>s</i><sub>3</sub></th><td>0</td><td>0</td><td>−2</td><td>1</td><td>1</td><td>2</td></tr></tbody></table></div></div><div class="tb" data-s="s6" hidden><h3>混合形式</h3>$$\begin{aligned}\max\ \ & z = 3x_1+6x_2+x_3 \\ \text{s.t.}\ \ & x_1+x_2+x_3 \le 10 \\ & 2x_1+x_2-x_3 \ge 6 \\ & x_1+2x_2 = 12 \\ & x_1, x_2 \ge 0,\ \ x_3\ \text{自由}\end{aligned}$$</div><div class="tb" data-s="s8" hidden><h3>混合形式</h3>$$\begin{aligned}\max\ \ & z = 3x_1+6x_2+x_3 \\ \text{s.t.}\ \ & x_1+x_2+x_3 \le 10 \\ & 2x_1+x_2-x_3 \ge 6 \\ & x_1+2x_2 = 12 \\ & x_1, x_2 \ge 0,\ \ x_3\ \text{自由}\end{aligned}$$<h3>它的對偶</h3>$$\begin{aligned}\min\ \ & w = 10y_1+6y_2+12y_3 \\ \text{s.t.}\ \ & y_1+2y_2+y_3 \ge 3 \\ & y_1+y_2+2y_3 \ge 6 \\ & y_1-y_2 = 1 \\ & y_1 \ge 0,\ \ y_2 \le 0,\ \ y_3\ \text{自由}\end{aligned}$$</div></aside>
+<div class="flow">
+<section class="st" id="ex-s1" data-s="s1">
+<h3><span class="bd">收購的人</span>定價不能太低</h3><p class="lead">做一個書架的材料，賣掉至少要值一個書架的利潤。</p>
+<p>設收購單價：木材每單位 \(y_1\)、工時每單位 \(y_2\)、小桌名額每個 \(y_3\)（千元）。</p>
+<p>一個書架用 1 單位木材、2 單位工時，利潤 4。如果這些材料賣掉還不到 4，工坊寧可自己做書架。所以：</p>
+<div class="task"><p class="tl">換你做</p><p>書架的條件：</p><p class='eq'><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="書架用 1 單位木材。" style="width:4ch" aria-label="填入答案"> y₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="書架用 2 單位工時。" style="width:4ch" aria-label="填入答案"> y₂ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="一個書架的利潤" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(y_1 + 2y_2 \ge 4\)。這些係數就是原問題裡 \(x_1\) 的<strong>那一欄</strong>。</p></div>
+</section>
+<section class="st" id="ex-s2" data-s="s2">
+<h3><span class="bd">收購的人</span>寫完整個對偶問題</h3><p class="lead">每個產品給一條限制，每種資源給一個變數。</p>
+<div class="task"><p class="tl">換你做</p><p>小桌的條件，和總花費（現有資源是 8、12、6）：</p><p class='eq'><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="小桌用 1 單位木材。" style="width:4ch" aria-label="填入答案"> y₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="小桌用 1 單位工時。" style="width:4ch" aria-label="填入答案"> y₂ + <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="小桌用 1 個名額。" style="width:4ch" aria-label="填入答案"> y₃ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="一張小桌的利潤" style="width:4ch" aria-label="填入答案"><br>min w = <input class="in" autocomplete="off" autocapitalize="off" data-a="8" data-h="木材有 8 單位" style="width:4ch" aria-label="填入答案"> y₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="12" data-h="工時有 12 單位" style="width:4ch" aria-label="填入答案"> y₂ + <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="名額有 6 個" style="width:4ch" aria-label="填入答案"> y₃</p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>這就是<strong>對偶問題</strong>：</p>$$\begin{aligned}\min\ \ & w = 8y_1+12y_2+6y_3 \\ \text{s.t.}\ \ & y_1+2y_2 \ge 4 \\ & y_1+y_2+y_3 \ge 3 \\ & y_1, y_2, y_3 \ge 0\end{aligned}$$<p>原來的問題叫<strong>原問題</strong>（primal problem）。對照一下：\(b\) 變成目標係數，\(c\) 變成右手邊，\(A\) 轉置，max 變成 min。</p></div>
+<details class="fold th"><summary>先想一下：為什麼 y 要 ≥ 0？</summary><div class="body"><p>\(\le\) 的資源沒用完也沒關係，多一單位資源不會讓工坊更差，所以單價不會是負的。如果限制是 \(\ge\)，情況就不同了，見步驟 6。</p></div></details>
+</section>
+<section class="st" id="ex-s3" data-s="s3">
+<h3><span class="bd">弱對偶</span>每組合格的單價，都是利潤的上限</h3><p class="lead">不用解原問題，就知道利潤不會超過多少。</p>
+<div class="task"><p class="tl">換你做</p><p>檢查單價 \((4, 0, 0)\)：書架 \(4 \ge 4\) ✓，小桌 \(4 \ge 3\) ✓。合格，花費：</p><p class='eq'>w = 8×4 = <input class="in" autocomplete="off" autocapitalize="off" data-a="32" data-h="8 × 4" style="width:4ch" aria-label="填入答案"></p><p>檢查 \((2, 1, 0)\)：書架 \(2 + 2 \ge 4\) ✓，小桌 \(2 + 1 \ge 3\) ✓。花費：</p><p class='eq'>w = 8×2 + 12×1 = <input class="in" autocomplete="off" autocapitalize="off" data-a="28" data-h="16 + 12" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>所以利潤最多 32，也最多 28。而產量 \((4, 4)\) 的利潤正好是 28，<strong>不可能再高了</strong>。</p><p>沒有做任何樞軸運算，就證明了 \((4, 4)\) 是最佳解。</p></div>
+<details class="fold th"><summary>先想一下：單價 (1, 1, 1) 的花費是 26，比 28 小。為什麼不能說「利潤最多 26」？</summary><div class="body"><p>因為它不合格：書架 \(1 + 2 = 3 &lt; 4\)。材料賣價比利潤低，工坊不會賣。只有<strong>滿足對偶限制</strong>的單價，才是上限。</p></div></details>
+</section>
+<section class="st" id="ex-s4" data-s="s4">
+<h3><span class="bd">弱對偶</span>上限是怎麼來的</h3><p class="lead">把限制式乘上單價，加起來。</p>
+<p>用 \((2, 1, 0)\) 示範。木材那條乘 2，工時那條乘 1，相加：</p>
+<div class="work">$$\begin{aligned}2 \times (x_1 + x_2) &\le 2 \times 8 \\ 1 \times (2x_1 + x_2) &\le 1 \times 12 \\ \hline 4x_1 + 3x_2 &\le 28\end{aligned}$$</div>
+<div class="task"><p class="tl">換你做</p><p>換成 \((0, 3, 0)\)：工時那條乘 3，得到 \(6x_1 + 3x_2 \le\) 多少？</p><p class='eq'><input class="in" autocomplete="off" autocapitalize="off" data-a="36" data-h="3 × 12" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(4x_1 + 3x_2 \le 6x_1 + 3x_2 \le 36\)。第一個不等號用到 \(x_1 \ge 0\)，還有「書架的條件 \(6 \ge 4\)」。這就是弱對偶的證明，只是用了具體數字。</p></div>
+<details class="fold"><summary>為什麼這樣做？什麼時候不能用？</summary><div class="body"><p class="why">兩件事缺一不可：單價 ≥ 0（乘上去不等號不變方向），以及對偶限制成立（左邊不小於利潤）。</p><p class="when">x 或 y 有一個不可行，這個不等式就不成立，不能拿來當上限。</p></div></details>
+</section>
+<section class="st" id="ex-s5" data-s="s5">
+<h3><span class="bd">強對偶</span>最好的單價，單形表早就算好了</h3><p class="lead">鬆弛變數的目標列，就是對偶的最佳解。</p>
+<p>左邊是工坊的最終表。\(s_1, s_2, s_3\) 的目標列就是 W2 的 \(y^{\mathsf T} = c_B^{\mathsf T}B^{-1}\)：</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>y₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="看 s₁ 欄的目標列。" style="width:4ch" aria-label="填入答案">　y₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="看 s₂ 欄的目標列。" style="width:4ch" aria-label="填入答案">　y₃ = <input class="in" autocomplete="off" autocapitalize="off" data-a="0" data-h="看 s₃ 欄的目標列。" style="width:4ch" aria-label="填入答案"><br>w = 8y₁ + 12y₂ + 6y₃ = <input class="in" autocomplete="off" autocapitalize="off" data-a="28" data-h="16 + 12 + 0" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>和步驟 3 的單價一樣，而且 \(w = z = 28\)。</p><p><strong>強對偶定理</strong>（strong duality）：只要有一邊有最佳解，另一邊也有，而且最佳值<strong>相等</strong>。</p></div>
+</section>
+<section class="st" id="ex-s6" data-s="s6">
+<h3><span class="bd">混合形式</span>≥ 的限制，y 變成 ≤ 0</h3><p class="lead">先化成 ≤，寫完再換回來。</p>
+<p class="demo">換一題，左邊是新的 max 問題，三種限制都有，\(x_3\) 是自由變數。先看我做。</p>
+<div class="work"><p>第 2 條是 \(2x_1 + x_2 - x_3 \ge 6\)。乘以 \(-1\)：</p>
+$$-2x_1 - x_2 + x_3 \le -6$$
+<p>現在是 \(\le\)，對應的變數 \(y_2' \ge 0\)，在對偶裡出現的是 \(-6y_2'\) 和 \(-2y_2'\) 等等。令 \(y_2 = -y_2'\)，就變成 \(6y_2\)、\(2y_2\)，係數和原題一樣，但是 \(y_2 \le 0\)。</p></div>
+<p><strong>直覺</strong>：max 問題裡，「至少」的要求只會讓利潤變差，所以它的價格是負的（或 0）。</p>
+<div class="task"><p class="tl">換你做</p><p>max 問題的第 1 條是 \(x_1 + x_2 + x_3 \le 10\)。\(y_1\) 的符號是？</p><div class="opts"><button class="op" data-ok="1" data-h="對。max 配 ≤，是最標準的情況。">y₁ ≥ 0</button><button class="op" data-ok="0" data-h="那是 ≥ 的情況。">y₁ ≤ 0</button><button class="op" data-ok="0" data-h="那是 = 的情況。">自由</button></div><div class="acts"><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+</section>
+<section class="st" id="ex-s7" data-s="s7">
+<h3><span class="bd">混合形式</span>= 對應自由，自由對應 =</h3><p class="lead">拆成兩半，就看得出來。</p>
+<div class="work"><p><strong>等式限制</strong>：\(x_1 + 2x_2 = 12\) 等於「\(\le 12\) 而且 \(\ge 12\)」。兩條各有一個變數，一個 \(\ge 0\)、一個 \(\le 0\)，係數相同，合起來就是<strong>自由變數</strong> \(y_3\)。</p>
+<p><strong>自由變數</strong>：\(x_3 = x_3^+ - x_3^-\)，兩個都 \(\ge 0\)，兩欄的係數互為相反數。它們的對偶限制是「某式 \(\ge 1\)」和「−某式 \(\ge -1\)」，合起來就是<strong>等式</strong>。</p></div>
+<div class="task"><p class="tl">換你做</p><p>\(x_3\) 那一欄是 \((1, -1, 0)\)，目標係數是 1。對偶的第 3 條限制：</p><p class='eq'><input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="第 1 條裡 x₃ 的係數" style="width:4ch" aria-label="填入答案"> y₁ + ( <input class="in" autocomplete="off" autocapitalize="off" data-a="-1" data-h="第 2 條裡 x₃ 的係數" style="width:4ch" aria-label="填入答案"> ) y₂ <select class="in" data-a="=" data-h="x₃ 是自由變數。" aria-label="選擇"><option value="">?</option><option>≥</option><option>≤</option><option>=</option></select> <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="x₃ 的目標係數" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(y_1 - y_2 = 1\)。\(x_3\) 沒有出現在第 3 條，所以沒有 \(y_3\)。</p></div>
+</section>
+<section class="st" id="ex-s8" data-s="s8">
+<h3><span class="bd">混合形式</span>合起來，再檢查</h3><p class="lead">一欄變一列，目標係數和右手邊交換。</p>
+<div class="task"><p class="tl">換你做</p><p>\(x_1\) 那一欄是 \((1, 2, 1)\)，\(x_2\) 那一欄是 \((1, 1, 2)\)。都是 \(\ge 0\) 的變數：</p><p class='eq'>y₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="第 2 條裡 x₁ 的係數" style="width:4ch" aria-label="填入答案"> y₂ + <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="第 3 條裡 x₁ 的係數" style="width:4ch" aria-label="填入答案"> y₃ <select class="in" data-a="≥" data-h="max 問題的 x ≥ 0，對應 ≥。" aria-label="選擇"><option value="">?</option><option>≥</option><option>≤</option><option>=</option></select> <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="x₁ 的目標係數" style="width:4ch" aria-label="填入答案"><br>y₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="第 2 條裡 x₂ 的係數" style="width:4ch" aria-label="填入答案"> y₂ + <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="第 3 條裡 x₂ 的係數" style="width:4ch" aria-label="填入答案"> y₃ <select class="in" data-a="≥" data-h="max 問題的 x ≥ 0，對應 ≥。" aria-label="選擇"><option value="">?</option><option>≥</option><option>≤</option><option>=</option></select> <input class="in" autocomplete="off" autocapitalize="off" data-a="6" data-h="x₂ 的目標係數" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden>$$\begin{aligned}\min\ \ & w = 10y_1+6y_2+12y_3 \\ \text{s.t.}\ \ & y_1+2y_2+y_3 \ge 3 \\ & y_1+y_2+2y_3 \ge 6 \\ & y_1-y_2 = 1 \\ & y_1 \ge 0,\ \ y_2 \le 0,\ \ y_3\ \text{自由}\end{aligned}$$<p><strong>檢查</strong>：原題有可行解 \((2, 5, 3)\)，\(z = 6 + 30 + 3 = 39\)。對偶有可行解 \((\tfrac34, -\tfrac14, \tfrac{11}4)\)，\(w = 7.5 - 1.5 + 33 = 39\)。兩邊相等，所以都是最佳解。</p></div>
+<p class="small muted">驗證：<code>verify/w3_1.py</code>。</p>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="idea">
+<h2>4. 觀念整理</h2>
+<h3>4.1 對照表</h3>
+<p>左邊是 max 問題，右邊是 min 問題。原題是 max 就由左查到右，原題是 min 就由右查到左。</p>
+<div class="tw"><table>
+<tr><th>max 問題</th><th>min 問題</th></tr>
+<tr><td>第 \(i\) 條限制是 \(\le\)</td><td>\(y_i \ge 0\)</td></tr>
+<tr><td>第 \(i\) 條限制是 \(\ge\)</td><td>\(y_i \le 0\)</td></tr>
+<tr><td>第 \(i\) 條限制是 \(=\)</td><td>\(y_i\) 自由</td></tr>
+<tr><td>\(x_j \ge 0\)</td><td>第 \(j\) 條限制是 \(\ge\)</td></tr>
+<tr><td>\(x_j \le 0\)</td><td>第 \(j\) 條限制是 \(\le\)</td></tr>
+<tr><td>\(x_j\) 自由</td><td>第 \(j\) 條限制是 \(=\)</td></tr>
+</table></div>
+<p><strong>怎麼記</strong>：先記「正常」的配對。max 正常是 \(\le\)，min 正常是 \(\ge\)，變數正常是 \(\ge 0\)。</p>
+<ul>
+<li>正常 ↔ 正常。</li>
+<li>反過來 ↔ 反過來（變數變成 \(\le 0\)，或限制的方向相反）。</li>
+<li>等式 ↔ 自由。</li>
+</ul>
+<p><strong>寫對偶的四步</strong>：(1) 每條限制旁邊寫 \(y_i\) 和它的符號；(2) \(b\) 當目標係數，max/min 對調；(3) 一欄一欄讀，每個 \(x_j\) 寫一條限制，右手邊是 \(c_j\)；(4) 由 \(x_j\) 的符號決定那條的方向。</p>
+
+<h3>4.2 弱對偶定理（考試會用到的證明）</h3>
+<p class="key-p"><strong>定理</strong>：原問題 \(\max c^{\mathsf T}x\)，\(Ax \le b\)，\(x \ge 0\)；對偶問題 \(\min b^{\mathsf T}y\)，\(A^{\mathsf T}y \ge c\)，\(y \ge 0\)。若 \(x\)、\(y\) 分別可行，則 \(c^{\mathsf T}x \le b^{\mathsf T}y\)。</p>
+<p><strong>證明</strong>：</p>
+$$c^{\mathsf T}x \le (A^{\mathsf T}y)^{\mathsf T}x = y^{\mathsf T}(Ax) \le y^{\mathsf T}b$$
+<p>第一個不等號：\(c \le A^{\mathsf T}y\)，而且 \(x \ge 0\)。第二個不等號：\(Ax \le b\)，而且 \(y \ge 0\)。∎</p>
+<p>由弱對偶直接得到三個結論：</p>
+<ol>
+<li><strong>檢驗最佳解</strong>：如果 \(x\)、\(y\) 都可行，而且 \(c^{\mathsf T}x = b^{\mathsf T}y\)，兩個都是最佳解。</li>
+<li>原問題<strong>無界</strong> ⇒ 對偶問題<strong>無可行解</strong>。（只要有一個可行的 \(y\)，就有上限了。）</li>
+<li>對偶問題無界 ⇒ 原問題無可行解。</li>
+</ol>
+
+<h3>4.3 強對偶定理</h3>
+<p class="key-p"><strong>定理</strong>：如果原問題有最佳解 \(x^*\)，對偶問題也有最佳解 \(y^*\)，而且 \(c^{\mathsf T}x^* = b^{\mathsf T}y^*\)。</p>
+<p><strong>證明</strong>（限制是 \(\le\) 的情形）：用不會循環的單形法（例如 Bland 規則），會停在一張最終表，基底是 \(B\)。令 \(y^{\mathsf T} = c_B^{\mathsf T}B^{-1}\)。最終表的目標列都 \(\ge 0\)：</p>
+<ul>
+<li>\(x_j\) 的目標列：\(y^{\mathsf T}A_j - c_j \ge 0\)，也就是 \(A^{\mathsf T}y \ge c\)。</li>
+<li>\(s_i\) 的目標列：\(y_i \ge 0\)。</li>
+</ul>
+<p>所以 \(y\) 是對偶可行解。又 \(b^{\mathsf T}y = c_B^{\mathsf T}B^{-1}b = c^{\mathsf T}x^*\)。由弱對偶的結論 1，兩個都是最佳解。∎</p>
+<p><strong>反方向</strong>也成立：對偶的對偶是原問題（練習 4），所以把同樣的證明用在對偶上，就得到「對偶有最佳解，原問題也有」。</p>
+
+<h3>4.4 兩個問題的狀態</h3>
+<div class="tw"><table>
+<tr><th>原 ＼ 對偶</th><th>有最佳解</th><th>無界</th><th>無可行解</th></tr>
+<tr><th>有最佳解</th><td>可能（值相等）</td><td>不可能</td><td>不可能</td></tr>
+<tr><th>無界</th><td>不可能</td><td>不可能</td><td>可能</td></tr>
+<tr><th>無可行解</th><td>不可能</td><td>可能</td><td>可能</td></tr>
+</table></div>
+<p>注意右下角：<strong>兩邊都無可行解</strong>是可能的。所以「原問題無可行解」不能推出「對偶無界」。例子見練習 5。</p>
+
+<h3>4.5 從最終表讀對偶解</h3>
+<p>先把題目寫成講義的形式（min 就改成 \(\max w = -z\)），做到最終表，再查。這裡的 \(w\) 是 W1 的 \(-z\)，<strong>不是</strong>對偶的目標值。</p>
+<div class="tw"><table>
+<tr><th>第 \(i\) 條限制</th><th>原題是 max</th><th>原題是 min</th></tr>
+<tr><td>\(\le\)，看 \(s_i\) 的目標列</td><td>\(y_i = \) 那個數</td><td>\(y_i = -\) 那個數</td></tr>
+<tr><td>\(\ge\)，看 \(e_i\) 的目標列</td><td>\(y_i = -\) 那個數</td><td>\(y_i = \) 那個數</td></tr>
+<tr><td>\(=\)，看大 M 表 \(a_i\) 的<strong>常數列</strong></td><td>\(y_i = \) 那個數</td><td>\(y_i = -\) 那個數</td></tr>
+</table></div>
+<p>最終表的目標列都 \(\ge 0\)，所以這張表的正負號，和 4.1 的對照表完全一致。</p>
+<p><strong>這張表怎麼來的</strong>：令 \(y^{\mathsf T} = c_B^{\mathsf T}B^{-1}\)。</p>
+<ul>
+<li>\(s_i\) 和 \(a_i\) 的欄是第 \(i\) 個單位向量，目標係數（常數部分）是 0，所以目標列是 \(y_i\)。</li>
+<li>\(e_i\) 的欄是單位向量的<strong>負值</strong>，所以目標列是 \(-y_i\)，要變號。</li>
+<li>min 改成 \(\max w = -z\)，算出來的是 \(w\) 那個問題的 \(y\)，原題的對偶解是它的負值，再變一次號。W2 的 min 題（例如 W2-2 練習 4）算出負的單形乘子，就是這個原因。</li>
+<li>如果某條限制因為 \(b_i &lt; 0\) 乘過 \(-1\)，用<strong>乘完之後</strong>的方向查表，讀到的數再變號，才是原題的 \(y_i\)。</li>
+</ul>
+<p>讀完一定要檢查：\(b^{\mathsf T}y\) 是不是等於最佳的 \(z\)。</p>
+</section>
+
+<section class="sec wide" id="semi">
+<h2>5. 半完成例題：把 3 個變數變成 2 個</h2>
+<div class="split">
+<aside class="pin" aria-label="題目，固定顯示"><nav class="steps" aria-label="例題步驟"><a href="#se-s1" aria-label="步驟 1　寫對偶">1</a><a href="#se-s2" aria-label="步驟 2　用圖解法解對偶">2</a><a href="#se-s3" aria-label="步驟 3　回到原問題">3</a></nav>
+<h3>原問題</h3>$$\begin{aligned}\max\ \ & z = 2x_1+7x_2+4x_3 \\ \text{s.t.}\ \ & 3x_1+2x_2+x_3 \le 18 \\ & 4x_1+x_2+x_3 \le 12 \\ & x_1, x_2, x_3 \ge 0\end{aligned}$$<div class="tb" data-s="s1" hidden><h3>對偶問題</h3>$$\begin{aligned}\min\ \ & w = 18y_1+12y_2 \\ \text{s.t.}\ \ & 3y_1+4y_2 \ge 2 \\ & 2y_1+y_2 \ge 7 \\ & y_1+y_2 \ge 4 \\ & y_1, y_2 \ge 0\end{aligned}$$</div><div class="graph" data-alt="對偶問題的可行域，角點是 (0,7)、(3,1)、(4,0)" data-graph='{"x": [0, 8], "y": [0, 8], "c": [18, 12], "dir": "min", "lab": ["y₁", "y₂"], "cons": [[3, 4, 2, ">=", "s1"], [2, 1, 7, ">=", "s1"], [1, 1, 4, ">=", "s1"]], "names": ["", "", ""], "corners": [[0, 7], [3, 1], [4, 0]], "corner": "s2"}'></div></aside>
+<div class="flow">
+<section class="st" id="se-s1" data-s="s1">
+<h3><span class="bd">步驟 1</span>寫對偶</h3><p class="lead">2 條限制 → 2 個 y；3 個 x → 3 條限制。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>min w = <input class="in" autocomplete="off" autocapitalize="off" data-a="18" data-h="第 1 條的右手邊" style="width:4ch" aria-label="填入答案"> y₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="12" data-h="第 2 條的右手邊" style="width:4ch" aria-label="填入答案"> y₂<br>x₁：3y₁ + <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="第 2 條裡 x₁ 的係數" style="width:4ch" aria-label="填入答案"> y₂ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="x₁ 的目標係數" style="width:4ch" aria-label="填入答案"><br>x₂：<input class="in" autocomplete="off" autocapitalize="off" data-a="2" data-h="第 1 條裡 x₂ 的係數" style="width:4ch" aria-label="填入答案"> y₁ + y₂ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="7" data-h="x₂ 的目標係數" style="width:4ch" aria-label="填入答案"><br>x₃：y₁ + y₂ ≥ <input class="in" autocomplete="off" autocapitalize="off" data-a="4" data-h="x₃ 的目標係數" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>\(y_1, y_2 \ge 0\)。原題有 3 個變數，畫不出平面圖；對偶只有 2 個變數，<strong>可以用圖解法</strong>。</p></div>
+</section>
+<section class="st" id="se-s2" data-s="s2">
+<h3><span class="bd">步驟 2</span>用圖解法解對偶</h3><p class="lead">第一條（藍線）離原點很近，其他兩條成立時它一定成立。</p>
+<div class="task"><p class="tl">換你做</p><p class='eq'>(0, 7)：w = <input class="in" autocomplete="off" autocapitalize="off" data-a="84" data-h="12 × 7" style="width:4ch" aria-label="填入答案"><br>(3, 1)：w = <input class="in" autocomplete="off" autocapitalize="off" data-a="66" data-h="18 × 3 + 12 × 1" style="width:4ch" aria-label="填入答案"><br>(4, 0)：w = <input class="in" autocomplete="off" autocapitalize="off" data-a="72" data-h="18 × 4" style="width:4ch" aria-label="填入答案"><br>最佳：y₁ = <input class="in" autocomplete="off" autocapitalize="off" data-a="3" data-h="選 w 最小的角點。" style="width:4ch" aria-label="填入答案">　y₂ = <input class="in" autocomplete="off" autocapitalize="off" data-a="1" data-h="選 w 最小的角點。" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>min 問題選最小的，\(w = 66\)。</p></div>
+</section>
+<section class="st" id="se-s3" data-s="s3">
+<h3><span class="bd">步驟 3</span>回到原問題</h3><p class="lead">強對偶：原問題的最佳值不用再算。</p>
+<div class="task"><p class="tl">換你做</p><p>這是 W1-1 半完成例題，當時算出 \((0, 6, 6)\)：</p><p class='eq'>z = 2×0 + 7×6 + 4×6 = <input class="in" autocomplete="off" autocapitalize="off" data-a="66" data-h="42 + 24" style="width:4ch" aria-label="填入答案"></p><div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div><div class="concept" hidden><p>和 \(w = 66\) 相等。\((0, 6, 6)\) 和 \((3, 1)\) 都可行、值又相等，所以都是最佳解。</p></div>
+<details class="fold th"><summary>先想一下：如果只解了對偶，不知道 x，要怎麼求出 x？</summary><div class="body"><p>看哪些對偶限制<strong>沒有綁緊</strong>。\(x_1\) 那條：\(9 + 4 = 13 &gt; 2\)，材料的價值遠大於利潤，不值得做，所以 \(x_1 = 0\)。這叫互補鬆弛，下一節的主題。</p></div></details>
+</section>
+</div>
+</div>
+</section>
+
+<section class="sec" id="prac">
+<h2>6. 獨立練習</h2>
+<p>前 3 題在課內做。</p>
+<div class="q" id="p1"><p class="qh">練習 1　min 問題的對偶<span class="tag">易</span></p>
+$$\begin{aligned}\min\ \ & z = 3x_1+4x_2 \\ \text{s.t.}\ \ & x_1+x_2 \ge 5 \\ & x_1+2x_2 \ge 7 \\ & x_1, x_2 \ge 0\end{aligned}$$<p>(a) 寫出對偶。(b) 用圖解法解對偶。(c) W2-2 算過原題的最佳解是 \((3, 2)\)，用弱對偶說明它確實最佳。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a)</p>$$\begin{aligned}\max\ \ & w = 5y_1+7y_2 \\ \text{s.t.}\ \ & y_1+y_2 \le 3 \\ & y_1+2y_2 \le 4 \\ & y_1, y_2 \ge 0\end{aligned}$$<p>原題是 min，\(\ge\) 是「正常」的，所以 \(y \ge 0\)；\(x \ge 0\) 對應 max 的 \(\le\)。</p><p>(b) 角點 \((0, 0)\)、\((3, 0)\)、\((2, 1)\)、\((0, 2)\)，\(w = 0, 15, 17, 14\)。最佳是 \((2, 1)\)，\(w = 17\)。</p><p>(c) \((3, 2)\) 可行，\(z = 9 + 8 = 17\)。任何可行解的 \(z \ge 17\)，所以它最佳。</p>
+</div></details>
+</div>
+
+<div class="q" id="p2"><p class="qh">練習 2　混合形式<span class="tag">中</span></p>
+$$\begin{aligned}\min\ \ & z = 4x_1+3x_2-x_3 \\ \text{s.t.}\ \ & x_1+x_2-x_3 \ge 3 \\ & 2x_1-x_2 \le 16 \\ & x_1+x_3 = 5 \\ & x_1 \ge 0,\ \ x_2 \le 0,\ \ x_3\ \text{自由}\end{aligned}$$<p>寫出對偶。</p>
+<details><summary>答案</summary><div class="body">
+$$\begin{aligned}\max\ \ & w = 3y_1+16y_2+5y_3 \\ \text{s.t.}\ \ & y_1+2y_2+y_3 \le 4 \\ & y_1-y_2 \ge 3 \\ & -y_1+y_3 = -1 \\ & y_1 \ge 0,\ \ y_2 \le 0,\ \ y_3\ \text{自由}\end{aligned}$$<p>逐項檢查：</p><ul><li>原題 min，第 1 條 \(\ge\)（正常）→ \(y_1 \ge 0\)；第 2 條 \(\le\)（反過來）→ \(y_2 \le 0\)；第 3 條 \(=\) → \(y_3\) 自由。</li><li>\(x_1 \ge 0\)（正常）→ \(\le\)；\(x_2 \le 0\)（反過來）→ \(\ge\)；\(x_3\) 自由 → \(=\)。</li></ul><p>核對：\(x = (6, -4, -1)\) 可行，\(z = 24 - 12 + 1 = 13\)；\(y = (\tfrac{11}4, -\tfrac14, \tfrac74)\) 可行，\(w = \tfrac{33}4 - 4 + \tfrac{35}4 = 13\)。相等，都是最佳解。</p>
+</div></details>
+</div>
+
+<div class="q" id="p3"><p class="qh">練習 3　從最終表讀對偶解<span class="tag">中</span></p>
+<p>(a) W1-1 練習 1 的最終表。原題是 max，右手邊是 \((40, 36)\)：</p><div class="tw sxw "><table class="sx" data-lp="p1" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="s1"><i>s</i><sub>1</sub></th><th data-n="s2"><i>s</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>z</i></th><td>0</td><td>0</td><td>3/2</td><td>2</td><td>132</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>1</td><td>−1</td><td>4</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>−1/2</td><td>1</td><td>16</td></tr></tbody></table></div><p>(b) W1-2 例題的最終表（人工變數已刪）。原題是 \(\min z = 2x_1 + 3x_2\)，\(x_1 + x_2 \ge 4\)，\(x_1 + 3x_2 \ge 6\)，表上的 \(w = -z\)：</p><div class="tw sxw "><table class="sx" data-lp="bm" data-mode=""><thead><tr><th>基變數</th><th data-n="x1"><i>x</i><sub>1</sub></th><th data-n="x2"><i>x</i><sub>2</sub></th><th data-n="e1"><i>e</i><sub>1</sub></th><th data-n="e2"><i>e</i><sub>2</sub></th><th>RHS</th></tr></thead><tbody><tr class="zr z" data-part="z"><th><i>w</i></th><td>0</td><td>0</td><td>3/2</td><td>1/2</td><td>−9</td></tr><tr data-b="x2"><th><i>x</i><sub>2</sub></th><td>0</td><td>1</td><td>1/2</td><td>−1/2</td><td>1</td></tr><tr data-b="x1"><th><i>x</i><sub>1</sub></th><td>1</td><td>0</td><td>−3/2</td><td>1/2</td><td>3</td></tr></tbody></table></div><p>各讀出對偶的最佳解，並檢查 \(b^{\mathsf T}y\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(y = (\tfrac32, 2)\)。\(40 \times \tfrac32 + 36 \times 2 = 60 + 72 = 132\)，等於 \(z\)。✓</p><p>(b) \(e_1, e_2\) 的目標列是 \(\tfrac32, \tfrac12\)。min 配 \(\ge\)，直接讀：\(y = (\tfrac32, \tfrac12)\)。\(4 \times \tfrac32 + 6 \times \tfrac12 = 6 + 3 = 9\)，等於 \(z = -w = 9\)。✓</p><p>再檢查對偶限制：\(y_1 + y_2 = 2 \le 2\)、\(y_1 + 3y_2 = 3 \le 3\)。✓</p>
+</div></details>
+</div>
+
+<p class="inclass-end">課內到此，以下為課後作業</p>
+<div class="q" id="p4"><p class="qh">練習 4　對偶的對偶<span class="tag">中</span><span class="tag home">課後</span></p>
+<p>證明：\(\max c^{\mathsf T}x\)，\(Ax \le b\)，\(x \ge 0\) 的對偶的對偶，就是原問題。</p>
+<details><summary>答案</summary><div class="body">
+<p>對偶是 \(\min b^{\mathsf T}y\)，\(A^{\mathsf T}y \ge c\)，\(y \ge 0\)。改寫成 max、\(\le\) 的形式：</p>$$\max\ (-b)^{\mathsf T}y,\quad (-A^{\mathsf T})y \le -c,\quad y \ge 0$$<p>這和原問題的形式一樣，只是 \(A \to -A^{\mathsf T}\)、\(b \to -c\)、\(c \to -b\)。再寫一次對偶，變數叫 \(x\)：</p>$$\min\ (-c)^{\mathsf T}x,\quad (-A^{\mathsf T})^{\mathsf T}x \ge -b,\quad x \ge 0$$<p>也就是 \(\max c^{\mathsf T}x\)，\(Ax \le b\)，\(x \ge 0\)。∎（min 的目標變號後，最佳值也差一個負號，前後兩次互相抵消。）</p>
+</div></details>
+</div>
+
+<div class="q" id="p5"><p class="qh">練習 5　標準型的弱對偶<span class="tag exam">考研難度</span><span class="tag home">課後</span></p>
+<p>考慮原問題 \(\min c^{\mathsf T}x\)，\(Ax = b\)，\(x \ge 0\)。</p><p>(a) 寫出對偶問題。<br>(b) 證明弱對偶：任何可行的 \(x\)、\(y\) 都滿足 \(b^{\mathsf T}y \le c^{\mathsf T}x\)。<br>(c) 證明：如果原問題無界（\(z \to -\infty\)），對偶無可行解。<br>(d) 反過來，「一邊無可行解，另一邊一定無界」對嗎？用下面的例子說明。</p>$$\begin{aligned}\max\ \ & z = 2x_1-x_2 \\ \text{s.t.}\ \ & x_1-x_2 \le 1 \\ & -x_1+x_2 \le -2 \\ & x_1, x_2 \ge 0\end{aligned}$$
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(\max b^{\mathsf T}y\)，\(A^{\mathsf T}y \le c\)，\(y\) 自由。</p><p>(b) \(b^{\mathsf T}y = (Ax)^{\mathsf T}y = x^{\mathsf T}(A^{\mathsf T}y) \le x^{\mathsf T}c\)。第一個等號用 \(Ax = b\)，所以 \(y\) 不需要有正負號；不等號用 \(A^{\mathsf T}y \le c\) 和 \(x \ge 0\)。∎</p><p>(c) 反證。假設對偶有可行解 \(y_0\)，由 (b)，每個可行的 \(x\) 都有 \(c^{\mathsf T}x \ge b^{\mathsf T}y_0\)，\(z\) 有下界，和無界矛盾。∎</p><p>(d) <strong>不對</strong>。例子的原問題：第 1 條 \(x_1 - x_2 \le 1\)，第 2 條等於 \(x_1 - x_2 \ge 2\)，矛盾，無可行解。它的對偶：</p>$$\begin{aligned}\min\ \ & w = y_1-2y_2 \\ \text{s.t.}\ \ & y_1-y_2 \ge 2 \\ & -y_1+y_2 \ge -1 \\ & y_1, y_2 \ge 0\end{aligned}$$<p>第 1 條要 \(y_1 - y_2 \ge 2\)，第 2 條等於 \(y_1 - y_2 \le 1\)，也矛盾。<strong>兩邊都無可行解</strong>。</p><p>評分重點：(b) 要寫出每一步用了哪個條件，尤其是 \(x \ge 0\)；(d) 要給出反例或指出兩邊可能都無可行解。</p>
+</div></details>
+</div>
+</section>
+
+<section class="sec" id="err">
+<h2>7. 常見錯誤</h2>
+<div class="mistake"><span class="label">錯誤 1：限制的方向和變數的符號配錯</span>
+<p>min 問題有一條 \(2x_1 - x_2 \le 16\)，寫成 \(y \ge 0\)，因為「\(\le\) 對應 \(\ge 0\)」。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>那是 <strong>max</strong> 問題的規則。min 問題的正常方向是 \(\ge\)，所以 \(\le\) 是反過來的，要配 \(y \le 0\)。先問「這個方向對 max/min 來說正不正常」，不要死背一半的表。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 2：一列一列抄，忘了轉置</span>
+<p>原題第 1 條是 \(3x_1 + 2x_2 + x_3 \le 18\)，對偶第 1 條就寫 \(3y_1 + 2y_2 + y_3 \ge 2\)。</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>對偶的每一條要讀原題的<strong>一欄</strong>。先數個數：原題 2 條限制、3 個變數，對偶就要有 2 個變數、3 條限制。個數對不上，就是忘了轉置。</p>
+</div></details></div>
+
+<div class="mistake"><span class="label">錯誤 3：用不可行的 y 當上限</span>
+<p>「\(y = (1, 1, 1)\) 時 \(w = 26\)，所以工坊利潤最多 26。」</p>
+<details><summary>錯在哪？怎麼避免？</summary><div class="body">
+<p>弱對偶要求 \(x\) 和 \(y\) <strong>都可行</strong>。這組 \(y\) 不滿足 \(y_1 + 2y_2 \ge 4\)。用弱對偶之前，先逐條檢查。</p>
+</div></details></div>
+</section>
+
+<section class="sec" id="test">
+<h2>8. 本節自測（課後）</h2>
+<div class="q" id="t1"><p class="qh">自測 1</p>
+$$\begin{aligned}\max\ \ & z = 5x_1+2x_2+3x_3 \\ \text{s.t.}\ \ & x_1+x_2+2x_3 \le 12 \\ & x_1-x_2 \ge 2 \\ & 2x_1+x_3 = 10 \\ & x_1, x_3 \ge 0,\ \ x_2\ \text{自由}\end{aligned}$$<p>(a) 寫出對偶。(b) 有人說 \(x = (5, 3, 0)\) 最佳，對偶解是 \(y = (0, -2, \tfrac72)\)。檢查他對不對。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>(a)</p>$$\begin{aligned}\min\ \ & w = 12y_1+2y_2+10y_3 \\ \text{s.t.}\ \ & y_1+y_2+2y_3 \ge 5 \\ & y_1-y_2 = 2 \\ & 2y_1+y_3 \ge 3 \\ & y_1 \ge 0,\ \ y_2 \le 0,\ \ y_3\ \text{自由}\end{aligned}$$<p>(b) \(x\) 可行：\(5 + 3 = 8 \le 12\)、\(5 - 3 = 2\)、\(10 = 10\)。\(z = 25 + 6 = 31\)。</p><p>\(y\) 可行：\(0 - 2 + 7 = 5 \ge 5\)、\(0 + 2 = 2\)、\(0 + \tfrac72 \ge 3\)；符號 \(y_1 = 0 \ge 0\)、\(y_2 = -2 \le 0\) ✓。\(w = 0 - 4 + 35 = 31\)。</p><p>兩邊可行而且相等，所以他是對的。</p><p>常見錯法：只比較 \(z = w\)，沒有檢查可行性。</p>
+</div></details>
+</div>
+
+<div class="q" id="t2"><p class="qh">自測 2</p>
+<p>判斷對錯，錯的要說明。</p><p>(a) max 問題有 5 個變數、3 條限制，對偶有 3 個變數。<br>(b) 對偶問題有可行解，原問題就一定有最佳解。<br>(c) max 問題的任何可行解的目標值，都不超過對偶任何可行解的目標值。<br>(d) 原問題無可行解，對偶就無界。<br>(e) 原問題多加一條限制，對偶就多一個變數。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>對</strong>。<br>(b) <strong>錯</strong>。原問題可能無可行解（這時對偶無界）。要兩邊都有可行解，才保證都有最佳解。<br>(c) <strong>對</strong>。這就是弱對偶。<br>(d) <strong>錯</strong>。也可能兩邊都無可行解。<br>(e) <strong>對</strong>。</p>
+</div></details>
+</div>
+
+<div class="q" id="t3"><p class="qh">自測 3</p>
+<p>不看講義，寫出弱對偶定理和證明（\(\max c^{\mathsf T}x\)，\(Ax \le b\)，\(x \ge 0\) 的形式），並標出每個不等號用了哪兩個條件。</p>
+<details><summary>答案與詳解</summary><div class="body">
+<p>見 4.2。檢查自己有沒有寫到：(1) 對偶問題的完整形式；(2) \(c \le A^{\mathsf T}y\) 配 \(x \ge 0\)；(3) \(Ax \le b\) 配 \(y \ge 0\)。</p><p>常見漏寫：只寫不等式鏈，沒有說為什麼不等號成立。中央 112 年考過這個證明（15 分）。</p>
+</div></details>
+</div>
+
+<p>下一節：用對偶解<strong>反推</strong>原問題的解，看懂 \(y\) 的經濟意義，再看你的專題 DEA。<a href="w3-2.html">到 W3-2 →</a></p>
+<div class="todo-list"></div>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一節的作答和標記</button></div>
+<nav class="topnav"><a href="w2-2.html">← W2-2</a><a href="../index.html">目錄</a><a href="w3-2.html">W3-2 →</a></nav>
+</main>
+</body>
+</html>
